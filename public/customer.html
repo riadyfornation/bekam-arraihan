@@ -889,16 +889,26 @@
         <!-- TAB 1: BIODATA -->
         <div id="profileTabBiodata" class="space-y-3">
           <div class="flex items-center space-x-3.5 pb-3 border-b border-slate-100">
-            <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md">
+            <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md group cursor-pointer shrink-0" onclick="switchProfileTab('camera')" title="Klik untuk ubah foto">
               <img id="profileUserAvatarPreview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                <i class="fa-solid fa-camera text-xs"></i>
+              </div>
             </div>
             <div>
               <div class="font-extrabold text-slate-900 text-sm" id="profileNameDisplay">Rahmat Hidayat</div>
               <div class="text-[10px] text-emerald-700 font-semibold">Pasien Terverifikasi &bull; Akun Aktif</div>
-              <button onclick="switchProfileTab('camera')" class="mt-1 text-[11px] text-emerald-600 hover:text-emerald-700 font-bold flex items-center space-x-1">
-                <i class="fa-solid fa-camera text-[10px]"></i>
-                <span>Ganti Foto via Kamera</span>
-              </button>
+              <div class="flex items-center space-x-2 mt-1.5">
+                <button onclick="switchProfileTab('camera')" class="text-[10px] text-emerald-700 font-bold flex items-center space-x-1 py-1 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-95 transition-all">
+                  <i class="fa-solid fa-camera text-[9px]"></i>
+                  <span>Kamera</span>
+                </button>
+                <label class="text-[10px] text-slate-700 font-bold flex items-center space-x-1 py-1 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 cursor-pointer active:scale-95 transition-all">
+                  <i class="fa-solid fa-image text-[9px]"></i>
+                  <span>Galeri</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleGalleryUpload(this)">
+                </label>
+              </div>
             </div>
           </div>
 
@@ -1591,6 +1601,9 @@
     let supabaseClient = null;
 
     document.addEventListener('DOMContentLoaded', () => {
+      // 0. Muat profil pasien, biodata, avatar, alamat, dan saldo dari localStorage (tidak hilang saat refresh)
+      loadPatientProfileFromStorage();
+
       // 1. Hitung jarak awal semua terapis terhadap lokasi default
       updateTherapistsDistances();
 
@@ -2348,6 +2361,7 @@
           return;
         }
         customerWalletBalance -= total;
+        savePatientProfileToStorage();
         updateCustomerWalletUI();
       }
 
@@ -2634,6 +2648,7 @@
 
     function simulateBankTransferSuccess() {
       customerWalletBalance += currentTopupAmount;
+      savePatientProfileToStorage();
       updateCustomerWalletUI();
       closeTopupModal();
       alert('Alhamdulillah! Pembayaran sebesar Rp ' + currentTopupAmount.toLocaleString('id-ID') + ' dari ' + currentTopupBank + ' terkonfirmasi.\nSaldo Dompet Berkah Anda sekarang: Rp ' + customerWalletBalance.toLocaleString('id-ID'));
@@ -2642,19 +2657,88 @@
     // ========================================================
     // MODAL 8: PATIENT PROFILE, LIVE CAMERA & PASSWORD LOGIC
     // ========================================================
+    const STORAGE_KEY_PATIENT_PROFILE = 'bekam_patient_profile';
+    const STORAGE_KEY_PATIENT_ACCOUNTS = 'bekam_patient_accounts';
+    const STORAGE_KEY_PATIENT_WALLET = 'bekam_customer_wallet';
+
+    function savePatientProfileToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PATIENT_PROFILE, JSON.stringify(patientProfileData));
+        localStorage.setItem(STORAGE_KEY_PATIENT_WALLET, String(customerWalletBalance));
+
+        let accounts = [];
+        try {
+          accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENT_ACCOUNTS)) || [];
+        } catch (e) { accounts = []; }
+
+        const idx = accounts.findIndex(a => (a.email && a.email === patientProfileData.email) || (a.phone && a.phone === patientProfileData.phone));
+        if (idx >= 0) {
+          accounts[idx] = { ...accounts[idx], ...patientProfileData };
+        } else {
+          accounts.push({ ...patientProfileData });
+        }
+        localStorage.setItem(STORAGE_KEY_PATIENT_ACCOUNTS, JSON.stringify(accounts));
+      } catch (err) {
+        console.warn('Storage save error:', err);
+      }
+    }
+
+    function loadPatientProfileFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_PATIENT_PROFILE);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          patientProfileData = { ...patientProfileData, ...parsed };
+        }
+
+        const savedWallet = localStorage.getItem(STORAGE_KEY_PATIENT_WALLET);
+        if (savedWallet !== null && !isNaN(Number(savedWallet))) {
+          customerWalletBalance = Number(savedWallet);
+        }
+
+        syncPatientProfileToUI();
+      } catch (err) {
+        console.warn('Storage load error:', err);
+      }
+    }
+
+    function syncPatientProfileToUI() {
+      if (!patientProfileData) return;
+
+      const headerAvatar = document.getElementById('headerUserAvatar');
+      if (headerAvatar && patientProfileData.avatar) headerAvatar.src = patientProfileData.avatar;
+
+      const headerAddr = document.getElementById('currentAddressHeader');
+      if (headerAddr && patientProfileData.address) headerAddr.innerText = patientProfileData.address;
+
+      const nameDisp = document.getElementById('profileNameDisplay');
+      if (nameDisp && patientProfileData.name) nameDisp.innerText = patientProfileData.name;
+
+      const avatarPreview = document.getElementById('profileUserAvatarPreview');
+      if (avatarPreview && patientProfileData.avatar) avatarPreview.src = patientProfileData.avatar;
+
+      const inName = document.getElementById('inputBioName');
+      if (inName) inName.value = patientProfileData.name || '';
+      const inPhone = document.getElementById('inputBioPhone');
+      if (inPhone) inPhone.value = patientProfileData.phone || '';
+      const inEmail = document.getElementById('inputBioEmail');
+      if (inEmail) inEmail.value = patientProfileData.email || '';
+      const inPob = document.getElementById('inputBioPob');
+      if (inPob) inPob.value = patientProfileData.pob || '';
+      const inDob = document.getElementById('inputBioDob');
+      if (inDob) inDob.value = patientProfileData.dob || '';
+      const inGender = document.getElementById('inputBioGender');
+      if (inGender) inGender.value = patientProfileData.gender || 'male';
+      const inBlood = document.getElementById('inputBioBlood');
+      if (inBlood) inBlood.value = patientProfileData.blood || 'O';
+      const inAddr = document.getElementById('inputBioAddress');
+      if (inAddr) inAddr.value = patientProfileData.address || '';
+
+      updateCustomerWalletUI();
+    }
 
     function openPatientProfileModal() {
-      document.getElementById('inputBioName').value = patientProfileData.name;
-      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
-      document.getElementById('inputBioPhone').value = patientProfileData.phone;
-      document.getElementById('inputBioEmail').value = patientProfileData.email;
-      document.getElementById('inputBioPob').value = patientProfileData.pob;
-      document.getElementById('inputBioDob').value = patientProfileData.dob;
-      document.getElementById('inputBioGender').value = patientProfileData.gender;
-      document.getElementById('inputBioBlood').value = patientProfileData.blood;
-      document.getElementById('inputBioAddress').value = patientProfileData.address;
-      document.getElementById('profileUserAvatarPreview').src = patientProfileData.avatar;
-
+      syncPatientProfileToUI();
       switchProfileTab('biodata');
       document.getElementById('patientProfileModal').classList.remove('hidden');
     }
@@ -2693,8 +2777,9 @@
       patientProfileData.email = document.getElementById('inputBioEmail').value.trim();
       patientProfileData.address = document.getElementById('inputBioAddress').value.trim();
 
-      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
-      alert('Biodata pasien berhasil diperbarui dan tersimpan di rekam medis digital.');
+      savePatientProfileToStorage();
+      syncPatientProfileToUI();
+      alert('Alhamdulillah! Biodata pasien berhasil diperbarui dan tersimpan aman di perangkat (tidak akan hilang saat direfresh).');
     }
 
     async function startPatientCamera() {
@@ -2773,12 +2858,11 @@
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       patientProfileData.avatar = dataUrl;
-      document.getElementById('profileUserAvatarPreview').src = dataUrl;
-      const headerAvatar = document.getElementById('headerUserAvatar');
-      if (headerAvatar) headerAvatar.src = dataUrl;
+      savePatientProfileToStorage();
+      syncPatientProfileToUI();
 
       stopPatientCamera();
-      alert('Foto profil berhasil dibidik dari kamera langsung dan diperbarui!');
+      alert('Alhamdulillah! Foto profil berhasil dibidik dari kamera langsung dan tersimpan permanen.');
     }
 
     function handleGalleryUpload(input) {
@@ -2786,10 +2870,9 @@
         const reader = new FileReader();
         reader.onload = function (e) {
           patientProfileData.avatar = e.target.result;
-          document.getElementById('profileUserAvatarPreview').src = e.target.result;
-          const headerAvatar = document.getElementById('headerUserAvatar');
-          if (headerAvatar) headerAvatar.src = e.target.result;
-          alert('Foto profil berhasil diunggah dari galeri!');
+          savePatientProfileToStorage();
+          syncPatientProfileToUI();
+          alert('Alhamdulillah! Foto profil berhasil diunggah dari galeri dan tersimpan permanen.');
         };
         reader.readAsDataURL(input.files[0]);
       }
@@ -2948,14 +3031,31 @@
         return;
       }
 
-      // Check existing patient or set
-      patientProfileData.phone = identifier.includes('@') ? patientProfileData.phone : identifier;
-      patientProfileData.email = identifier.includes('@') ? identifier : patientProfileData.email;
+      // Check registered accounts from localStorage
+      let accounts = [];
+      try {
+        accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENT_ACCOUNTS)) || [];
+      } catch (e) { accounts = []; }
+
+      const matched = accounts.find(a => (a.email && a.email.toLowerCase() === identifier.toLowerCase()) || (a.phone && a.phone === identifier));
+
+      if (matched) {
+        if (matched.password && matched.password !== pass) {
+          alert('Kata sandi yang Anda masukkan tidak sesuai. Mohon periksa kembali.');
+          return;
+        }
+        patientProfileData = { ...matched };
+      } else {
+        // Fallback or demo login
+        patientProfileData.phone = identifier.includes('@') ? patientProfileData.phone : identifier;
+        patientProfileData.email = identifier.includes('@') ? identifier : patientProfileData.email;
+      }
+
       savePatientProfileToStorage();
+      syncPatientProfileToUI();
 
       alert(`Alhamdulillah, selamat datang kembali ${patientProfileData.name}!\nAnda berhasil masuk ke aplikasi Bekam Arraihan.`);
       closeCustomerAuthModal();
-      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
     }
 
     function executeCustomerRegister() {
@@ -2981,18 +3081,24 @@
         return;
       }
 
-      patientProfileData.name = name;
-      patientProfileData.phone = phone;
-      patientProfileData.email = email;
-      if (pob) patientProfileData.pob = pob;
-      if (dob) patientProfileData.dob = dob;
-      if (addr) {
-        patientProfileData.address = addr;
-        document.getElementById('currentAddressHeader').innerText = addr;
-      }
-      savePatientProfileToStorage();
+      // Create new clean profile for newly registered user
+      patientProfileData = {
+        name: name,
+        phone: phone,
+        email: email,
+        pob: pob || 'Jakarta',
+        dob: dob || '1990-01-01',
+        gender: 'male',
+        blood: 'O',
+        address: addr || 'Jl. Kemang Raya No. 18, Jakarta Selatan',
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=00aa13&color=fff&size=200`,
+        password: pass
+      };
 
-      alert(`Pendaftaran Akun Berhasil!\nSelamat datang ${name} di platform Bekam Arraihan to Door.\nData rekam medis Anda telah siap digunakan.`);
+      savePatientProfileToStorage();
+      syncPatientProfileToUI();
+
+      alert(`Pendaftaran Akun Berhasil!\nSelamat datang ${name} di platform Bekam Arraihan to Door.\nData rekam medis Anda telah tersimpan permanen.`);
       closeCustomerAuthModal();
       openPatientProfileModal();
     }

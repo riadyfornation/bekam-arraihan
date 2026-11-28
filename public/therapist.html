@@ -497,8 +497,11 @@
           <!-- TAB 1: BIODATA & LEGALITAS -->
           <div id="thTabBiodata" class="space-y-3.5">
             <div class="flex items-center space-x-3.5 pb-3 border-b border-slate-800">
-              <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md">
+              <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md group cursor-pointer shrink-0" onclick="document.getElementById('inputThAvatarFile').click()" title="Klik untuk ganti foto mitra">
                 <img id="thAvatarPreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                </div>
               </div>
               <div>
                 <div class="font-extrabold text-white text-sm" id="thModalNameDisplay">Ust. Ahmad Fauzan, S.Kep., C.Ht</div>
@@ -506,7 +509,13 @@
                   <i class="fa-solid fa-circle-check"></i>
                   <span>STPT DINKES TERVERIFIKASI & AKTIF</span>
                 </div>
-                <span class="text-[9px] text-slate-400">No. KTP: 3273180408850002</span>
+                <div class="flex items-center space-x-2 mt-1.5">
+                  <label class="text-[10px] text-emerald-400 font-bold flex items-center space-x-1 py-1 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 cursor-pointer active:scale-95 transition-all">
+                    <i class="fa-solid fa-camera text-[9px]"></i>
+                    <span>Ganti Foto</span>
+                    <input type="file" id="inputThAvatarFile" accept="image/*" class="hidden" onchange="handleTherapistAvatarUpload(this)">
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -1056,6 +1065,7 @@
     let patientNavMarker = null;
 
     document.addEventListener('DOMContentLoaded', () => {
+      loadTherapistProfileFromStorage();
       connectWebSocket();
       fetchTherapistProfile();
     });
@@ -1104,21 +1114,99 @@
     }
 
     
-    const DEFAULT_PROFILE = {
+    let DEFAULT_PROFILE = {
       name: 'Ust. Ahmad Fauzan, S.Kep., C.Ht',
       stptNumber: 'STPT/440/0129-DINKES/2023',
+      phone: '+6281234567890',
+      email: 'fauzan.therapist@gmail.com',
+      pob: 'Bandung',
+      dob: '1985-08-08',
+      address: 'Jl. Bangka Raya No. 42, Mampang Prapatan, Jakarta Selatan',
+      healthCert: 'SK-DOKTER/RSUD-JAKSEL/2026/0912',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       wallets: { earningWallet: 1850000, cashWallet: 450000 },
       acceptanceRate: 98.4,
       isOnline: true
     };
 
+    const STORAGE_KEY_THERAPIST_PROFILE = 'bekam_therapist_profile';
+    const STORAGE_KEY_THERAPIST_ACCOUNTS = 'bekam_therapist_accounts';
+
+    function saveTherapistProfileToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_THERAPIST_PROFILE, JSON.stringify(DEFAULT_PROFILE));
+
+        let accounts = [];
+        try {
+          accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
+        } catch (e) { accounts = []; }
+
+        const idx = accounts.findIndex(a => (a.phone && a.phone === DEFAULT_PROFILE.phone) || (a.email && a.email === DEFAULT_PROFILE.email));
+        if (idx >= 0) {
+          accounts[idx] = { ...accounts[idx], ...DEFAULT_PROFILE };
+        } else {
+          accounts.push({ ...DEFAULT_PROFILE });
+        }
+        localStorage.setItem(STORAGE_KEY_THERAPIST_ACCOUNTS, JSON.stringify(accounts));
+      } catch (e) {
+        console.warn('Storage save error:', e);
+      }
+    }
+
+    function loadTherapistProfileFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...parsed };
+        }
+        syncTherapistProfileToUI();
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function syncTherapistProfileToUI() {
+      const headerName = document.getElementById('therapistHeaderName');
+      if (headerName) headerName.innerText = DEFAULT_PROFILE.name;
+      const modalName = document.getElementById('thModalNameDisplay');
+      if (modalName) modalName.innerText = DEFAULT_PROFILE.name;
+      const headerStpt = document.getElementById('headerStpt');
+      if (headerStpt) headerStpt.innerText = DEFAULT_PROFILE.stptNumber;
+      const modalStpt = document.getElementById('thStptDisplay');
+      if (modalStpt) modalStpt.innerText = DEFAULT_PROFILE.stptNumber;
+
+      const headerAvatar = document.getElementById('headerTherapistAvatar');
+      if (headerAvatar && DEFAULT_PROFILE.avatar) headerAvatar.src = DEFAULT_PROFILE.avatar;
+      const previewAvatar = document.getElementById('thAvatarPreview');
+      if (previewAvatar && DEFAULT_PROFILE.avatar) previewAvatar.src = DEFAULT_PROFILE.avatar;
+
+      const inName = document.getElementById('inputThName');
+      if (inName) inName.value = DEFAULT_PROFILE.name || '';
+      const inPob = document.getElementById('inputThPob');
+      if (inPob) inPob.value = DEFAULT_PROFILE.pob || '';
+      const inDob = document.getElementById('inputThDob');
+      if (inDob) inDob.value = DEFAULT_PROFILE.dob || '';
+      const inPhone = document.getElementById('inputThPhone');
+      if (inPhone) inPhone.value = DEFAULT_PROFILE.phone || '';
+      const inEmail = document.getElementById('inputThEmail');
+      if (inEmail) inEmail.value = DEFAULT_PROFILE.email || '';
+      const inAddress = document.getElementById('inputThAddress');
+      if (inAddress) inAddress.value = DEFAULT_PROFILE.address || '';
+      const inCert = document.getElementById('inputThHealthCert');
+      if (inCert) inCert.value = DEFAULT_PROFILE.healthCert || '';
+
+      const earnDisp = document.getElementById('displayEarningWallet');
+      if (earnDisp && DEFAULT_PROFILE.wallets) earnDisp.innerText = 'Rp ' + DEFAULT_PROFILE.wallets.earningWallet.toLocaleString('id-ID');
+      const cashDisp = document.getElementById('displayCashWallet');
+      if (cashDisp && DEFAULT_PROFILE.wallets) cashDisp.innerText = 'Rp ' + DEFAULT_PROFILE.wallets.cashWallet.toLocaleString('id-ID');
+      const rateDisp = document.getElementById('metricAcceptRate');
+      if (rateDisp) rateDisp.innerText = (DEFAULT_PROFILE.acceptanceRate || 98.4) + '%';
+    }
+
     async function fetchTherapistProfile() {
-      // Set default values immediately
-      document.getElementById('therapistHeaderName').innerText = DEFAULT_PROFILE.name;
-      document.getElementById('headerStpt').innerText = DEFAULT_PROFILE.stptNumber;
-      document.getElementById('displayEarningWallet').innerText = 'Rp ' + DEFAULT_PROFILE.wallets.earningWallet.toLocaleString('id-ID');
-      document.getElementById('displayCashWallet').innerText = 'Rp ' + DEFAULT_PROFILE.wallets.cashWallet.toLocaleString('id-ID');
-      document.getElementById('metricAcceptRate').innerText = DEFAULT_PROFILE.acceptanceRate + '%';
+      // Sync from local cache first
+      syncTherapistProfileToUI();
 
       try {
         const res = await fetch(`/api/therapists/${therapistId}`).then(r => r.json());
@@ -1471,6 +1559,7 @@
     }
 
     function openTherapistProfileModal() {
+      syncTherapistProfileToUI();
       switchTherapistTab('biodata');
       document.getElementById('therapistProfileModal').classList.remove('hidden');
     }
@@ -1495,10 +1584,30 @@
     }
 
     function saveTherapistBiodata() {
-      const name = document.getElementById('inputThName').value.trim();
-      document.getElementById('therapistHeaderName').innerText = name;
-      document.getElementById('thModalNameDisplay').innerText = name;
-      alert('Data profil dan sertifikasi mitra berhasil diperbarui.');
+      DEFAULT_PROFILE.name = document.getElementById('inputThName').value.trim();
+      DEFAULT_PROFILE.pob = document.getElementById('inputThPob').value.trim();
+      DEFAULT_PROFILE.dob = document.getElementById('inputThDob').value;
+      DEFAULT_PROFILE.phone = document.getElementById('inputThPhone').value.trim();
+      DEFAULT_PROFILE.email = document.getElementById('inputThEmail').value.trim();
+      DEFAULT_PROFILE.address = document.getElementById('inputThAddress').value.trim();
+      DEFAULT_PROFILE.healthCert = document.getElementById('inputThHealthCert').value.trim();
+
+      saveTherapistProfileToStorage();
+      syncTherapistProfileToUI();
+      alert('Alhamdulillah! Pembaruan data biodata, sertifikasi STPT, dan rekam sehat mitra berhasil disimpan aman di perangkat (tidak akan hilang saat direfresh).');
+    }
+
+    function handleTherapistAvatarUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          DEFAULT_PROFILE.avatar = e.target.result;
+          saveTherapistProfileToStorage();
+          syncTherapistProfileToUI();
+          alert('Alhamdulillah! Foto profil mitra terapis berhasil diunggah dan tersimpan permanen.');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
     }
 
     function handleTherapistPasswordChange() {
@@ -1961,6 +2070,26 @@
         alert('Mohon isi nomor HP/NIK dan kata sandi Anda.');
         return;
       }
+
+      let accounts = [];
+      try {
+        accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
+      } catch (e) { accounts = []; }
+
+      const matched = accounts.find(a => (a.phone === id || a.email === id || a.nik === id));
+      if (matched) {
+        if (matched.password && matched.password !== pass) {
+          alert('Kata sandi yang Anda masukkan salah. Mohon periksa kembali.');
+          return;
+        }
+        DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...matched };
+      } else {
+        DEFAULT_PROFILE.phone = id;
+      }
+
+      saveTherapistProfileToStorage();
+      syncTherapistProfileToUI();
+
       alert(`Alhamdulillah, selamat datang kembali Mitra ${DEFAULT_PROFILE.name}!\nAkun Anda aktif dan siap menerima pesanan pasien.`);
       closeTherapistAuthModal();
     }
@@ -1987,14 +2116,37 @@
         return;
       }
 
-      DEFAULT_PROFILE.name = name;
-      DEFAULT_PROFILE.phone = phone;
-      DEFAULT_PROFILE.email = email;
-      if (stpt) DEFAULT_PROFILE.stpt = stpt;
+      DEFAULT_PROFILE = {
+        name: name,
+        stptNumber: stpt || 'STPT/440/' + Math.floor(1000 + Math.random() * 9000) + '-DINKES/2026',
+        phone: phone,
+        email: email || '',
+        pob: 'Jakarta',
+        dob: '1990-01-01',
+        address: 'Jl. Basecamp Mitra Terapi, Jakarta Selatan',
+        healthCert: 'SK-DOKTER/RSUD/2026/' + Math.floor(1000 + Math.random() * 9000),
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=00aa13&color=fff&size=200`,
+        wallets: { earningWallet: 0, cashWallet: 100000 },
+        acceptanceRate: 100,
+        isOnline: true,
+        nik: nik,
+        password: pass
+      };
 
-      alert(`Pendaftaran Calon Mitra Berhasil!\nSelamat bergabung ${name}.\nBerkas Anda sedang diverifikasi verifikator Dinkes & PBI.\nAkun Anda kini dalam status Uji Coba Siaga.`);
+      let accounts = [];
+      try {
+        accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
+      } catch (e) { accounts = []; }
+
+      accounts.push({ ...DEFAULT_PROFILE });
+      localStorage.setItem(STORAGE_KEY_THERAPIST_ACCOUNTS, JSON.stringify(accounts));
+
+      saveTherapistProfileToStorage();
+      syncTherapistProfileToUI();
+
+      alert(`Pendaftaran Calon Mitra Berhasil!\nSelamat bergabung ${name}.\nBerkas & profil Anda telah tersimpan permanen di perangkat.`);
       closeTherapistAuthModal();
-      fetchTherapistProfile();
+      openTherapistProfileModal();
     }
 
     function executeTherapistResetPassword() {
