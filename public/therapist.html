@@ -30,6 +30,30 @@
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
     }
+    /* Tactile Press Feedback & Green Selected Border Effects */
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-tactile:active {
+      transform: scale(0.95);
+    }
+    .card-selectable {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-selectable:active {
+      transform: scale(0.97);
+    }
+    .card-selected-green {
+      border: 2px solid #00AA13 !important;
+      background-color: rgba(0, 170, 19, 0.15) !important;
+      box-shadow: 0 0 0 2px rgba(0, 170, 19, 0.25) !important;
+    }
   </style>
 </head>
 <body class="flex justify-center min-h-screen bg-slate-950 sm:py-6">
@@ -707,10 +731,10 @@
           <div>
             <label class="block text-slate-400 mb-1.5 font-semibold">Pilih Penambahan Estimasi Waktu:</label>
             <div class="grid grid-cols-4 gap-2">
-              <button onclick="selectRescheduleDelta(15, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-emerald-500 text-emerald-400 font-bold transition">+15 Mnt</button>
-              <button onclick="selectRescheduleDelta(30, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+30 Mnt</button>
-              <button onclick="selectRescheduleDelta(45, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+45 Mnt</button>
-              <button onclick="selectRescheduleDelta(60, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+60 Mnt</button>
+              <button onclick="selectRescheduleDelta(15, this)" class="reschedule-delta-btn py-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-400 font-extrabold shadow-sm ring-1 ring-emerald-500/30 active:scale-95 transition-all">+15 Mnt</button>
+              <button onclick="selectRescheduleDelta(30, this)" class="reschedule-delta-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 active:scale-95 transition-all">+30 Mnt</button>
+              <button onclick="selectRescheduleDelta(45, this)" class="reschedule-delta-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 active:scale-95 transition-all">+45 Mnt</button>
+              <button onclick="selectRescheduleDelta(60, this)" class="reschedule-delta-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 active:scale-95 transition-all">+60 Mnt</button>
             </div>
           </div>
 
@@ -758,10 +782,10 @@
 
         <!-- Quick Tags -->
         <div class="flex flex-wrap gap-1.5 justify-center">
-          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Alamat Sangat Jelas</span>
-          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Pasien Sangat Ramah</span>
-          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Ruang Terapi Higienis</span>
-          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Komunikasi Lancar</span>
+          <span onclick="toggleTherapistTag(this)" class="tag-th-selectable px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold cursor-pointer active:scale-95 transition-all">Alamat Sangat Jelas</span>
+          <span onclick="toggleTherapistTag(this)" class="tag-th-selectable px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold cursor-pointer active:scale-95 transition-all">Pasien Sangat Ramah</span>
+          <span onclick="toggleTherapistTag(this)" class="tag-th-selectable px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold cursor-pointer active:scale-95 transition-all">Ruang Terapi Higienis</span>
+          <span onclick="toggleTherapistTag(this)" class="tag-th-selectable px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold cursor-pointer active:scale-95 transition-all">Komunikasi Lancar</span>
         </div>
 
         <textarea id="patientRatingComment" rows="2" placeholder="Tuliskan catatan khusus terkait pasien ini (Opsional)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500 text-xs"></textarea>
@@ -1762,9 +1786,17 @@
     function selectRescheduleDelta(mins, btn) {
       selectedRescheduleDeltaMins = mins;
       document.querySelectorAll('.reschedule-delta-btn').forEach(b => {
-        b.className = 'reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition';
+        b.className = 'reschedule-delta-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 active:scale-95 transition-all';
       });
-      btn.className = 'reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-emerald-500 text-emerald-400 font-bold transition';
+      btn.className = 'reschedule-delta-btn py-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-400 font-extrabold shadow-sm ring-1 ring-emerald-500/30 active:scale-95 transition-all';
+    }
+
+    function toggleTherapistTag(el) {
+      if (el.classList.contains('border-emerald-500')) {
+        el.className = 'tag-th-selectable px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold cursor-pointer active:scale-95 transition-all';
+      } else {
+        el.className = 'tag-th-selectable px-3 py-1.5 rounded-full bg-emerald-500/20 border-2 border-emerald-500 text-emerald-400 font-extrabold shadow-sm ring-1 ring-emerald-500/30 cursor-pointer active:scale-95 transition-all';
+      }
     }
 
     function submitReschedule() {

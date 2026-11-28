@@ -49,6 +49,39 @@
     /* Hide scrollbar for clean app feel */
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    /* Tactile Press Feedback & Green Selected Border Effects */
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-tactile:active {
+      transform: scale(0.95);
+    }
+    .card-selectable {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-selectable:active {
+      transform: scale(0.97);
+    }
+    .card-selected-green {
+      border: 2px solid #00AA13 !important;
+      background-color: rgba(0, 170, 19, 0.08) !important;
+      box-shadow: 0 0 0 2px rgba(0, 170, 19, 0.2), 0 4px 12px -2px rgba(0, 170, 19, 0.15) !important;
+    }
+    .card-unselected {
+      border: 1px solid #e2e8f0 !important;
+      background-color: #ffffff !important;
+    }
+    .card-unselected:hover {
+      border-color: #cbd5e1 !important;
+      background-color: #f8fafc !important;
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-0 sm:py-6 sm:px-4">
@@ -375,15 +408,25 @@
           </label>
           <p class="text-[10px] text-slate-500 mb-2">Sistem menjamin privasi aurat pasien sesuai kaidah syariah.</p>
           
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition" id="labelGenderMale">
-              <input type="radio" name="genderPref" value="male" checked class="text-emerald-600 focus:ring-emerald-500">
-              <span class="text-xs font-semibold text-slate-800">Terapis Pria (Ikhwan)</span>
-            </label>
-            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition" id="labelGenderFemale">
-              <input type="radio" name="genderPref" value="female" class="text-emerald-600 focus:ring-emerald-500">
-              <span class="text-xs font-semibold text-slate-800">Terapis Wanita (Akhwat)</span>
-            </label>
+          <div class="grid grid-cols-2 gap-2" id="genderOptionsContainer">
+            <div onclick="selectGenderPref('male')" id="btnGenderMale" class="flex items-center space-x-2.5 p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-950 font-bold shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-95 transition-all">
+              <div class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0" id="genderMaleIcon">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="text-xs font-bold block truncate">Terapis Pria</span>
+                <span class="text-[10px] font-normal text-emerald-700 block">(Ikhwan)</span>
+              </div>
+            </div>
+
+            <div onclick="selectGenderPref('female')" id="btnGenderFemale" class="flex items-center space-x-2.5 p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-semibold hover:border-slate-300 cursor-pointer active:scale-95 transition-all">
+              <div class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0" id="genderFemaleIcon"></div>
+              <div class="flex-1 min-w-0">
+                <span class="text-xs font-bold block truncate">Terapis Wanita</span>
+                <span class="text-[10px] font-normal text-slate-500 block">(Akhwat)</span>
+              </div>
+            </div>
+            <input type="hidden" id="genderPrefSelected" value="male">
           </div>
         </div>
 
@@ -413,7 +456,7 @@
           <span class="text-[10px] text-slate-500">Estimasi Total Biaya</span>
           <div class="text-base font-extrabold text-slate-900" id="modalPriceSummary">Rp 135.000</div>
         </div>
-        <button onclick="proceedToLocationAndCheckout()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition flex items-center space-x-2">
+        <button onclick="proceedToLocationAndCheckout()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 active:scale-95 active:shadow-inner transition-all flex items-center space-x-2">
           <span>Lanjutkan Pesanan</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -464,44 +507,47 @@
         <!-- Payment Method Selection -->
         <div>
           <label class="block text-slate-800 font-bold mb-2">Metode Pembayaran:</label>
-          <div class="space-y-2">
-            <label class="flex items-center justify-between p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 cursor-pointer">
-              <div class="flex items-center space-x-2.5">
-                <input type="radio" name="payMethod" value="WALLET" checked class="text-emerald-600">
+          <div class="space-y-2" id="payMethodOptionsContainer">
+            <div onclick="selectPayMethod('WALLET')" id="payOptionWallet" class="flex items-center justify-between p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-[0.98] transition-all">
+              <div class="flex items-center space-x-3">
+                <div class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0" id="payIconWallet">
+                  <i class="fa-solid fa-check"></i>
+                </div>
                 <div class="text-xs">
-                  <div class="font-bold text-slate-900 flex items-center space-x-1">
+                  <div class="font-bold text-slate-900 flex items-center space-x-1.5">
                     <i class="fa-solid fa-wallet text-emerald-600"></i>
                     <span>Saldo Dompet Berkah</span>
                   </div>
-                  <div class="text-[10px] text-slate-500">Saldo aktif: <strong class="text-emerald-700" id="checkoutWalletBalance">Rp 450.000</strong></div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Saldo aktif: <strong class="text-emerald-700" id="checkoutWalletBalance">Rp 450.000</strong></div>
                 </div>
               </div>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Cukup</span>
-            </label>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-200">Tersedia</span>
+            </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="payMethod" value="QRIS" class="text-emerald-600">
+              <div onclick="selectPayMethod('QRIS')" id="payOptionQris" class="flex items-center space-x-2.5 p-2.5 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-95 transition-all">
+                <div class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0" id="payIconQris"></div>
                 <div class="text-xs">
                   <div class="font-bold text-slate-900">QRIS Instan</div>
                   <div class="text-[9px] text-slate-500">GoPay, OVO, DANA</div>
                 </div>
-              </label>
+              </div>
 
-              <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="payMethod" value="CASH" class="text-emerald-600">
+              <div onclick="selectPayMethod('CASH')" id="payOptionCash" class="flex items-center space-x-2.5 p-2.5 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-95 transition-all">
+                <div class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0" id="payIconCash"></div>
                 <div class="text-xs">
                   <div class="font-bold text-slate-900">Tunai (Cash)</div>
                   <div class="text-[9px] text-slate-500">Bayar di rumah</div>
                 </div>
-              </label>
+              </div>
             </div>
+            <input type="hidden" id="selectedPayMethodInput" value="WALLET">
           </div>
         </div>
       </div>
 
       <div class="p-4 bg-slate-50 border-t border-slate-200">
-        <button onclick="executeOrderBooking()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-700/30 transition flex items-center justify-center space-x-2">
+        <button onclick="executeOrderBooking()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-700/30 active:scale-[0.98] active:shadow-inner transition-all flex items-center justify-center space-x-2">
           <i class="fa-solid fa-circle-check"></i>
           <span>Pesan Sekarang (Order Panggil)</span>
         </button>
@@ -665,12 +711,20 @@
       </div>
 
       <!-- Star Rating Selector -->
-      <div class="flex justify-center space-x-2 text-2xl text-amber-400 cursor-pointer" id="starContainer">
-        <i class="fa-solid fa-star" onclick="setRating(1)"></i>
-        <i class="fa-solid fa-star" onclick="setRating(2)"></i>
-        <i class="fa-solid fa-star" onclick="setRating(3)"></i>
-        <i class="fa-solid fa-star" onclick="setRating(4)"></i>
-        <i class="fa-solid fa-star text-amber-400" onclick="setRating(5)"></i>
+      <div class="flex justify-center space-x-2 text-2xl text-amber-400 cursor-pointer py-1" id="starContainer">
+        <i class="fa-solid fa-star hover:scale-125 active:scale-95 transition-all" onclick="setRating(1)"></i>
+        <i class="fa-solid fa-star hover:scale-125 active:scale-95 transition-all" onclick="setRating(2)"></i>
+        <i class="fa-solid fa-star hover:scale-125 active:scale-95 transition-all" onclick="setRating(3)"></i>
+        <i class="fa-solid fa-star hover:scale-125 active:scale-95 transition-all" onclick="setRating(4)"></i>
+        <i class="fa-solid fa-star text-amber-400 hover:scale-125 active:scale-95 transition-all" onclick="setRating(5)"></i>
+      </div>
+
+      <!-- Quick Feedback Tags -->
+      <div class="flex flex-wrap gap-1.5 justify-center">
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">✨ Sangat Bersih & Steril</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">🤝 Ramah & Sesuai Syar'i</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">⏱️ Datang Tepat Waktu</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">💆 Keluhan Sakit Mereda</button>
       </div>
 
       <textarea id="reviewComment" rows="2" placeholder="Tuliskan pengalaman atau manfaat yang dirasakan setelah terapi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 outline-none focus:border-emerald-500"></textarea>
@@ -713,10 +767,10 @@
         <div>
           <label class="block text-slate-800 font-bold mb-1.5">Pilih Nominal Top Up:</label>
           <div class="grid grid-cols-2 gap-2" id="topupPresetGrid">
-            <button type="button" onclick="selectTopupAmount(50000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 50.000</button>
-            <button type="button" onclick="selectTopupAmount(100000)" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-800 transition">Rp 100.000</button>
-            <button type="button" onclick="selectTopupAmount(250000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 250.000</button>
-            <button type="button" onclick="selectTopupAmount(500000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 500.000</button>
+            <button type="button" onclick="selectTopupAmount(50000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-slate-300 active:scale-95 transition-all">Rp 50.000</button>
+            <button type="button" onclick="selectTopupAmount(100000)" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold shadow-sm ring-1 ring-emerald-500/20 active:scale-95 transition-all">Rp 100.000</button>
+            <button type="button" onclick="selectTopupAmount(250000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-slate-300 active:scale-95 transition-all">Rp 250.000</button>
+            <button type="button" onclick="selectTopupAmount(500000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-slate-300 active:scale-95 transition-all">Rp 500.000</button>
           </div>
           <div class="mt-2">
             <input type="number" id="inputCustomTopup" placeholder="Atau ketik nominal lain (Min. Rp 10.000)..." oninput="customTopupChanged(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
@@ -726,35 +780,40 @@
         <!-- Bank Selection -->
         <div>
           <label class="block text-slate-800 font-bold mb-1.5">Pilih Rekening Bank Pengirim:</label>
-          <div class="space-y-1.5">
-            <label class="flex items-center justify-between p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 cursor-pointer" onclick="selectBankMethod('BCA')">
+          <div class="space-y-2" id="topupBankList">
+            <div id="bankOptionBCA" onclick="selectBankMethod('BCA')" class="flex items-center justify-between p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-[0.98] transition-all">
               <div class="flex items-center space-x-2.5">
-                <input type="radio" name="topupBank" value="BCA" checked class="text-emerald-600">
+                <div id="bankIconBCA" class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0">
+                  <i class="fa-solid fa-check"></i>
+                </div>
                 <div class="font-bold text-slate-900">BCA (Bank Central Asia)</div>
               </div>
-              <span class="text-[10px] text-slate-500">Virtual Account</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('BSI')">
+              <span class="text-[10px] text-slate-500 font-medium">Virtual Account</span>
+            </div>
+
+            <div id="bankOptionBSI" onclick="selectBankMethod('BSI')" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.98] transition-all">
               <div class="flex items-center space-x-2.5">
-                <input type="radio" name="topupBank" value="BSI" class="text-emerald-600">
+                <div id="bankIconBSI" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0"></div>
                 <div class="font-bold text-slate-900">BSI (Bank Syariah Indonesia)</div>
               </div>
               <span class="text-[10px] text-emerald-700 font-semibold">Syar'i Bebas Riba</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('MANDIRI')">
+            </div>
+
+            <div id="bankOptionMANDIRI" onclick="selectBankMethod('MANDIRI')" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.98] transition-all">
               <div class="flex items-center space-x-2.5">
-                <input type="radio" name="topupBank" value="MANDIRI" class="text-emerald-600">
+                <div id="bankIconMANDIRI" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0"></div>
                 <div class="font-bold text-slate-900">Bank Mandiri</div>
               </div>
-              <span class="text-[10px] text-slate-500">Virtual Account</span>
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('QRIS')">
+              <span class="text-[10px] text-slate-500 font-medium">Virtual Account</span>
+            </div>
+
+            <div id="bankOptionQRIS" onclick="selectBankMethod('QRIS')" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.98] transition-all">
               <div class="flex items-center space-x-2.5">
-                <input type="radio" name="topupBank" value="QRIS" class="text-emerald-600">
+                <div id="bankIconQRIS" class="w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0"></div>
                 <div class="font-bold text-slate-900">QRIS Instan Nasional</div>
               </div>
-              <span class="text-[10px] text-slate-500">Scan QR Bebas Biaya</span>
-            </label>
+              <span class="text-[10px] text-slate-500 font-medium">Scan QR Bebas Biaya</span>
+            </div>
           </div>
         </div>
 
@@ -1619,8 +1678,8 @@
       const container = document.getElementById('servicesGrid');
       if (!container) return;
       container.innerHTML = services.map(s => `
-        <div onclick="openServiceDetail('${s.id}')" class="flex flex-col items-center cursor-pointer group">
-          <div class="w-14 h-14 rounded-2xl bg-slate-100 group-hover:bg-emerald-50 group-hover:border-emerald-400 border border-slate-200/80 flex items-center justify-center text-2xl shadow-sm transition">
+        <div onclick="openServiceDetail('${s.id}')" class="flex flex-col items-center cursor-pointer group active:scale-90 transition-transform duration-150">
+          <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-emerald-50 group-hover:border-emerald-500 border border-slate-200/90 flex items-center justify-center text-2xl shadow-sm group-active:border-2 group-active:border-emerald-600 group-active:bg-emerald-100/70 group-active:ring-2 group-active:ring-emerald-500/20 group-active:shadow-inner transition-all duration-150">
             ${s.icon}
           </div>
           <span class="text-[11px] font-bold text-slate-800 mt-1.5 leading-tight group-hover:text-emerald-700 transition line-clamp-1">${s.name.replace('Terapi ', '')}</span>
@@ -1933,7 +1992,7 @@
       selectedService = services.find(s => s.id === serviceId);
       if (!selectedService) return;
 
-      selectedSubService = selectedService.subServices[0];
+      selectedSubService = selectedService.subServices && selectedService.subServices.length > 0 ? selectedService.subServices[0] : null;
 
       document.getElementById('modalSrvEmoji').innerText = selectedService.icon;
       document.getElementById('modalSrvTitle').innerText = selectedService.name;
@@ -1944,20 +2003,12 @@
       const contraList = document.getElementById('modalSrvContraindications');
       contraList.innerHTML = (selectedService.contraindications || []).map(c => `<li>${c}</li>`).join('');
 
-      // Sub services
-      const subList = document.getElementById('modalSubServicesList');
-      subList.innerHTML = selectedService.subServices.map((sub, idx) => `
-        <label class="flex items-center justify-between p-3 rounded-xl border-2 ${idx === 0 ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200'} cursor-pointer transition sub-srv-card" onclick="selectSubService('${sub.id}')">
-          <div class="flex items-center space-x-2.5">
-            <input type="radio" name="subService" value="${sub.id}" ${idx === 0 ? 'checked' : ''} class="text-emerald-600">
-            <div>
-              <div class="font-bold text-xs text-slate-900">${sub.name}</div>
-              <div class="text-[10px] text-slate-500">${sub.durationMinutes} Menit &bull; ${sub.description}</div>
-            </div>
-          </div>
-          <div class="text-xs font-extrabold text-emerald-700">Rp ${sub.basePrice.toLocaleString('id-ID')}</div>
-        </label>
-      `).join('');
+      // Sub services - Render Interactive Cards with Vibrant Green Border on Selection
+      renderSubServicesList();
+
+      // Reset Gender and Booking Mode with Active Green Line
+      selectGenderPref('male');
+      setBookingMode('INSTANT');
 
       // Dynamic Intake Form Questions
       const questionsContainer = document.getElementById('modalIntakeQuestionsContainer');
@@ -1966,23 +2017,23 @@
           return `
             <div>
               <label class="block text-slate-700 font-semibold mb-1">${q.question}</label>
-              <select id="${q.id}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+              <select id="${q.id}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-2 focus:border-emerald-600 focus:bg-emerald-50/20 transition-all">
                 ${q.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
               </select>
             </div>
           `;
         } else if (q.type === 'boolean') {
           return `
-            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
-              <label class="text-slate-700 font-medium">${q.question}</label>
-              <input type="checkbox" id="${q.id}" class="w-4 h-4 text-emerald-600 rounded">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition-all cursor-pointer">
+              <label class="text-slate-700 font-medium text-xs">${q.question}</label>
+              <input type="checkbox" id="${q.id}" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
             </div>
           `;
         } else {
           return `
             <div>
               <label class="block text-slate-700 font-semibold mb-1">${q.question}</label>
-              <input type="text" id="${q.id}" placeholder="Tuliskan keluhan yang dirasakan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+              <input type="text" id="${q.id}" placeholder="Tuliskan keluhan yang dirasakan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-2 focus:border-emerald-600 focus:bg-emerald-50/20 transition-all">
             </div>
           `;
         }
@@ -1992,9 +2043,132 @@
       document.getElementById('serviceDetailModal').classList.remove('hidden');
     }
 
+    function renderSubServicesList() {
+      const subList = document.getElementById('modalSubServicesList');
+      if (!subList || !selectedService || !selectedService.subServices) return;
+
+      subList.innerHTML = selectedService.subServices.map((sub) => {
+        const isSelected = selectedSubService && selectedSubService.id === sub.id;
+        return `
+          <div onclick="selectSubService('${sub.id}')" class="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer transition-all duration-150 active:scale-[0.98] ${isSelected ? 'border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-2 ring-emerald-500/20 translate-y-[-1px]' : 'border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'}">
+            <div class="flex items-center space-x-3">
+              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 transition-all ${isSelected ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600/30' : 'border-2 border-slate-300 bg-white'}">
+                ${isSelected ? '<i class="fa-solid fa-check"></i>' : ''}
+              </div>
+              <div>
+                <div class="font-bold text-xs text-slate-900 flex items-center space-x-1.5">
+                  <span>${sub.name}</span>
+                  ${isSelected ? '<span class="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Dipilih</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${sub.durationMinutes} Menit &bull; ${sub.description}</div>
+              </div>
+            </div>
+            <div class="text-xs font-black ${isSelected ? 'text-emerald-700' : 'text-slate-800'}">Rp ${sub.basePrice.toLocaleString('id-ID')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function selectSubService(subId) {
-      selectedSubService = selectedService.subServices.find(s => s.id === subId);
+      if (!selectedService || !selectedService.subServices) return;
+      selectedSubService = selectedService.subServices.find(s => s.id === subId) || selectedService.subServices[0];
+      renderSubServicesList();
       updateModalPrice();
+    }
+
+    let currentGenderPref = 'male';
+
+    function selectGenderPref(gender) {
+      currentGenderPref = gender;
+      const btnMale = document.getElementById('btnGenderMale');
+      const btnFemale = document.getElementById('btnGenderFemale');
+      const iconMale = document.getElementById('genderMaleIcon');
+      const iconFemale = document.getElementById('genderFemaleIcon');
+      const hiddenInput = document.getElementById('genderPrefSelected');
+
+      if (hiddenInput) hiddenInput.value = gender;
+
+      if (!btnMale || !btnFemale) return;
+
+      if (gender === 'male') {
+        btnMale.className = 'flex items-center space-x-2.5 p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-950 font-bold shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-95 transition-all';
+        if (iconMale) {
+          iconMale.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          iconMale.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+        btnFemale.className = 'flex items-center space-x-2.5 p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-semibold hover:border-slate-300 cursor-pointer active:scale-95 transition-all';
+        if (iconFemale) {
+          iconFemale.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+          iconFemale.innerHTML = '';
+        }
+      } else {
+        btnFemale.className = 'flex items-center space-x-2.5 p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-950 font-bold shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-95 transition-all';
+        if (iconFemale) {
+          iconFemale.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          iconFemale.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+        btnMale.className = 'flex items-center space-x-2.5 p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-semibold hover:border-slate-300 cursor-pointer active:scale-95 transition-all';
+        if (iconMale) {
+          iconMale.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+          iconMale.innerHTML = '';
+        }
+      }
+    }
+
+    let currentPayMethod = 'WALLET';
+
+    function selectPayMethod(method) {
+      currentPayMethod = method;
+      const optWallet = document.getElementById('payOptionWallet');
+      const optQris = document.getElementById('payOptionQris');
+      const optCash = document.getElementById('payOptionCash');
+      const iconWallet = document.getElementById('payIconWallet');
+      const iconQris = document.getElementById('payIconQris');
+      const iconCash = document.getElementById('payIconCash');
+      const hiddenInput = document.getElementById('selectedPayMethodInput');
+
+      if (hiddenInput) hiddenInput.value = method;
+
+      if (!optWallet || !optQris || !optCash) return;
+
+      // Reset all
+      optWallet.className = 'flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.98] transition-all';
+      if (iconWallet) {
+        iconWallet.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+        iconWallet.innerHTML = '';
+      }
+
+      optQris.className = 'flex items-center space-x-2.5 p-2.5 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-95 transition-all';
+      if (iconQris) {
+        iconQris.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+        iconQris.innerHTML = '';
+      }
+
+      optCash.className = 'flex items-center space-x-2.5 p-2.5 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-95 transition-all';
+      if (iconCash) {
+        iconCash.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+        iconCash.innerHTML = '';
+      }
+
+      if (method === 'WALLET') {
+        optWallet.className = 'flex items-center justify-between p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-[0.98] transition-all';
+        if (iconWallet) {
+          iconWallet.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          iconWallet.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+      } else if (method === 'QRIS') {
+        optQris.className = 'flex items-center space-x-2.5 p-2.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-95 transition-all';
+        if (iconQris) {
+          iconQris.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          iconQris.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+      } else if (method === 'CASH') {
+        optCash.className = 'flex items-center space-x-2.5 p-2.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-95 transition-all';
+        if (iconCash) {
+          iconCash.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          iconCash.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+      }
     }
 
     function updateModalPrice() {
@@ -2008,14 +2182,20 @@
 
     function setBookingMode(mode) {
       bookingMode = mode;
+      const btnInstant = document.getElementById('btnModeInstant');
+      const btnScheduled = document.getElementById('btnModeScheduled');
+      const datePicker = document.getElementById('scheduledDatePicker');
+
+      if (!btnInstant || !btnScheduled) return;
+
       if (mode === 'INSTANT') {
-        document.getElementById('btnModeInstant').className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5';
-        document.getElementById('btnModeScheduled').className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5';
-        document.getElementById('scheduledDatePicker').classList.add('hidden');
+        btnInstant.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm ring-1 ring-emerald-500/20 active:scale-95 transition-all';
+        btnScheduled.className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5 hover:border-slate-300 active:scale-95 transition-all';
+        if (datePicker) datePicker.classList.add('hidden');
       } else {
-        document.getElementById('btnModeScheduled').className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5';
-        document.getElementById('btnModeInstant').className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5';
-        document.getElementById('scheduledDatePicker').classList.remove('hidden');
+        btnScheduled.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5 shadow-sm ring-1 ring-emerald-500/20 active:scale-95 transition-all';
+        btnInstant.className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5 hover:border-slate-300 active:scale-95 transition-all';
+        if (datePicker) datePicker.classList.remove('hidden');
       }
     }
 
@@ -2126,8 +2306,8 @@
     }
 
     async function executeOrderBooking() {
-      const genderPref = document.querySelector('input[name="genderPref"]:checked')?.value || 'male';
-      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'WALLET';
+      const genderPref = document.getElementById('genderPrefSelected')?.value || currentGenderPref || 'male';
+      const payMethod = document.getElementById('selectedPayMethodInput')?.value || currentPayMethod || 'WALLET';
       const address = document.getElementById('inputAddressDetail').value;
       const landmark = document.getElementById('inputLandmarkDetail').value;
 
@@ -2304,11 +2484,19 @@
       const icons = document.getElementById('starContainer').querySelectorAll('i');
       icons.forEach((icon, i) => {
         if (i < stars) {
-          icon.className = 'fa-solid fa-star text-amber-400';
+          icon.className = 'fa-solid fa-star text-amber-400 hover:scale-125 active:scale-95 transition-all';
         } else {
-          icon.className = 'fa-regular fa-star text-slate-300';
+          icon.className = 'fa-regular fa-star text-slate-300 hover:scale-125 active:scale-95 transition-all';
         }
       });
+    }
+
+    function toggleCustomerReviewTag(el) {
+      if (el.classList.contains('border-emerald-600')) {
+        el.className = 'tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all';
+      } else {
+        el.className = 'tag-review px-3 py-1.5 rounded-full border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold ring-1 ring-emerald-500/20 active:scale-95 transition-all shadow-sm';
+      }
     }
 
     function submitReview() {
@@ -2338,6 +2526,7 @@
     function openTopupModal() {
       updateCustomerWalletUI();
       selectTopupAmount(currentTopupAmount || 100000);
+      selectBankMethod(currentTopupBank || 'BCA');
       document.getElementById('topupModal').classList.remove('hidden');
     }
 
@@ -2354,9 +2543,9 @@
       const btns = document.querySelectorAll('#topupPresetGrid button');
       btns.forEach(btn => {
         if (btn.innerText.includes(amount.toLocaleString('id-ID'))) {
-          btn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-800 transition';
+          btn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold shadow-sm ring-1 ring-emerald-500/20 active:scale-95 transition-all';
         } else {
-          btn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition';
+          btn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-slate-300 active:scale-95 transition-all';
         }
       });
     }
@@ -2387,6 +2576,21 @@
         badge.innerText = 'QRIS Instan Nasional';
         vaElem.innerText = 'ID1020268892110';
       }
+
+      ['BCA', 'BSI', 'MANDIRI', 'QRIS'].forEach(b => {
+        const opt = document.getElementById(`bankOption${b}`);
+        const ic = document.getElementById(`bankIcon${b}`);
+        if (!opt || !ic) return;
+        if (b === bank) {
+          opt.className = 'flex items-center justify-between p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-500/20 cursor-pointer active:scale-[0.98] transition-all';
+          ic.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shadow-sm shrink-0';
+          ic.innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else {
+          opt.className = 'flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.98] transition-all';
+          ic.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-white flex items-center justify-center text-[10px] shrink-0';
+          ic.innerHTML = '';
+        }
+      });
     }
 
     function copyVaNumber() {
