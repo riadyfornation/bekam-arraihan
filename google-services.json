@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "611099854167",
+    "project_id": "bekam-arraihan",
+    "storage_bucket": "bekam-arraihan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611099854167:android:2f51b9cdcba38e2028ea12",
+        "android_client_info": {
+          "package_name": "com.bekamarraihan.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoNfR6pUuFijfyTLEv8FXwsTxsXkatkGk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

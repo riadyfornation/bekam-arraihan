@@ -52,11 +52,14 @@ if (!env.SUPABASE_URL || env.SUPABASE_URL.includes('your-project-id')) {
 
 // 2. FIREBASE CHECK
 console.log('\n2. Memeriksa Konfigurasi Firebase Cloud Messaging (FCM):');
-if (!env.FIREBASE_PROJECT_ID || env.FIREBASE_PROJECT_ID.includes('bekam-arraihan')) {
-  console.log('   [!] FIREBASE_PROJECT_ID belum diisi atau masih default.');
+if (!env.FIREBASE_PROJECT_ID) {
+  console.log('   [!] FIREBASE_PROJECT_ID belum diisi.');
   console.log('       -> Buka https://console.firebase.google.com -> Project Settings -> Service Accounts');
 } else {
   console.log(`   [✓] FIREBASE_PROJECT_ID terdeteksi: ${env.FIREBASE_PROJECT_ID}`);
+  if (env.FIREBASE_CLIENT_EMAIL) {
+    console.log(`   [✓] FIREBASE_CLIENT_EMAIL terdeteksi: ${env.FIREBASE_CLIENT_EMAIL}`);
+  }
 }
 
 // 3. CLOUDFLARE R2 CHECK

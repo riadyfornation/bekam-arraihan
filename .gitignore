@@ -15,3 +15,6 @@ extracted_assets/audio/*.ogg
 # OS Files
 Thumbs.db
 .DS_Store
+
+backend/firebase-adminsdk.json
+*.json.secret
