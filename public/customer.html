@@ -26,6 +26,7 @@
     .border-gojek-green { border-color: #00AA13; }
     #trackingMap { height: 260px; border-radius: 1rem; z-index: 10; }
     #pickupMap { height: 180px; border-radius: 0.75rem; z-index: 10; }
+    #locationPickerMap { height: 280px; width: 100%; z-index: 10; }
     /* Radar animation */
     @keyframes pulse-ring {
       0% { transform: scale(0.33); opacity: 0.8; }
@@ -217,6 +218,90 @@
       </button>
     </nav>
 
+  </div>
+
+  <!-- MODAL 0: INTERACTIVE ADDRESS PICKER & LIVE MAP (LEAFLET + CARTO) -->
+  <div id="locationPickerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-map-location-dot"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Pilih Titik Lokasi Layanan</h3>
+            <span class="text-[10px] text-slate-500">Geser pin untuk menentukan alamat akurat</span>
+          </div>
+        </div>
+        <button onclick="closeLocationModal()" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs hover:bg-slate-300 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Search Bar & Instant Autocomplete -->
+      <div class="p-3.5 bg-white border-b border-slate-100 relative">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="searchAddressInput" oninput="handleAddressSearch(this.value)" placeholder="Cari nama jalan, perumahan, kelurahan..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-9 pr-8 py-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+          <button id="clearSearchBtn" onclick="clearAddressSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Autocomplete Suggestions List -->
+        <div id="addressSuggestionsDropdown" class="hidden absolute left-3.5 right-3.5 top-14 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100 text-xs">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quick GPS Button & Standby Counter -->
+        <div class="mt-2.5 flex items-center justify-between">
+          <button onclick="getCurrentGpsLocation()" class="flex items-center space-x-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200/60 transition">
+            <i class="fa-solid fa-crosshairs"></i>
+            <span>Gunakan Lokasi GPS Saya</span>
+          </button>
+          <span class="text-[10px] font-semibold text-slate-500" id="nearbyTherapistsCountBadge">3 Terapis Siaga</span>
+        </div>
+      </div>
+
+      <!-- Map Viewport -->
+      <div class="relative w-full" style="height: 280px;">
+        <div id="locationPickerMap" class="w-full h-full"></div>
+        <div class="absolute bottom-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-700 border border-slate-200 shadow-sm flex items-center space-x-1.5">
+          <i class="fa-solid fa-hand-pointer text-emerald-600"></i>
+          <span>Geser pin / ketuk peta untuk memindahkan</span>
+        </div>
+      </div>
+
+      <!-- Selected Address Details Card -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center space-x-1">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Alamat Terpilih</span>
+            </span>
+            <span class="text-[9px] text-slate-400 font-mono" id="selectedCoordinatesText">-6.2640, 106.8115</span>
+          </div>
+
+          <div class="text-xs font-bold text-slate-900 leading-snug" id="selectedAddressTitle">
+            Jl. Kemang Raya No. 18, Mampang Prapatan
+          </div>
+          <div class="text-[11px] text-slate-500 leading-tight" id="selectedAddressSubtitle">
+            Kota Jakarta Selatan, DKI Jakarta
+          </div>
+        </div>
+
+        <div>
+          <input type="text" id="selectedLandmarkInput" placeholder="Patokan detail (Contoh: Pagar abu-abu, seberang masjid)" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+        </div>
+
+        <button onclick="confirmLocationSelection()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Konfirmasi & Pasang Titik Alamat Ini</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL 1: SERVICE DETAIL & INTAKE QUESTIONNAIRE (DYNAMIC CMS DRIVEN) -->
@@ -701,7 +786,10 @@
         rating: 4.96,
         completedOrders: 512,
         skills: ["srv-bekam", "srv-ruqyah", "srv-totok", "srv-gurah"],
-        vehicle: "Honda Vario 160 (B 4921 TKR)"
+        vehicle: "Honda Vario 160 (B 4921 TKR)",
+        lat: -6.2625,
+        lng: 106.8120,
+        city: "Jakarta Selatan"
       },
       {
         id: "th-002",
@@ -713,7 +801,10 @@
         rating: 4.98,
         completedOrders: 680,
         skills: ["srv-bekam", "srv-totok", "srv-lintah"],
-        vehicle: "Yamaha Fazzio (B 3312 SBA)"
+        vehicle: "Yamaha Fazzio (B 3312 SBA)",
+        lat: -6.2580,
+        lng: 106.8080,
+        city: "Jakarta Selatan"
       },
       {
         id: "th-003",
@@ -725,9 +816,16 @@
         rating: 4.92,
         completedOrders: 290,
         skills: ["srv-ruqyah", "srv-hipnoterapi", "srv-bekam"],
-        vehicle: "Honda PCX 160 (B 6789 PKZ)"
+        vehicle: "Honda PCX 160 (B 6789 PKZ)",
+        lat: -6.2700,
+        lng: 106.8150,
+        city: "Jakarta Selatan"
       }
     ];
+
+    // CARTO Basemaps Configuration (Voyager Style)
+    const CARTO_KEY = 'cb1_5him_1_b11adbe4e69aadcb532592e2';
+    const CARTO_TILE_URL = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`;
 
     // State Store
     let services = [...DEFAULT_SERVICES];
@@ -738,9 +836,28 @@
     let bookingMode = 'INSTANT';
     let currentRating = 5;
     let ws = null;
-    let trackingMapInstance = null;
+
+    // Active User Location (Default: Kemang, Jakarta Selatan)
+    let userLocation = {
+      lat: -6.2640,
+      lng: 106.8115,
+      title: "Jl. Kemang Raya No. 18, Mampang Prapatan",
+      subtitle: "Kota Jakarta Selatan, DKI Jakarta",
+      landmark: "Pagar abu-abu, seberang masjid",
+      fullAddress: "Jl. Kemang Raya No. 18, RT 02 / RW 05, Mampang Prapatan, Jakarta Selatan"
+    };
+    let tempPickerLocation = { ...userLocation };
+
+    // Maps & Markers Instances
+    let locationPickerMapInstance = null;
+    let pickerMarker = null;
+    let pickerTherapistMarkers = [];
     let pickupMapInstance = null;
+    let pickupMarker = null;
+    let pickupTherapistMarkers = [];
+    let trackingMapInstance = null;
     let therapistMarker = null;
+    let searchDebounceTimer = null;
 
     // Supabase Live Client (Singapore instance)
     const SUPABASE_URL = 'https://wxqowcjrnkcbfvioknxn.supabase.co';
@@ -748,22 +865,67 @@
     let supabaseClient = null;
 
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Render data default seketika agar tidak pernah kosong
-      renderServicesGrid();
-      renderNearbyTherapists();
+      // 1. Hitung jarak awal semua terapis terhadap lokasi default
+      updateTherapistsDistances();
 
-      // 2. Inisialisasi Supabase client jika CDN tersedia
+      // 2. Render data default seketika agar tidak pernah kosong
+      renderServicesGrid();
+
+      // 3. Inisialisasi Supabase client jika CDN tersedia
       if (window.supabase) {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
       }
 
-      // 3. Coba ambil data live (dari backend lokal atau Supabase)
+      // 4. Coba ambil data live (dari backend lokal atau Supabase)
       fetchInitialData();
       connectWebSocket();
     });
 
+    // Haversine Formula: Jarak lurus GPS dalam KM
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return parseFloat((R * c).toFixed(2));
+    }
+
+    // Estimasi Waktu Tempuh Motor (25 km/jam + 5 menit persiapan)
+    function calculateEtaMinutes(distanceKm) {
+      const travelMinutes = (distanceKm / 25) * 60;
+      return Math.max(5, Math.round(travelMinutes + 5));
+    }
+
+    // Perhitungan Ongkos Transportasi Gojek Style (3 km flat Rp 5.000, selanjutnya Rp 2.500/km)
+    function calculateTransportFee(distanceKm) {
+      if (distanceKm <= 3) return 5000;
+      const extraKm = Math.ceil(distanceKm - 3);
+      return 5000 + (extraKm * 2500);
+    }
+
+    // Update Jarak dan Urutkan Terapis Berdasarkan yang Paling Dekat
+    function updateTherapistsDistances() {
+      therapists.forEach(t => {
+        if (t.lat && t.lng) {
+          t.distanceKm = calculateDistanceKm(userLocation.lat, userLocation.lng, t.lat, t.lng);
+          t.etaMinutes = calculateEtaMinutes(t.distanceKm);
+        } else {
+          t.distanceKm = 1.2;
+          t.etaMinutes = 10;
+        }
+      });
+
+      // Urutkan dari yang paling dekat
+      therapists.sort((a, b) => a.distanceKm - b.distanceKm);
+
+      renderNearbyTherapists();
+    }
+
     async function fetchInitialData() {
-      // Coba fetch backend lokal jika ada
       try {
         const resSrv = await fetch('/api/services').then(r => r.json());
         if (resSrv.success && resSrv.data.length > 0) {
@@ -773,10 +935,9 @@
         const resTh = await fetch('/api/therapists?status=online').then(r => r.json());
         if (resTh.success && resTh.data.length > 0) {
           therapists = resTh.data;
-          renderNearbyTherapists();
+          updateTherapistsDistances();
         }
       } catch (err) {
-        // Jika offline atau di Cloudflare static, coba ambil dari Supabase
         if (supabaseClient) {
           try {
             const { data: dbServices } = await supabaseClient.from('services').select('*').eq('is_active', true);
@@ -819,11 +980,290 @@
           </div>
           <div class="text-right">
             <div class="text-xs font-bold text-amber-500">⭐ ${t.rating}</div>
-            <div class="text-[10px] text-slate-400">1.2 km</div>
+            <div class="text-[11px] font-extrabold text-emerald-700">${t.distanceKm || '1.2'} km</div>
+            <div class="text-[9px] text-slate-400">~${t.etaMinutes || '10'} Menit</div>
           </div>
         </div>
       `).join('');
     }
+
+    // ========================================================
+    // MODAL 0: INTERACTIVE ADDRESS PICKER & CARTO MAP LOGIC
+    // ========================================================
+
+    function openLocationModal() {
+      tempPickerLocation = { ...userLocation };
+      document.getElementById('locationPickerModal').classList.remove('hidden');
+      document.getElementById('selectedAddressTitle').innerText = tempPickerLocation.title;
+      document.getElementById('selectedAddressSubtitle').innerText = tempPickerLocation.subtitle;
+      document.getElementById('selectedCoordinatesText').innerText = `${tempPickerLocation.lat.toFixed(4)}, ${tempPickerLocation.lng.toFixed(4)}`;
+      document.getElementById('selectedLandmarkInput').value = tempPickerLocation.landmark || '';
+
+      setTimeout(() => {
+        initLocationPickerMap();
+      }, 200);
+    }
+
+    function closeLocationModal() {
+      document.getElementById('locationPickerModal').classList.add('hidden');
+      clearAddressSearch();
+    }
+
+    function initLocationPickerMap() {
+      if (!locationPickerMapInstance) {
+        locationPickerMapInstance = L.map('locationPickerMap').setView([tempPickerLocation.lat, tempPickerLocation.lng], 15);
+        L.tileLayer(CARTO_TILE_URL, {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(locationPickerMapInstance);
+
+        const patientIcon = L.divIcon({
+          html: `
+            <div class="relative flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div class="w-2.5 h-1 bg-black/30 rounded-full blur-[1px] mt-0.5"></div>
+            </div>
+          `,
+          iconSize: [32, 42],
+          iconAnchor: [16, 42]
+        });
+
+        pickerMarker = L.marker([tempPickerLocation.lat, tempPickerLocation.lng], {
+          draggable: true,
+          icon: patientIcon
+        }).addTo(locationPickerMapInstance);
+
+        pickerMarker.on('dragend', function (e) {
+          const pos = e.target.getLatLng();
+          handlePickerLocationChanged(pos.lat, pos.lng);
+        });
+
+        locationPickerMapInstance.on('click', function (e) {
+          pickerMarker.setLatLng(e.latlng);
+          handlePickerLocationChanged(e.latlng.lat, e.latlng.lng);
+        });
+      } else {
+        locationPickerMapInstance.invalidateSize();
+        locationPickerMapInstance.setView([tempPickerLocation.lat, tempPickerLocation.lng], 15);
+        pickerMarker.setLatLng([tempPickerLocation.lat, tempPickerLocation.lng]);
+      }
+
+      renderPickerTherapistPins();
+    }
+
+    function renderPickerTherapistPins() {
+      if (!locationPickerMapInstance) return;
+      pickerTherapistMarkers.forEach(m => locationPickerMapInstance.removeLayer(m));
+      pickerTherapistMarkers = [];
+
+      therapists.forEach(t => {
+        if (t.lat && t.lng) {
+          const thIcon = L.divIcon({
+            html: `
+              <div class="w-7 h-7 rounded-full bg-slate-900 border-2 border-emerald-400 shadow-md flex items-center justify-center text-emerald-400 text-[10px]" title="${t.name}">
+                <i class="fa-solid fa-motorcycle"></i>
+              </div>
+            `,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+          const dist = calculateDistanceKm(tempPickerLocation.lat, tempPickerLocation.lng, t.lat, t.lng);
+          const m = L.marker([t.lat, t.lng], { icon: thIcon })
+            .addTo(locationPickerMapInstance)
+            .bindPopup(`
+              <div style="font-size:11px; font-family:sans-serif; line-height:1.3">
+                <b>${t.name}</b><br>
+                <span style="color:#059669; font-weight:600">${t.stptNumber}</span><br>
+                <span>Jarak ke titik Anda: <b>${dist} km</b> (~${calculateEtaMinutes(dist)} Menit)</span>
+              </div>
+            `);
+          pickerTherapistMarkers.push(m);
+        }
+      });
+
+      const badge = document.getElementById('nearbyTherapistsCountBadge');
+      if (badge) badge.innerText = `${pickerTherapistMarkers.length} Terapis Siaga Terdeteksi`;
+    }
+
+    async function handlePickerLocationChanged(lat, lng) {
+      tempPickerLocation.lat = lat;
+      tempPickerLocation.lng = lng;
+
+      document.getElementById('selectedCoordinatesText').innerText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      document.getElementById('selectedAddressTitle').innerText = 'Mencari nama jalan & alamat...';
+      document.getElementById('selectedAddressSubtitle').innerText = 'Mengonversi koordinat GPS...';
+
+      renderPickerTherapistPins();
+
+      // Reverse geocoding
+      const geo = await reverseGeocode(lat, lng);
+      tempPickerLocation.title = geo.title;
+      tempPickerLocation.subtitle = geo.subtitle;
+      tempPickerLocation.fullAddress = geo.fullAddress;
+
+      document.getElementById('selectedAddressTitle').innerText = geo.title;
+      document.getElementById('selectedAddressSubtitle').innerText = geo.subtitle;
+    }
+
+    function formatNominatimAddress(data) {
+      if (!data) return null;
+      const a = data.address || {};
+      const road = a.road || a.pedestrian || a.street || '';
+      const houseNumber = a.house_number ? ' No. ' + a.house_number : '';
+      const neighbourhood = a.neighbourhood || a.suburb || a.village || a.quarter || '';
+      const district = a.city_district || a.municipality || a.county || '';
+      const city = a.city || a.town || a.regency || 'Jakarta';
+      const state = a.state || 'DKI Jakarta';
+
+      const title = (road ? road + houseNumber : '') + (neighbourhood ? (road ? ', ' : '') + neighbourhood : '');
+      const subtitle = (district ? district + ', ' : '') + city + (state ? ', ' + state : '');
+
+      return {
+        title: title || (data.name || data.display_name.split(',')[0]),
+        subtitle: subtitle || data.display_name,
+        fullAddress: data.display_name
+      };
+    }
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+          headers: { 'Accept-Language': 'id' }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const parsed = formatNominatimAddress(data);
+          if (parsed) return parsed;
+        }
+      } catch (e) {
+        console.warn('Reverse geocode fallback:', e);
+      }
+      return {
+        title: `Titik GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+        subtitle: 'Area Layanan Terapi Terpilih',
+        fullAddress: `Koordinat GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`
+      };
+    }
+
+    function handleAddressSearch(query) {
+      clearTimeout(searchDebounceTimer);
+      const q = query.trim();
+      const dropdown = document.getElementById('addressSuggestionsDropdown');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      if (q.length < 3) {
+        dropdown.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+
+      searchDebounceTimer = setTimeout(async () => {
+        dropdown.innerHTML = '<div class="p-3 text-slate-400 text-center"><i class="fa-solid fa-circle-notch fa-spin mr-1 text-emerald-600"></i> Mencari alamat...</div>';
+        dropdown.classList.remove('hidden');
+
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&countrycodes=id&limit=5&addressdetails=1`, {
+            headers: { 'Accept-Language': 'id' }
+          });
+          const items = await res.json();
+          if (!items || items.length === 0) {
+            dropdown.innerHTML = '<div class="p-3 text-slate-400 text-center">Alamat tidak ditemukan. Silakan geser pin pada peta.</div>';
+            return;
+          }
+          dropdown.innerHTML = items.map(item => `
+            <div class="p-2.5 hover:bg-slate-50 cursor-pointer flex items-start space-x-2" onclick="selectSearchResult(${item.lat}, ${item.lon}, '${(item.name || item.display_name.split(',')[0]).replace(/'/g, "\\'")}', '${item.display_name.replace(/'/g, "\\'")}')">
+              <i class="fa-solid fa-location-dot text-emerald-600 mt-0.5 shrink-0"></i>
+              <div>
+                <div class="font-bold text-slate-800 text-[11px] line-clamp-1">${item.name || item.display_name.split(',')[0]}</div>
+                <div class="text-[10px] text-slate-500 line-clamp-1">${item.display_name}</div>
+              </div>
+            </div>
+          `).join('');
+        } catch (e) {
+          dropdown.innerHTML = '<div class="p-3 text-slate-400 text-center">Gagal memuat alamat. Silakan geser pin pada peta.</div>';
+        }
+      }, 400);
+    }
+
+    function clearAddressSearch() {
+      const input = document.getElementById('searchAddressInput');
+      if (input) input.value = '';
+      document.getElementById('addressSuggestionsDropdown').classList.add('hidden');
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+    }
+
+    function selectSearchResult(lat, lon, title, fullAddress) {
+      clearAddressSearch();
+      const numLat = parseFloat(lat);
+      const numLng = parseFloat(lon);
+
+      tempPickerLocation.lat = numLat;
+      tempPickerLocation.lng = numLng;
+      tempPickerLocation.title = title;
+      tempPickerLocation.subtitle = fullAddress;
+      tempPickerLocation.fullAddress = fullAddress;
+
+      document.getElementById('selectedCoordinatesText').innerText = `${numLat.toFixed(4)}, ${numLng.toFixed(4)}`;
+      document.getElementById('selectedAddressTitle').innerText = title;
+      document.getElementById('selectedAddressSubtitle').innerText = fullAddress;
+
+      if (locationPickerMapInstance && pickerMarker) {
+        locationPickerMapInstance.setView([numLat, numLng], 16);
+        pickerMarker.setLatLng([numLat, numLng]);
+      }
+      renderPickerTherapistPins();
+    }
+
+    function getCurrentGpsLocation() {
+      if (!navigator.geolocation) {
+        alert('Browser Anda tidak mendukung deteksi lokasi GPS.');
+        return;
+      }
+      const badge = document.getElementById('nearbyTherapistsCountBadge');
+      if (badge) badge.innerText = 'Mencari sinyal GPS...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (locationPickerMapInstance && pickerMarker) {
+            locationPickerMapInstance.setView([lat, lng], 16);
+            pickerMarker.setLatLng([lat, lng]);
+          }
+          handlePickerLocationChanged(lat, lng);
+        },
+        (err) => {
+          alert('Gagal membaca GPS: ' + err.message + '. Silakan geser pin atau cari alamat.');
+          renderPickerTherapistPins();
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function confirmLocationSelection() {
+      userLocation = {
+        ...tempPickerLocation,
+        landmark: document.getElementById('selectedLandmarkInput').value.trim()
+      };
+
+      // Update header
+      const headerElem = document.getElementById('currentAddressHeader');
+      if (headerElem) {
+        headerElem.innerText = userLocation.title || userLocation.fullAddress.slice(0, 30);
+      }
+
+      // Hitung ulang jarak semua terapis dan update daftar
+      updateTherapistsDistances();
+
+      closeLocationModal();
+    }
+
+    // ========================================================
+    // MODAL 1: SERVICE DETAIL LOGIC
+    // ========================================================
 
     function openServiceDetail(serviceId) {
       selectedService = services.find(s => s.id === serviceId);
@@ -915,27 +1355,103 @@
       }
     }
 
+    // ========================================================
+    // MODAL 2: CHECKOUT & DYNAMIC DISTANCE/TARIFF LOGIC
+    // ========================================================
+
     function proceedToLocationAndCheckout() {
       closeServiceDetailModal();
       document.getElementById('checkoutModal').classList.remove('hidden');
 
+      document.getElementById('inputAddressDetail').value = userLocation.fullAddress || userLocation.title;
+      document.getElementById('inputLandmarkDetail').value = userLocation.landmark || '';
+
       setTimeout(() => {
         if (!pickupMapInstance) {
-          pickupMapInstance = L.map('pickupMap').setView([-6.2640, 106.8115], 15);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(pickupMapInstance);
-          L.marker([-6.2640, 106.8115], { draggable: true }).addTo(pickupMapInstance);
+          pickupMapInstance = L.map('pickupMap').setView([userLocation.lat, userLocation.lng], 15);
+          L.tileLayer(CARTO_TILE_URL, { maxZoom: 19 }).addTo(pickupMapInstance);
+
+          const patientIcon = L.divIcon({
+            html: `
+              <div class="relative flex flex-col items-center">
+                <div class="w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-[10px]">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+              </div>
+            `,
+            iconSize: [28, 28],
+            iconAnchor: [14, 28]
+          });
+
+          pickupMarker = L.marker([userLocation.lat, userLocation.lng], {
+            draggable: true,
+            icon: patientIcon
+          }).addTo(pickupMapInstance);
+
+          pickupMarker.on('dragend', async function(e) {
+            const p = e.target.getLatLng();
+            userLocation.lat = p.lat;
+            userLocation.lng = p.lng;
+            updateTherapistsDistances();
+            recalcCheckoutTariff();
+            const geo = await reverseGeocode(p.lat, p.lng);
+            userLocation.fullAddress = geo.fullAddress;
+            userLocation.title = geo.title;
+            userLocation.subtitle = geo.subtitle;
+            document.getElementById('inputAddressDetail').value = geo.fullAddress;
+            const headerElem = document.getElementById('currentAddressHeader');
+            if (headerElem) headerElem.innerText = geo.title;
+          });
         } else {
           pickupMapInstance.invalidateSize();
+          pickupMapInstance.setView([userLocation.lat, userLocation.lng], 15);
+          if (pickupMarker) pickupMarker.setLatLng([userLocation.lat, userLocation.lng]);
         }
+
+        renderPickupTherapistPins();
       }, 200);
 
+      recalcCheckoutTariff();
+    }
+
+    function renderPickupTherapistPins() {
+      if (!pickupMapInstance) return;
+      pickupTherapistMarkers.forEach(m => pickupMapInstance.removeLayer(m));
+      pickupTherapistMarkers = [];
+
+      therapists.forEach(t => {
+        if (t.lat && t.lng) {
+          const thIcon = L.divIcon({
+            html: `
+              <div class="w-6 h-6 rounded-full bg-slate-900 border-2 border-emerald-400 shadow-md flex items-center justify-center text-emerald-400 text-[9px]">
+                <i class="fa-solid fa-motorcycle"></i>
+              </div>
+            `,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+          const m = L.marker([t.lat, t.lng], { icon: thIcon }).addTo(pickupMapInstance);
+          pickupTherapistMarkers.push(m);
+        }
+      });
+    }
+
+    function recalcCheckoutTariff() {
       const basePrice = selectedSubService ? selectedSubService.basePrice : 135000;
-      const transport = 5000;
+
+      // Cari terapis terdekat yang cocok dengan gender preference
+      const genderPref = document.querySelector('input[name="genderPref"]:checked')?.value || 'male';
+      const matchedTherapists = therapists.filter(t => t.gender === genderPref);
+      const nearestTherapist = (matchedTherapists.length > 0 ? matchedTherapists : therapists)[0];
+
+      const distanceKm = nearestTherapist && nearestTherapist.distanceKm ? nearestTherapist.distanceKm : 1.4;
+      const transport = calculateTransportFee(distanceKm);
       const appFee = 3000;
       const total = basePrice + transport + appFee;
 
       document.getElementById('priceSrvName').innerText = selectedSubService ? selectedSubService.name : 'Terapi Bekam';
       document.getElementById('priceSrvAmount').innerText = `Rp ${basePrice.toLocaleString('id-ID')}`;
+      document.getElementById('priceDistanceKm').innerText = distanceKm.toFixed(1);
       document.getElementById('priceTransportAmount').innerText = `Rp ${transport.toLocaleString('id-ID')}`;
       document.getElementById('priceAppFee').innerText = `Rp ${appFee.toLocaleString('id-ID')}`;
       document.getElementById('priceTotalAmount').innerText = `Rp ${total.toLocaleString('id-ID')}`;
@@ -957,6 +1473,10 @@
       document.getElementById('radarGenderText').innerText = genderPref === 'male' ? 'Terapis Pria (Ikhwan)' : 'Terapis Wanita (Akhwat)';
       document.getElementById('radarDispatchModal').classList.remove('hidden');
 
+      // Ambil terapis terdekat yang cocok
+      const matchedTherapists = therapists.filter(t => t.gender === genderPref);
+      const assignedTherapist = (matchedTherapists.length > 0 ? matchedTherapists : therapists)[0];
+
       // Simulasi penemuan terapis otomatis dalam 3 detik untuk live demo
       setTimeout(() => {
         document.getElementById('radarDispatchModal').classList.add('hidden');
@@ -964,8 +1484,8 @@
           id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
           status: 'THERAPIST_ASSIGNED',
           items: [{ subServiceName: selectedSubService.name }],
-          patientLocation: { lat: -6.2640, lng: 106.8115 },
-          therapist: DEFAULT_THERAPISTS[0]
+          patientLocation: { ...userLocation, address, landmark },
+          therapist: assignedTherapist
         };
         updateOngoingOrderUI();
         openActiveOrderModal();
@@ -1012,13 +1532,15 @@
 
       if (!trackingMapInstance) {
         trackingMapInstance = L.map('trackingMap').setView([pLat, pLng], 14);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(trackingMapInstance);
+        L.tileLayer(CARTO_TILE_URL).addTo(trackingMapInstance);
         L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
       } else {
         trackingMapInstance.invalidateSize();
       }
 
-      if (activeOrder.therapist) {
+      if (activeOrder.therapist && activeOrder.therapist.lat && activeOrder.therapist.lng) {
+        updateTherapistMapMarker(activeOrder.therapist.lat, activeOrder.therapist.lng);
+      } else {
         updateTherapistMapMarker(-6.2625, 106.8120);
       }
     }
@@ -1063,10 +1585,9 @@
       appendChatMessage(msg);
       input.value = '';
 
-      // Auto reply simulation
       setTimeout(() => {
         appendChatMessage({
-          senderName: 'Ust. Ahmad Fauzan (Terapis)',
+          senderName: (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan',
           senderRole: 'therapist',
           text: 'Wa\'alaikumsalam pak, saya sedang di jalan sekitar 10 menit lagi sampai insyaAllah.',
           timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -1091,7 +1612,6 @@
     }
 
     function connectWebSocket() {
-      // Graceful fallback: WebSockets will connect if server is local, or idle safely on static CDN
       try {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         if (window.location.host.includes('localhost')) {
@@ -1122,10 +1642,6 @@
 
     function openSosModal() {
       alert('SOS Safety Toolkit:\n1. Tim Trust & Safety: 0800-1-BEKAM (Bebas Pulsa)\n2. Panggil Ambulans Darurat: 119\n3. Laporan Insiden Kepatuhan Medis Terhubung ke Super Admin.');
-    }
-
-    function openLocationModal() {
-      alert('Pilih Alamat: Jl. Kemang Raya No. 18, Jakarta Selatan (Tersimpan).');
     }
   </script>
 </body>
