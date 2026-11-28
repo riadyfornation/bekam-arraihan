@@ -84,11 +84,17 @@
           </div>
         </div>
 
-        <!-- Big Online / Offline Toggle Switch -->
-        <button onclick="toggleOnlineStatus()" id="btnOnlineToggle" class="px-4 py-2 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-700/30 flex items-center space-x-2 transition">
-          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-          <span id="btnOnlineText">ONLINE</span>
-        </button>
+        <!-- Big Online / Offline Toggle Switch & Role Switch -->
+        <div class="flex items-center space-x-2">
+          <a href="/customer.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-[10px] font-bold flex items-center space-x-1 border border-slate-700 transition" title="Buka Aplikasi Pasien (Pesan Terapi)">
+            <i class="fa-solid fa-hospital-user text-emerald-400"></i>
+            <span>Pasien</span>
+          </a>
+          <button onclick="toggleOnlineStatus()" id="btnOnlineToggle" class="px-3.5 py-2 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-700/30 flex items-center space-x-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span id="btnOnlineText">ONLINE</span>
+          </button>
+        </div>
       </div>
 
       <!-- Quick Metrics Bar -->
@@ -299,15 +305,84 @@
       </div>
 
       <!-- Standby Waiting State (If no active order) -->
-      <div id="standbyCard" class="p-6 rounded-2xl bg-slate-850 border border-slate-800 text-center space-y-3">
-        <div class="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto shadow-inner animate-pulse">
-          <i class="fa-solid fa-satellite-dish"></i>
+      <div id="standbyCard" class="space-y-3">
+        <!-- Banner if pending customer order exists in storage -->
+        <div id="detectedActiveOrderBanner" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 text-white flex items-center justify-between shadow-lg ring-1 ring-emerald-500/30 animate-pulse">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-extrabold text-emerald-400">Pesanan Pasien Ditemukan!</div>
+              <div class="text-[10px] text-slate-200" id="detectedPatientNameText">Ada pesanan aktif menunggu Anda</div>
+            </div>
+          </div>
+          <button onclick="restoreDetectedOrder()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md active:scale-95 transition-all">
+            Buka Trip
+          </button>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-white">Status Mitra: Siaga & Online</h3>
-          <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
-            Sistem geo-matching Gojek sedang memindai pesanan di sekitar Anda dalam radius 10 km.
-          </p>
+
+        <!-- Main Gojek Driver Radar Card -->
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-850 to-slate-900 border border-slate-750 text-center space-y-4 shadow-xl">
+          <!-- Concentric Radar Animation -->
+          <div class="relative w-28 h-28 mx-auto flex items-center justify-center my-1 cursor-pointer" onclick="simulateIncomingOrder()" title="Ketuk untuk tes order masuk">
+            <div class="absolute w-full h-full rounded-full border border-emerald-500/30 animate-ping" style="animation-duration: 2.5s"></div>
+            <div class="absolute w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/40"></div>
+            <div class="w-12 h-12 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 z-10 hover:scale-110 active:scale-95 transition-transform">
+              <i class="fa-solid fa-satellite-dish animate-pulse"></i>
+            </div>
+          </div>
+
+          <div>
+            <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold tracking-wide mb-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>GEO-MATCHING RADAR AKTIF</span>
+            </div>
+            <h3 class="text-sm font-black text-white">Mitra Siaga: Memindai Pasien Terdekat</h3>
+            <p class="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+              Sistem Gojek geo-matching memindai pesanan sesuai kriteria gender syar'i dan sertifikasi STPT Anda.
+            </p>
+          </div>
+
+          <!-- Hotspot Info & Autobid Control -->
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-left space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-1.5 text-xs text-amber-400 font-bold">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <span>Area Permintaan Ramai:</span>
+              </div>
+              <span class="text-[10px] text-emerald-400 font-bold">Tinggi 🔥</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-tight">
+              Kemang Raya, Mampang, Cilandak, dan Bangka (Estimasi order masuk: 2 - 5 menit).
+            </p>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white flex items-center space-x-1">
+                  <span>Terima Otomatis (Autobid)</span>
+                  <i class="fa-solid fa-bolt text-amber-400 text-[10px]"></i>
+                </div>
+                <div class="text-[9px] text-slate-400">Order masuk langsung diterima tanpa hitung mundur</div>
+              </div>
+              <div id="btnAutobidToggle" onclick="toggleAutobid()" class="w-11 h-6 rounded-full bg-slate-700 p-0.5 transition-colors duration-200 ease-in-out cursor-pointer flex items-center justify-start">
+                <div id="autobidDot" class="w-5 h-5 rounded-full bg-slate-400 shadow-md transform transition-transform"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Live Demo Simulator & Switch to Customer -->
+          <div class="space-y-2 pt-1">
+            <button onclick="simulateIncomingOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/25 flex items-center justify-center space-x-2 active:scale-95 transition-all">
+              <i class="fa-solid fa-bell text-sm animate-bounce"></i>
+              <span>🔔 Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
+            </button>
+
+            <a href="/customer.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 active:scale-95 transition-all">
+              <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
+              <span>Buka Aplikasi Pasien (Pesan Terapi Baru)</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -1208,21 +1283,145 @@
       }
     }
 
+    let isAutobidEnabled = false;
+
+    function toggleAutobid() {
+      isAutobidEnabled = !isAutobidEnabled;
+      const toggleBtn = document.getElementById('btnAutobidToggle');
+      const toggleDot = document.getElementById('autobidDot');
+
+      if (isAutobidEnabled) {
+        toggleBtn.className = 'w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors duration-200 ease-in-out cursor-pointer flex items-center justify-end';
+        toggleDot.className = 'w-5 h-5 rounded-full bg-white shadow-md transform transition-transform';
+        alert('Autobid AKTIF!\nSetiap pesanan pasien yang masuk dalam radius kerja Anda akan langsung diterima secara otomatis.');
+      } else {
+        toggleBtn.className = 'w-11 h-6 rounded-full bg-slate-700 p-0.5 transition-colors duration-200 ease-in-out cursor-pointer flex items-center justify-start';
+        toggleDot.className = 'w-5 h-5 rounded-full bg-slate-400 shadow-md transform transition-transform';
+      }
+    }
+
+    function unlockAudioContext() {
+      const audio = document.getElementById('orderAlarmAudio');
+      if (audio) {
+        audio.play().then(() => {
+          audio.pause();
+          audio.currentTime = 0;
+        }).catch(() => {});
+      }
+    }
+
+    function restoreDetectedOrder() {
+      const stored = getSharedActiveOrder();
+      if (stored) {
+        if (stored.status === 'PENDING_BID' || stored.status === 'DISPATCHING') {
+          showIncomingOrderBid(stored);
+        } else {
+          setupActiveTripUI(stored);
+        }
+      }
+    }
+
     function checkSharedActiveOrder() {
       const stored = getSharedActiveOrder();
+      const banner = document.getElementById('detectedActiveOrderBanner');
+      const bannerText = document.getElementById('detectedPatientNameText');
+
       if (!stored) {
         document.getElementById('standbyCard').classList.remove('hidden');
         document.getElementById('activeTripContainer').classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
         return;
       }
 
       if (stored.status === 'DISPATCHING' || stored.status === 'PENDING_BID') {
+        if (banner && bannerText) {
+          banner.classList.remove('hidden');
+          bannerText.innerText = `${stored.patientName || 'Pasien'} (${stored.services ? stored.services[0] : 'Bekam'}) menunggu konfirmasi`;
+        }
         showIncomingOrderBid(stored);
       } else if (stored.status === 'THERAPIST_ASSIGNED' || stored.status === 'ARRIVED_AT_LOCATION' || stored.status === 'IN_SESSION') {
+        if (banner) banner.classList.add('hidden');
         setupActiveTripUI(stored);
       } else if (stored.status === 'COMPLETED') {
+        if (banner) banner.classList.add('hidden');
         document.getElementById('standbyCard').classList.remove('hidden');
         document.getElementById('activeTripContainer').classList.add('hidden');
+      }
+    }
+
+    function simulateIncomingOrder() {
+      unlockAudioContext();
+
+      const sampleNames = ['Bpk. Hendra Wijaya', 'Ibu Ratna Juwita', 'Bpk. Dimas Pratama', 'Ibu Nurul Aini'];
+      const sampleAddresses = [
+        'Jl. Kemang Timur No. 12, RT 04 / RW 03, Jakarta Selatan',
+        'Jl. Bangka IX No. 25, Mampang Prapatan, Jakarta Selatan',
+        'Jl. Ampera Raya No. 8, Cilandak Timur, Jakarta Selatan',
+        'Jl. Antasari No. 45, Cipete Selatan, Jakarta Selatan'
+      ];
+      const sampleServices = [
+        'Bekam Basah (Sunnah Hijamah 7 Titik)',
+        'Ruqyah Syar\'iyyah & Totok Syaraf',
+        'Hipnoterapi Klinis Relaksasi & Trauma',
+        'Bekam Medis & Gurah Herbal Alami'
+      ];
+      const sampleComplaints = [
+        'Leher & bahu kaku, migrain berulang, badan pegal-pegal butuh hijamah sunnah',
+        'Susah tidur/insomnia, gelisah, butuh terapi ruqyah syar\'i penenang hati',
+        'Stres kerja menumpuk, sesak di dada, butuh hipnoterapi relaksasi gelombang alfa',
+        'Hidung tersumbat, lendir menumpuk, keluhan sinusitis butuh gurah alami'
+      ];
+
+      const randIdx = Math.floor(Math.random() * sampleNames.length);
+      const totalAmount = 143000 + Math.floor(Math.random() * 3) * 50000;
+      const net = Math.round(totalAmount * 0.85);
+
+      const simOrder = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        orderId: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        status: 'PENDING_BID',
+        patientName: sampleNames[randIdx],
+        patientPhone: '+62812' + Math.floor(10000000 + Math.random() * 90000000),
+        patientGender: randIdx % 2 === 0 ? 'male' : 'female',
+        patientLocation: {
+          lat: -6.2625 + (Math.random() - 0.5) * 0.015,
+          lng: 106.8120 + (Math.random() - 0.5) * 0.015,
+          address: sampleAddresses[randIdx],
+          landmark: 'Pagar cat hitam depan musala'
+        },
+        items: [{
+          subServiceName: sampleServices[randIdx],
+          price: totalAmount
+        }],
+        services: [sampleServices[randIdx]],
+        pricing: {
+          total: totalAmount,
+          subtotal: totalAmount - 18000,
+          transport: 15000,
+          serviceFee: 3000
+        },
+        netEarnings: net,
+        distanceKm: (0.6 + Math.random() * 1.5).toFixed(1) + ' KM',
+        etaMinutes: Math.floor(8 + Math.random() * 8),
+        complaint: sampleComplaints[randIdx],
+        genderPref: 'any',
+        payMethod: 'WALLET',
+        paidAmount: totalAmount,
+        assignedTherapistId: therapistId,
+        createdAt: new Date().toISOString()
+      };
+
+      // Simpan & pancarkan order
+      saveSharedActiveOrder(simOrder);
+      broadcastOrderEvent('NEW_ORDER_DISPATCH', simOrder);
+
+      // Munculkan lelang pesanan di layar terapis
+      showIncomingOrderBid(simOrder);
+
+      if (isAutobidEnabled) {
+        setTimeout(() => {
+          acceptIncomingBid();
+        }, 1500);
       }
     }
 
