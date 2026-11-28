@@ -1618,6 +1618,10 @@
       // 4. Coba ambil data live (dari backend lokal atau Supabase)
       fetchInitialData();
       connectWebSocket();
+
+      // 5. Cek & pulihkan order aktif jika ada (tidak hilang saat refresh/pindah tab)
+      checkOngoingActiveOrder();
+      initRealtimeSync();
     });
 
     // Haversine Formula: Jarak lurus GPS dalam KM
@@ -2343,6 +2347,195 @@
       document.getElementById('priceTotalAmount').innerText = `Rp ${total.toLocaleString('id-ID')}`;
     }
 
+    // ========================================================
+    // HYBRID REALTIME DISPATCHER & MULTI-TAB SYNCHRONIZATION
+    // ========================================================
+    const STORAGE_KEY_SHARED_ORDER = 'bekam_shared_active_order';
+    const STORAGE_KEY_CHAT_PREFIX = 'bekam_chat_messages_';
+    const REALTIME_CHANNEL_NAME = 'bekam_realtime_order_channel';
+    let sharedOrderChannel = null;
+    let dispatchTimeoutId = null;
+
+    try {
+      if ('BroadcastChannel' in window) {
+        sharedOrderChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
+      }
+    } catch (e) {
+      console.warn('BroadcastChannel not supported in this environment:', e);
+    }
+
+    function getSharedActiveOrder() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SHARED_ORDER) || localStorage.getItem('bekam_active_order');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveSharedActiveOrder(order) {
+      try {
+        if (!order) {
+          localStorage.removeItem(STORAGE_KEY_SHARED_ORDER);
+          localStorage.removeItem('bekam_active_order');
+        } else {
+          const serialized = JSON.stringify(order);
+          localStorage.setItem(STORAGE_KEY_SHARED_ORDER, serialized);
+          localStorage.setItem('bekam_active_order', serialized);
+        }
+      } catch (e) {
+        console.error('Error saving shared order:', e);
+      }
+    }
+
+    function clearSharedActiveOrder() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_SHARED_ORDER);
+        localStorage.removeItem('bekam_active_order');
+      } catch (e) {}
+    }
+
+    function broadcastOrderEvent(event, payload) {
+      if (sharedOrderChannel) {
+        try {
+          sharedOrderChannel.postMessage({ event, payload, timestamp: Date.now() });
+        } catch (e) {
+          console.warn('BroadcastChannel post error:', e);
+        }
+      }
+
+      try {
+        localStorage.setItem('bekam_event_signal', JSON.stringify({ event, timestamp: Date.now() }));
+      } catch (e) {}
+
+      if (typeof ws !== 'undefined' && ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({ event, payload }));
+        } catch (e) {}
+      }
+
+      // Edge API sync (Cloudflare Pages Functions)
+      if (event === 'NEW_ORDER_DISPATCH' || event === 'ORDER_ASSIGNED_AUTO') {
+        try {
+          fetch('/api/bookings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function getStoredChatMessages(orderId) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CHAT_PREFIX + orderId);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveChatMessageToStorage(orderId, msg) {
+      try {
+        const msgs = getStoredChatMessages(orderId);
+        msgs.push(msg);
+        localStorage.setItem(STORAGE_KEY_CHAT_PREFIX + orderId, JSON.stringify(msgs));
+      } catch (e) {}
+    }
+
+    function initRealtimeSync() {
+      if (sharedOrderChannel) {
+        sharedOrderChannel.onmessage = (msgEvent) => {
+          const { event, payload } = msgEvent.data || {};
+          if (event) handleRealtimeOrderEvent(event, payload);
+        };
+      }
+
+      window.addEventListener('storage', (storageEvent) => {
+        if (storageEvent.key === STORAGE_KEY_SHARED_ORDER) {
+          const updated = getSharedActiveOrder();
+          if (updated) {
+            handleRealtimeOrderEvent(updated.status === 'THERAPIST_ASSIGNED' ? 'ORDER_ACCEPTED' : updated.status, updated);
+          }
+        } else if (storageEvent.key === 'bekam_event_signal') {
+          try {
+            const sig = JSON.parse(storageEvent.newValue);
+            if (sig && sig.event) {
+              const currentOrder = getSharedActiveOrder();
+              handleRealtimeOrderEvent(sig.event, currentOrder);
+            }
+          } catch (e) {}
+        }
+      });
+    }
+
+    function handleRealtimeOrderEvent(event, payload) {
+      console.log('[Customer Realtime Event]', event, payload);
+
+      if (event === 'ORDER_ACCEPTED') {
+        if (dispatchTimeoutId) clearTimeout(dispatchTimeoutId);
+        document.getElementById('radarDispatchModal').classList.add('hidden');
+        activeOrder = payload || getSharedActiveOrder();
+        if (activeOrder) {
+          updateOngoingOrderUI();
+          openActiveOrderModal();
+        }
+      } else if (event === 'ARRIVED_AT_LOCATION' || (event === 'ORDER_STATUS_UPDATE' && payload?.status === 'ARRIVED_AT_LOCATION')) {
+        if (activeOrder) {
+          activeOrder.status = 'ARRIVED_AT_LOCATION';
+          saveSharedActiveOrder(activeOrder);
+          updateOngoingOrderUI();
+          const title = document.getElementById('activeOrderModalTitle');
+          if (title) title.innerText = 'Terapis Telah Sampai di Depan Rumah Anda';
+          alert('Alhamdulillah, mitra terapis telah tiba di depan rumah / lokasi terapi Anda.');
+        }
+      } else if (event === 'IN_SESSION' || (event === 'ORDER_STATUS_UPDATE' && payload?.status === 'IN_SESSION')) {
+        if (activeOrder) {
+          activeOrder.status = 'IN_SESSION';
+          saveSharedActiveOrder(activeOrder);
+          updateOngoingOrderUI();
+          const title = document.getElementById('activeOrderModalTitle');
+          if (title) title.innerText = 'Sesi Tindakan Terapi Sedang Berlangsung';
+        }
+      } else if (event === 'ORDER_RESCHEDULED') {
+        const delta = payload?.addedMinutes || 15;
+        const reason = payload?.reason || 'Penyesuaian jadwal lalu lintas';
+        alert(`Pemberitahuan dari Terapis:\nEstimasi waktu kedatangan bertambah +${delta} menit.\nAlasan: ${reason}`);
+      } else if (event === 'ORDER_COMPLETED' || (event === 'ORDER_STATUS_UPDATE' && payload?.status === 'COMPLETED')) {
+        closeActiveOrderModal();
+        document.getElementById('ongoingOrderWidget').classList.add('hidden');
+        document.getElementById('reviewModal').classList.remove('hidden');
+      } else if (event === 'ORDER_CANCELLED') {
+        document.getElementById('radarDispatchModal').classList.add('hidden');
+        closeActiveOrderModal();
+        document.getElementById('ongoingOrderWidget').classList.add('hidden');
+        activeOrder = null;
+        clearSharedActiveOrder();
+        alert('Pesanan terapi telah dibatalkan.');
+      } else if (event === 'CHAT_MESSAGE') {
+        if (payload && payload.senderRole !== 'customer') {
+          appendChatMessage(payload);
+          const chatModal = document.getElementById('chatModal');
+          if (chatModal && chatModal.classList.contains('hidden')) {
+            document.getElementById('chatBadge')?.classList.remove('hidden');
+          }
+        }
+      }
+    }
+
+    function checkOngoingActiveOrder() {
+      const stored = getSharedActiveOrder();
+      if (stored && (stored.status === 'THERAPIST_ASSIGNED' || stored.status === 'ARRIVED_AT_LOCATION' || stored.status === 'IN_SESSION')) {
+        activeOrder = stored;
+        updateOngoingOrderUI();
+        openActiveOrderModal();
+      } else if (stored && stored.status === 'DISPATCHING') {
+        activeOrder = stored;
+        document.getElementById('radarServiceText').innerText = (stored.services && stored.services[0]) || 'Terapi Bekam';
+        document.getElementById('radarDispatchModal').classList.remove('hidden');
+      }
+    }
+
     function closeCheckoutModal() {
       document.getElementById('checkoutModal').classList.add('hidden');
     }
@@ -2350,8 +2543,8 @@
     async function executeOrderBooking() {
       const genderPref = document.getElementById('genderPrefSelected')?.value || currentGenderPref || 'male';
       const payMethod = document.getElementById('selectedPayMethodInput')?.value || currentPayMethod || 'WALLET';
-      const address = document.getElementById('inputAddressDetail').value;
-      const landmark = document.getElementById('inputLandmarkDetail').value;
+      const address = document.getElementById('inputAddressDetail')?.value || patientProfileData.address || userLocation.subtitle || 'Jl. Kemang Raya No. 18, Jakarta Selatan';
+      const landmark = document.getElementById('inputLandmarkDetail')?.value || 'Pagar Hitam Depan Masjid';
 
       const total = parseInt(document.getElementById('priceTotalAmount').innerText.replace(/[^0-9]/g, '')) || 143000;
       if (payMethod === 'WALLET') {
@@ -2367,41 +2560,100 @@
 
       closeCheckoutModal();
 
-      document.getElementById('radarServiceText').innerText = selectedSubService ? selectedSubService.name : 'Terapi Bekam';
+      const matchedTherapists = therapists.filter(t => t.gender === genderPref);
+      const assignedTherapist = (matchedTherapists.length > 0 ? matchedTherapists : therapists)[0];
+      const patientName = patientProfileData.name || 'Bapak/Ibu Pasien';
+      const patientPhone = patientProfileData.phone || '0812-3456-7890';
+      const subServiceName = selectedSubService ? selectedSubService.name : 'Bekam Basah (Hijamah)';
+      const patientComplaint = document.getElementById('inputScreeningKeluhan')?.value || 
+                                document.getElementById('inputScreeningNotes')?.value || 
+                                `Keluhan relaksasi & ${subServiceName}`;
+
+      document.getElementById('radarServiceText').innerText = subServiceName;
       document.getElementById('radarGenderText').innerText = genderPref === 'male' ? 'Terapis Pria (Ikhwan)' : 'Terapis Wanita (Akhwat)';
       document.getElementById('radarDispatchModal').classList.remove('hidden');
 
-      // Ambil terapis terdekat yang cocok
-      const matchedTherapists = therapists.filter(t => t.gender === genderPref);
-      const assignedTherapist = (matchedTherapists.length > 0 ? matchedTherapists : therapists)[0];
+      const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      const newOrder = {
+        id: orderId,
+        orderId: orderId,
+        status: 'DISPATCHING',
+        patientName: patientName,
+        patientPhone: patientPhone,
+        patientGender: patientProfileData.gender || genderPref || 'male',
+        patientLocation: {
+          lat: userLocation.lat,
+          lng: userLocation.lng,
+          address: address,
+          landmark: landmark
+        },
+        items: [{
+          subServiceName: subServiceName,
+          price: total
+        }],
+        services: [subServiceName],
+        pricing: {
+          total: total,
+          subtotal: Math.max(0, total - 18000),
+          transport: 15000,
+          serviceFee: 3000
+        },
+        netEarnings: Math.round(total * 0.85),
+        distanceKm: '0.8 KM',
+        etaMinutes: 10,
+        complaint: patientComplaint,
+        genderPref: genderPref,
+        payMethod: payMethod,
+        paidAmount: total,
+        therapist: assignedTherapist,
+        assignedTherapistId: assignedTherapist ? assignedTherapist.id : 'th-001',
+        createdAt: new Date().toISOString()
+      };
 
-      // Simulasi penemuan terapis otomatis dalam 3 detik untuk live demo
-      setTimeout(() => {
-        document.getElementById('radarDispatchModal').classList.add('hidden');
-        activeOrder = {
-          id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
-          status: 'THERAPIST_ASSIGNED',
-          items: [{ subServiceName: selectedSubService.name }],
-          patientLocation: { ...userLocation, address, landmark },
-          therapist: assignedTherapist,
-          payMethod: payMethod,
-          paidAmount: total
-        };
-        updateOngoingOrderUI();
-        openActiveOrderModal();
-      }, 3000);
+      // 1. Simpan order ke shared persistence
+      saveSharedActiveOrder(newOrder);
+      activeOrder = newOrder;
+
+      // 2. Broadcast ke mitra terapis (BroadcastChannel + Storage event + Edge API)
+      broadcastOrderEvent('NEW_ORDER_DISPATCH', newOrder);
+
+      // 3. Fallback Auto-match dalam 3.5 detik bila terapis belum membuka portal
+      if (dispatchTimeoutId) clearTimeout(dispatchTimeoutId);
+      dispatchTimeoutId = setTimeout(() => {
+        const currentStored = getSharedActiveOrder();
+        if (currentStored && currentStored.id === orderId && currentStored.status === 'DISPATCHING') {
+          newOrder.status = 'THERAPIST_ASSIGNED';
+          saveSharedActiveOrder(newOrder);
+          broadcastOrderEvent('ORDER_ASSIGNED_AUTO', newOrder);
+          activeOrder = newOrder;
+          document.getElementById('radarDispatchModal').classList.add('hidden');
+          updateOngoingOrderUI();
+          openActiveOrderModal();
+        }
+      }, 3500);
     }
 
     function cancelActiveOrder() {
-      document.getElementById('radarDispatchModal').classList.add('hidden');
-      activeOrder = null;
+      if (confirm('Apakah Anda yakin ingin membatalkan pesanan terapi ini?')) {
+        if (dispatchTimeoutId) clearTimeout(dispatchTimeoutId);
+        document.getElementById('radarDispatchModal').classList.add('hidden');
+        document.getElementById('activeOrderModal').classList.add('hidden');
+        document.getElementById('ongoingOrderWidget').classList.add('hidden');
+        if (activeOrder) {
+          activeOrder.status = 'CANCELLED';
+          broadcastOrderEvent('ORDER_CANCELLED', { orderId: activeOrder.id });
+          clearSharedActiveOrder();
+        }
+        activeOrder = null;
+        alert('Pesanan telah dibatalkan.');
+      }
     }
 
     function updateOngoingOrderUI() {
       if (!activeOrder) return;
       document.getElementById('ongoingOrderWidget').classList.remove('hidden');
-      document.getElementById('widgetOrderStatus').innerText = activeOrder.status.replace(/_/g, ' ');
-      document.getElementById('widgetOrderServices').innerText = activeOrder.items.map(i => i.subServiceName).join(', ');
+      document.getElementById('widgetOrderStatus').innerText = (activeOrder.status || '').replace(/_/g, ' ');
+      document.getElementById('widgetOrderServices').innerText = activeOrder.items ? activeOrder.items.map(i => i.subServiceName).join(', ') : (activeOrder.services ? activeOrder.services.join(', ') : 'Terapi');
 
       if (activeOrder.therapist) {
         document.getElementById('widgetTherapistName').innerText = activeOrder.therapist.name;
@@ -2465,6 +2717,16 @@
     function openChatModal() {
       document.getElementById('chatModal').classList.remove('hidden');
       document.getElementById('chatBadge').classList.add('hidden');
+
+      // Muat riwayat chat dari storage jika ada
+      if (activeOrder) {
+        const history = getStoredChatMessages(activeOrder.id);
+        const list = document.getElementById('chatMessageList');
+        if (list && history.length > 0) {
+          list.innerHTML = '';
+          history.forEach(m => appendChatMessage(m, false));
+        }
+      }
     }
 
     function closeChatModal() {
@@ -2477,27 +2739,23 @@
       const text = input.value.trim();
       if (!text) return;
 
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
       const msg = {
-        senderName: 'Rahmat (Pasien)',
+        orderId: orderId,
+        senderName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
         senderRole: 'customer',
         text,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };
-      appendChatMessage(msg);
+      appendChatMessage(msg, true);
+      saveChatMessageToStorage(orderId, msg);
+      broadcastOrderEvent('CHAT_MESSAGE', msg);
       input.value = '';
-
-      setTimeout(() => {
-        appendChatMessage({
-          senderName: (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan',
-          senderRole: 'therapist',
-          text: 'Wa\'alaikumsalam pak, saya sedang di jalan sekitar 10 menit lagi sampai insyaAllah.',
-          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-        });
-      }, 1500);
     }
 
-    function appendChatMessage(msg) {
+    function appendChatMessage(msg, autoScroll = true) {
       const list = document.getElementById('chatMessageList');
+      if (!list) return;
       const isMe = msg.senderRole === 'customer';
       const div = document.createElement('div');
       div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
@@ -2509,13 +2767,13 @@
         </div>
       `;
       list.appendChild(div);
-      list.scrollTop = list.scrollHeight;
+      if (autoScroll) list.scrollTop = list.scrollHeight;
     }
 
     function connectWebSocket() {
       try {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        if (window.location.host.includes('localhost')) {
+        if (window.location.host.includes('localhost') || window.location.host.includes('127.0.0.1')) {
           ws = new WebSocket(`${protocol}//${window.location.host}`);
         }
       } catch (e) {
@@ -2545,8 +2803,10 @@
 
     function submitReview() {
       document.getElementById('reviewModal').classList.add('hidden');
-      alert('Terima kasih atas ulasan Anda! Semoga lekas sembuh dan berkah.');
+      alert('Alhamdulillah, terima kasih atas ulasan Anda! Semoga lekas sembuh dan berkah.');
+      clearSharedActiveOrder();
       activeOrder = null;
+      document.getElementById('ongoingOrderWidget').classList.add('hidden');
     }
 
     function openSosModal() {
