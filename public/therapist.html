@@ -156,11 +156,17 @@
 
         <!-- Dynamic Action Buttons based on State Machine -->
         <div id="tripActionArea" class="space-y-2">
-          <!-- State 1: Arrived Button -->
-          <button id="btnArrivedLocation" onclick="handleArrivedAtLocation()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg transition flex items-center justify-center space-x-2">
-            <i class="fa-solid fa-location-dot"></i>
-            <span>Saya Sudah Sampai di Rumah Pasien</span>
-          </button>
+          <!-- State 1: Arrived Button & Reschedule Action -->
+          <div id="stateArrivedGroup" class="space-y-2">
+            <button id="btnArrivedLocation" onclick="handleArrivedAtLocation()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Saya Sudah Sampai di Rumah Pasien</span>
+            </button>
+            <button onclick="openRescheduleModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-amber-300 font-semibold text-[11px] border border-amber-500/20 flex items-center justify-center space-x-1.5 transition">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Tunda / Atur Jadwal Ulang Kedatangan</span>
+            </button>
+          </div>
 
           <!-- State 2: Pre-Screening SOP Medical Form (Hidden until arrived) -->
           <div id="preScreeningSopCard" class="hidden p-3.5 rounded-xl bg-slate-900 border border-slate-750 space-y-3 text-xs">
@@ -199,6 +205,14 @@
           <div id="therapySessionCard" class="hidden p-4 rounded-xl bg-slate-900 border border-emerald-500/40 text-center space-y-2">
             <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Timer Sesi Terapi Aktif</div>
             <div class="text-3xl font-black font-mono text-white" id="sessionTimerCountdown">60:00</div>
+            
+            <div class="pt-1">
+              <button onclick="openActionCameraModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-emerald-400 font-bold text-xs border border-emerald-500/30 flex items-center justify-center space-x-2 transition">
+                <i class="fa-solid fa-camera"></i>
+                <span id="labelActionPhoto">Ambil Foto Tindakan Berlangsung (Wajib SOP)</span>
+              </button>
+            </div>
+
             <button onclick="completeTherapySession()" class="w-full py-2.5 mt-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition">
               Selesaikan Terapi & Simpan Catatan
             </button>
@@ -268,6 +282,26 @@
 
     </main>
 
+    <!-- GoPartner Asphalt Bottom Navigation Bar -->
+    <nav class="bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-2 fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 flex items-center justify-around text-xs">
+      <button onclick="switchTherapistBottomNav('home')" id="navThHome" class="flex flex-col items-center space-y-1 text-emerald-400 font-bold transition">
+        <i class="fa-solid fa-house-chimney text-base"></i>
+        <span class="text-[10px]">Beranda</span>
+      </button>
+      <button onclick="openPatientHistoryModal()" id="navThHistory" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-book-medical text-base"></i>
+        <span class="text-[10px]">Riwayat Pasien</span>
+      </button>
+      <button onclick="openPerformanceModal()" id="navThPerformance" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-trophy text-base"></i>
+        <span class="text-[10px]">Performa & Misi</span>
+      </button>
+      <button onclick="openTherapistProfileModal()" id="navThAccount" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-user-doctor text-base"></i>
+        <span class="text-[10px]">Akun Mitra</span>
+      </button>
+    </nav>
+
     <!-- FULLSCREEN INCOMING ORDER PING (ICONIC GOJEK DRIVER BID SCREEN) -->
     <div id="incomingBidOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white animate-fade-in">
       
@@ -328,14 +362,19 @@
         </div>
       </div>
 
-      <!-- Action Buttons: Accept or Reject -->
-      <div class="space-y-2.5">
-        <button onclick="acceptIncomingBid()" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base shadow-xl shadow-emerald-500/30 flex items-center justify-center space-x-2 transition transform active:scale-95">
-          <i class="fa-solid fa-circle-check text-lg"></i>
+      <!-- Action Buttons: Accept, Reschedule, Reject -->
+      <div class="space-y-2">
+        <button onclick="acceptIncomingBid()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/30 flex items-center justify-center space-x-2 transition transform active:scale-95">
+          <i class="fa-solid fa-circle-check text-base"></i>
           <span>TERIMA ORDER INI</span>
         </button>
 
-        <button onclick="rejectIncomingBid()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-850 text-red-400 font-bold text-xs border border-red-500/20 flex items-center justify-center space-x-1.5 transition">
+        <button onclick="openRescheduleModal()" class="w-full py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/30 flex items-center justify-center space-x-1.5 transition">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Atur Jadwal Ulang (Reschedule)</span>
+        </button>
+
+        <button onclick="rejectIncomingBid()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-850 text-red-400 font-bold text-xs border border-red-500/20 flex items-center justify-center space-x-1.5 transition">
           <i class="fa-solid fa-xmark"></i>
           <span>Lewatkan / Tolak (-1% Penerimaan)</span>
         </button>
@@ -490,6 +529,25 @@
               <textarea id="inputThAddress" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500">Jl. Bangka Raya No. 42, Mampang Prapatan, Jakarta Selatan</textarea>
             </div>
 
+            <!-- Dokumen Kesehatan & Bebas Penyakit Menular -->
+            <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-[11px] flex items-center space-x-1.5">
+                  <i class="fa-solid fa-file-medical text-emerald-400"></i>
+                  <span>Surat Keterangan Sehat & Bebas Penular:</span>
+                </span>
+                <span class="text-[9px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-bold">Terverifikasi Dokter</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Hasil uji klinis bebas Hepatitis B/C, HIV, & TBC paru (Wajib Dinkes & PBI).</p>
+              <div class="flex items-center space-x-2">
+                <input type="text" id="inputThHealthCert" value="SK-DOKTER/RSUD-JAKSEL/2026/0912" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 outline-none">
+                <label class="px-3 py-1.5 bg-slate-700 hover:bg-slate-650 text-white rounded-lg cursor-pointer text-[10px] font-bold">
+                  <span>Upload</span>
+                  <input type="file" accept="image/*,.pdf" class="hidden" onchange="alert('Surat Keterangan Sehat Dokter berhasil diunggah dan terverifikasi.')">
+                </label>
+              </div>
+            </div>
+
             <button onclick="saveTherapistBiodata()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg transition">
               Simpan Pembaruan Data Mitra
             </button>
@@ -522,6 +580,14 @@
               <p class="text-[10px] text-slate-400">Kode verifikasi OTP 4 digit akan dikirimkan ke WhatsApp terdaftar.</p>
               <button onclick="alert('Kode OTP Reset Sandi telah dikirim ke nomor WhatsApp mitra (+6281234567890).\n(Kode Verifikasi Demo: 4892)')" class="w-full py-2.5 rounded-xl bg-emerald-600/20 text-emerald-400 font-bold border border-emerald-500/30 hover:bg-emerald-600/30 transition">
                 Kirim Kode OTP Reset Sandi
+              </button>
+            </div>
+
+            <!-- Logout / Ganti Akun Mitra -->
+            <div class="pt-3 border-t border-slate-800">
+              <button onclick="logoutTherapist()" class="w-full py-2.5 rounded-xl bg-red-950/40 hover:bg-red-900/40 text-red-400 font-bold text-xs border border-red-800/40 transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Keluar / Ganti Akun Mitra</span>
               </button>
             </div>
           </div>
@@ -564,6 +630,383 @@
             <i class="fa-solid fa-phone-slash"></i>
             <span class="text-[9px] mt-0.5">Tutup</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ACTION CAMERA IN-SESSION (FOTO TINDAKAN TERAPI BERLANGSUNG) -->
+    <div id="actionCameraModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex flex-col justify-between p-4 sm:p-6 text-white text-xs">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Foto Tindakan Terapi Sedang Berlangsung</h3>
+            <p class="text-[10px] text-slate-400">Dokumentasi SOP medis pemasangan kop bekam di punggung pasien</p>
+          </div>
+        </div>
+        <button onclick="closeActionCameraModal()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="my-auto max-w-sm mx-auto w-full space-y-3">
+        <div class="relative rounded-2xl overflow-hidden aspect-video bg-black border-2 border-emerald-500/40 shadow-2xl flex items-center justify-center">
+          <video id="actionCameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+          <canvas id="actionCameraCanvas" class="hidden"></canvas>
+          <img id="actionCameraPreview" class="hidden w-full h-full object-cover">
+          <div id="actionCameraPlaceholder" class="text-center p-4">
+            <i class="fa-solid fa-camera text-3xl text-slate-600 mb-2"></i>
+            <p class="text-slate-400 text-[11px]">Kamera sedang menginisialisasi...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-center font-bold cursor-pointer transition">
+            <i class="fa-solid fa-folder-open mr-1"></i> Pilih Berkas
+            <input type="file" accept="image/*" class="hidden" onchange="handleActionPhotoFile(this)">
+          </label>
+          <button id="btnCaptureActionPhoto" onclick="captureActionPhoto()" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+            <i class="fa-solid fa-circle-dot mr-1"></i> Jepret Foto
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800">
+        <button onclick="saveActionPhoto()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+          Simpan Foto ke Rekam Medis Pasien
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: RESCHEDULE (ATUR JADWAL ULANG KEDATANGAN) -->
+    <div id="rescheduleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex items-center space-x-2">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Atur Jadwal Ulang Kedatangan</h3>
+              <p class="text-[10px] text-slate-400">Ajukan perpanjangan estimasi waktu tiba ke pasien</p>
+            </div>
+          </div>
+          <button onclick="closeRescheduleModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-slate-400 mb-1.5 font-semibold">Pilih Penambahan Estimasi Waktu:</label>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="selectRescheduleDelta(15, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-emerald-500 text-emerald-400 font-bold transition">+15 Mnt</button>
+              <button onclick="selectRescheduleDelta(30, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+30 Mnt</button>
+              <button onclick="selectRescheduleDelta(45, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+45 Mnt</button>
+              <button onclick="selectRescheduleDelta(60, this)" class="reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition">+60 Mnt</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Alasan Penyesuaian Waktu:</label>
+            <select id="rescheduleReasonSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+              <option value="Kemacetan lalu lintas padat / genangan air">Kemacetan lalu lintas padat / genangan air</option>
+              <option value="Hujan deras di perjalanan menuju rumah pasien">Hujan deras di perjalanan menuju rumah pasien</option>
+              <option value="Menyiapkan kelengkapan set steril jarum & biohazard tambahan">Menyiapkan kelengkapan steril tambahan</option>
+              <option value="Kendala teknis ringan pada kendaraan mitra">Kendala teknis ringan pada kendaraan mitra</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Catatan Khusus untuk Pasien:</label>
+            <input type="text" id="rescheduleCustomNote" value="Mohon ditunggu sebentar ya Bpk/Ibu, saya sedang berupaya melintas jalur tercepat." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <button onclick="submitReschedule()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg transition">
+          Konfirmasi & Kirim Jadwal Ulang ke Pasien
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: RATE PATIENT (ULASAN & RATING BALIK MITRA KE PASIEN) -->
+    <div id="ratePatientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+        <div class="space-y-1">
+          <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mx-auto shadow-inner">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <h3 class="text-base font-black text-white">Bagaimana Pengalaman Terapi Bersama Pasien?</h3>
+          <p class="text-[11px] text-slate-400">Beri ulasan untuk membantu komunitas penyehat tradisional</p>
+        </div>
+
+        <!-- 5 Interactive Stars -->
+        <div class="flex justify-center space-x-2 text-2xl text-amber-400 py-1" id="patientStarRatingRow">
+          <i class="fa-solid fa-star cursor-pointer hover:scale-110 transition" onclick="setPatientRating(1)"></i>
+          <i class="fa-solid fa-star cursor-pointer hover:scale-110 transition" onclick="setPatientRating(2)"></i>
+          <i class="fa-solid fa-star cursor-pointer hover:scale-110 transition" onclick="setPatientRating(3)"></i>
+          <i class="fa-solid fa-star cursor-pointer hover:scale-110 transition" onclick="setPatientRating(4)"></i>
+          <i class="fa-solid fa-star cursor-pointer hover:scale-110 transition" onclick="setPatientRating(5)"></i>
+        </div>
+
+        <!-- Quick Tags -->
+        <div class="flex flex-wrap gap-1.5 justify-center">
+          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Alamat Sangat Jelas</span>
+          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Pasien Sangat Ramah</span>
+          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Ruang Terapi Higienis</span>
+          <span onclick="this.classList.toggle('bg-emerald-600'); this.classList.toggle('text-white')" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] cursor-pointer transition">Komunikasi Lancar</span>
+        </div>
+
+        <textarea id="patientRatingComment" rows="2" placeholder="Tuliskan catatan khusus terkait pasien ini (Opsional)..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500 text-xs"></textarea>
+
+        <button onclick="submitPatientRatingAndClose()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/30 transition">
+          Kirim Penilaian & Selesaikan Order
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: PATIENT HISTORY & MEDICAL RECORDS -->
+    <div id="patientHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
+          <div class="flex items-center space-x-2">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-book-medical"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Riwayat Pasien & Rekam Medis</h3>
+              <p class="text-[10px] text-slate-400">Daftar tindakan terapi dan catatan medis pasien Anda</p>
+            </div>
+          </div>
+          <button onclick="closePatientHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3 flex-1" id="thHistoryList">
+          <!-- Item 1 -->
+          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-slate-400">#BKM-9921 • 24 Nov 2026, 09:30</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-white text-xs">Bpk. Rahmat Hidayat</div>
+                <div class="text-[11px] text-emerald-400 font-medium">Bekam Sunnah Premium (9 Titik)</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Tensi: 120/80 mmHg &bull; Titik: Kahil, Akhda'ain</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-emerald-400 text-xs">+Rp 137.000</div>
+                <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-slate-400">#BKM-8840 • 12 Nov 2026, 14:15</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-white text-xs">Ibu Siti Maryam</div>
+                <div class="text-[11px] text-emerald-400 font-medium">Ruqyah Syar'iyyah & Totok Alif</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Tensi: 115/75 mmHg &bull; Keluhan: Insomnia</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-emerald-400 text-xs">+Rp 161.000</div>
+                <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PERFORMANCE DASHBOARD & MISSIONS -->
+    <div id="performanceModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
+          <div class="flex items-center space-x-2">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Performa & Misi Mitra</h3>
+              <p class="text-[10px] text-slate-400">Statistik skor layanan dan bonus gacor harian</p>
+            </div>
+          </div>
+          <button onclick="closePerformanceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Big KPI Grid -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
+              <div class="text-[10px] text-slate-400">Rating Bintang</div>
+              <div class="text-lg font-black text-amber-400 mt-0.5">4.98 <span class="text-xs">★</span></div>
+              <div class="text-[9px] text-slate-500 mt-0.5">148 Ulasan</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
+              <div class="text-[10px] text-slate-400">Tingkat Terima</div>
+              <div class="text-lg font-black text-emerald-400 mt-0.5">98.5%</div>
+              <div class="text-[9px] text-emerald-500 mt-0.5">Sangat Baik</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
+              <div class="text-[10px] text-slate-400">Penyelesaian</div>
+              <div class="text-lg font-black text-cyan-400 mt-0.5">100%</div>
+              <div class="text-[9px] text-cyan-500 mt-0.5">0 Pembatalan</div>
+            </div>
+          </div>
+
+          <!-- Misi Harian Berkah -->
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/60 to-slate-800 border border-emerald-500/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-white text-xs flex items-center space-x-1.5">
+                <i class="fa-solid fa-fire text-amber-400"></i>
+                <span>Misi Harian: Gacor Sunnah</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">Bonus Rp 50.000</span>
+            </div>
+            <p class="text-[11px] text-slate-300">Selesaikan 5 order terapi bekam/ruqyah hari ini untuk membuka insentif langsung.</p>
+            
+            <!-- Progress Bar -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+                <span>Progress Misi: 3 dari 5 Selesai</span>
+                <span class="text-emerald-400">60%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-700">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tier Badge Card -->
+          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white text-xs">Mitra Super Partner Gold</div>
+                <div class="text-[10px] text-slate-400">Prioritas alokasi radius 10 km & komisi 80%</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">Aktif</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: THERAPIST AUTH (MASUK / DAFTAR MITRA BARU / RESET SANDI) -->
+    <div id="therapistAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
+          <div class="flex items-center space-x-2">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white" id="thAuthTitle">Masuk Portal Mitra Terapis</h3>
+              <p class="text-[10px] text-slate-400">Bekam Arraihan Partner Network</p>
+            </div>
+          </div>
+          <button onclick="closeTherapistAuthModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Tab Selector -->
+        <div class="flex border-b border-slate-800 text-xs font-bold text-center bg-slate-900">
+          <button onclick="switchTherapistAuthTab('login')" id="thTabAuthLogin" class="flex-1 py-3 border-b-2 border-emerald-500 text-emerald-400 transition font-bold">
+            Masuk Mitra
+          </button>
+          <button onclick="switchTherapistAuthTab('register')" id="thTabAuthRegister" class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition">
+            Daftar Calon Mitra
+          </button>
+          <button onclick="switchTherapistAuthTab('reset')" id="thTabAuthReset" class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition">
+            Lupa Sandi
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Section 1: LOGIN -->
+          <div id="thAuthSectionLogin" class="space-y-3.5">
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Nomor HP / NIK / Email Mitra:</label>
+              <input type="text" id="thLoginId" value="+6281234567890" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Kata Sandi (Password):</label>
+              <input type="password" id="thLoginPass" value="MitraGacor2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <label class="flex items-center space-x-1.5 text-slate-400 cursor-pointer">
+                <input type="checkbox" checked class="rounded text-emerald-500 focus:ring-emerald-500 bg-slate-800 border-slate-700">
+                <span>Ingat Akun Saya</span>
+              </label>
+              <a href="javascript:void(0)" onclick="switchTherapistAuthTab('reset')" class="text-emerald-400 font-semibold hover:underline">Lupa Password?</a>
+            </div>
+            <button onclick="executeTherapistLogin()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+              Masuk ke Aplikasi Mitra
+            </button>
+          </div>
+
+          <!-- Section 2: REGISTER -->
+          <div id="thAuthSectionRegister" class="hidden space-y-3">
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Nama Lengkap & Gelar Sesuai KTP *</label>
+              <input type="text" id="thRegName" placeholder="Contoh: Ust. Ahmad Fauzan, S.Kep., C.Ht" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1 font-semibold">NIK (No. KTP) *</label>
+                <input type="text" id="thRegNik" placeholder="3201xxxxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1 font-semibold">No. WhatsApp *</label>
+                <input type="tel" id="thRegPhone" placeholder="+628xxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Email Mitra *</label>
+              <input type="email" id="thRegEmail" placeholder="terapis@gmail.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Nomor STPT Dinkes / Sertifikat PBI/ARSYI *</label>
+              <input type="text" id="thRegStpt" placeholder="STPT/440/xxxx-DINKES atau PBI-xxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Surat Keterangan Sehat Bebas Penular *</label>
+              <input type="text" id="thRegHealth" placeholder="No. Surat Keterangan Dokter RSUD/Klinik" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Buat Sandi *</label>
+                <input type="password" id="thRegPass" placeholder="Min. 8 karakter" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Ulangi Sandi *</label>
+                <input type="password" id="thRegPassConfirm" placeholder="Ketik ulang" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-emerald-500">
+              </div>
+            </div>
+            <button onclick="executeTherapistRegister()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+              Daftar Sebagai Calon Mitra Terapis
+            </button>
+          </div>
+
+          <!-- Section 3: RESET -->
+          <div id="thAuthSectionReset" class="hidden space-y-3.5">
+            <div class="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20 text-amber-300 text-[11px] leading-relaxed">
+              Masukkan nomor WhatsApp mitra Anda. Kami akan mengirimkan 4-digit kode OTP pemulihan kata sandi.
+            </div>
+            <div>
+              <label class="block text-slate-400 text-[11px] mb-1 font-semibold">Nomor WhatsApp Mitra:</label>
+              <input type="text" id="thResetTarget" value="+6281234567890" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-emerald-500">
+            </div>
+            <button onclick="executeTherapistResetPassword()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+              Kirim Kode OTP Reset
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -993,6 +1436,7 @@
       document.getElementById('activeTripContainer').classList.add('hidden');
       document.getElementById('standbyCard').classList.remove('hidden');
       fetchTherapistProfile();
+      openRatePatientModal(partnerNet);
     }
 
     function openTherapistProfileModal() {
@@ -1181,6 +1625,341 @@
     function setWorkRadius(km) {
       document.getElementById('labelCurrentRadius').innerText = `Radius ${km} KM`;
       alert(`Preferensi area kerja diubah menjadi maksimal ${km} km dari posisi GPS Anda.`);
+    }
+
+    // ========================================================
+    // GOPARTNER BOTTOM NAVIGATION LOGIC
+    // ========================================================
+
+    function switchTherapistBottomNav(tab) {
+      const btnHome = document.getElementById('navThHome');
+      const btnHistory = document.getElementById('navThHistory');
+      const btnPerformance = document.getElementById('navThPerformance');
+      const btnAccount = document.getElementById('navThAccount');
+
+      btnHome.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
+      btnHistory.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
+      btnPerformance.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
+      btnAccount.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
+
+      if (tab === 'home') {
+        btnHome.className = 'flex flex-col items-center space-y-1 text-emerald-400 font-bold transition';
+      }
+    }
+
+    // ========================================================
+    // ACTION CAMERA (FOTO TINDAKAN SEDANG BERLANGSUNG)
+    // ========================================================
+    let actionCameraStream = null;
+    let hasActionPhoto = false;
+
+    async function openActionCameraModal() {
+      const modal = document.getElementById('actionCameraModal');
+      modal.classList.remove('hidden');
+      await startActionCamera();
+    }
+
+    function closeActionCameraModal() {
+      if (actionCameraStream) {
+        actionCameraStream.getTracks().forEach(t => t.stop());
+        actionCameraStream = null;
+      }
+      document.getElementById('actionCameraModal').classList.add('hidden');
+    }
+
+    async function startActionCamera() {
+      const video = document.getElementById('actionCameraVideo');
+      const placeholder = document.getElementById('actionCameraPlaceholder');
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          actionCameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          video.srcObject = actionCameraStream;
+          video.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+        } else {
+          placeholder.innerHTML = '<p class="text-amber-400 text-xs">Akses webcam tidak didukung langsung. Silakan gunakan tombol <b>Pilih Berkas</b>.</p>';
+        }
+      } catch (e) {
+        console.warn('Action camera error:', e);
+        placeholder.innerHTML = '<p class="text-amber-400 text-xs">Izin kamera belum aktif. Anda dapat mengunggah foto tindakan melalui tombol <b>Pilih Berkas</b> di bawah.</p>';
+      }
+    }
+
+    function captureActionPhoto() {
+      const video = document.getElementById('actionCameraVideo');
+      const canvas = document.getElementById('actionCameraCanvas');
+      const preview = document.getElementById('actionCameraPreview');
+
+      if (!actionCameraStream) {
+        alert('Kamera belum aktif. Silakan pilih foto via file atau aktifkan izin webcam.');
+        return;
+      }
+
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      preview.src = dataUrl;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+      hasActionPhoto = true;
+    }
+
+    function handleActionPhotoFile(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const preview = document.getElementById('actionCameraPreview');
+          const video = document.getElementById('actionCameraVideo');
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+          video.classList.add('hidden');
+          document.getElementById('actionCameraPlaceholder').classList.add('hidden');
+          hasActionPhoto = true;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function saveActionPhoto() {
+      if (!hasActionPhoto) {
+        alert('Mohon jepret atau unggah foto tindakan terapi terlebih dahulu.');
+        return;
+      }
+      const label = document.getElementById('labelActionPhoto');
+      if (label) {
+        label.innerHTML = '<i class="fa-solid fa-check text-emerald-400 mr-1"></i> Foto Tindakan Tersimpan (SOP Valid)';
+      }
+      alert('Foto tindakan terapi berhasil disimpan ke berkas rekam medis digital pasien.');
+      closeActionCameraModal();
+    }
+
+    // ========================================================
+    // RESCHEDULE (ATUR JADWAL ULANG KEDATANGAN)
+    // ========================================================
+    let selectedRescheduleDeltaMins = 15;
+
+    function openRescheduleModal() {
+      document.getElementById('rescheduleModal').classList.remove('hidden');
+    }
+
+    function closeRescheduleModal() {
+      document.getElementById('rescheduleModal').classList.add('hidden');
+    }
+
+    function selectRescheduleDelta(mins, btn) {
+      selectedRescheduleDeltaMins = mins;
+      document.querySelectorAll('.reschedule-delta-btn').forEach(b => {
+        b.className = 'reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold hover:border-slate-600 transition';
+      });
+      btn.className = 'reschedule-delta-btn py-2 rounded-xl bg-slate-800 border border-emerald-500 text-emerald-400 font-bold transition';
+    }
+
+    function submitReschedule() {
+      const reason = document.getElementById('rescheduleReasonSelect').value;
+      const note = document.getElementById('rescheduleCustomNote').value;
+
+      if (ws && ws.readyState === WebSocket.OPEN && activeBooking) {
+        ws.send(JSON.stringify({
+          event: 'order_reschedule_requested',
+          payload: {
+            orderId: activeBooking.id,
+            addedMinutes: selectedRescheduleDeltaMins,
+            reason: reason,
+            note: note
+          }
+        }));
+      }
+
+      alert(`Pemberitahuan Penyesuaian Waktu (+${selectedRescheduleDeltaMins} Menit) Berhasil Dikirim ke Pasien!\nAlasan: ${reason}\nPasien telah menerima estimasi tiba terbaru.`);
+      closeRescheduleModal();
+    }
+
+    // ========================================================
+    // RATE PATIENT (PENILAIAN BALIK KE PASIEN)
+    // ========================================================
+    let currentPatientStars = 5;
+
+    function openRatePatientModal(payoutAmount) {
+      currentPatientStars = 5;
+      setPatientRating(5);
+      document.getElementById('ratePatientModal').classList.remove('hidden');
+    }
+
+    function closeRatePatientModal() {
+      document.getElementById('ratePatientModal').classList.add('hidden');
+    }
+
+    function setPatientRating(stars) {
+      currentPatientStars = stars;
+      const icons = document.querySelectorAll('#patientStarRatingRow i');
+      icons.forEach((ic, idx) => {
+        if (idx < stars) {
+          ic.className = 'fa-solid fa-star text-amber-400 cursor-pointer hover:scale-110 transition';
+        } else {
+          ic.className = 'fa-regular fa-star text-slate-600 cursor-pointer hover:scale-110 transition';
+        }
+      });
+    }
+
+    function submitPatientRatingAndClose() {
+      const comment = document.getElementById('patientRatingComment').value.trim();
+      alert(`Terima kasih!\nPenilaian ${currentPatientStars} Bintang untuk pasien telah dicatat dalam sistem.\nSemoga berkah!`);
+      closeRatePatientModal();
+    }
+
+    // ========================================================
+    // PATIENT HISTORY & PERFORMANCE DASHBOARDS
+    // ========================================================
+
+    function openPatientHistoryModal() {
+      document.getElementById('patientHistoryModal').classList.remove('hidden');
+    }
+
+    function closePatientHistoryModal() {
+      document.getElementById('patientHistoryModal').classList.add('hidden');
+    }
+
+    function addPatientToHistory(item) {
+      const list = document.getElementById('thHistoryList');
+      if (!list) return;
+      const div = document.createElement('div');
+      div.className = 'p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2';
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-mono text-slate-400">${item.id} • ${item.date}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-bold text-white text-xs">${item.name}</div>
+            <div class="text-[11px] text-emerald-400 font-medium">${item.service}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Tensi: ${item.tensi} &bull; Titik: ${item.points}</div>
+          </div>
+          <div class="text-right">
+            <div class="font-bold text-emerald-400 text-xs">+Rp ${item.payout.toLocaleString('id-ID')}</div>
+            <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
+          </div>
+        </div>
+      `;
+      list.prepend(div);
+    }
+
+    function openPerformanceModal() {
+      document.getElementById('performanceModal').classList.remove('hidden');
+    }
+
+    function closePerformanceModal() {
+      document.getElementById('performanceModal').classList.add('hidden');
+    }
+
+    // ========================================================
+    // THERAPIST AUTHENTICATION (MASUK, DAFTAR MITRA, RESET)
+    // ========================================================
+
+    function openTherapistAuthModal(mode = 'login') {
+      switchTherapistAuthTab(mode);
+      document.getElementById('therapistAuthModal').classList.remove('hidden');
+    }
+
+    function closeTherapistAuthModal() {
+      document.getElementById('therapistAuthModal').classList.add('hidden');
+    }
+
+    function switchTherapistAuthTab(tab) {
+      const tabLogin = document.getElementById('thTabAuthLogin');
+      const tabReg = document.getElementById('thTabAuthRegister');
+      const tabReset = document.getElementById('thTabAuthReset');
+      const secLogin = document.getElementById('thAuthSectionLogin');
+      const secReg = document.getElementById('thAuthSectionRegister');
+      const secReset = document.getElementById('thAuthSectionReset');
+      const title = document.getElementById('thAuthTitle');
+
+      tabLogin.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition';
+      tabReg.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition';
+      tabReset.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition';
+      secLogin.classList.add('hidden');
+      secReg.classList.add('hidden');
+      secReset.classList.add('hidden');
+
+      if (tab === 'login') {
+        tabLogin.className = 'flex-1 py-3 border-b-2 border-emerald-500 text-emerald-400 font-bold transition';
+        secLogin.classList.remove('hidden');
+        title.innerText = 'Masuk Portal Mitra Terapis';
+      } else if (tab === 'register') {
+        tabReg.className = 'flex-1 py-3 border-b-2 border-emerald-500 text-emerald-400 font-bold transition';
+        secReg.classList.remove('hidden');
+        title.innerText = 'Pendaftaran Calon Mitra Terapis';
+      } else if (tab === 'reset') {
+        tabReset.className = 'flex-1 py-3 border-b-2 border-emerald-500 text-emerald-400 font-bold transition';
+        secReset.classList.remove('hidden');
+        title.innerText = 'Reset Kata Sandi Mitra';
+      }
+    }
+
+    function executeTherapistLogin() {
+      const id = document.getElementById('thLoginId').value.trim();
+      const pass = document.getElementById('thLoginPass').value;
+      if (!id || !pass) {
+        alert('Mohon isi nomor HP/NIK dan kata sandi Anda.');
+        return;
+      }
+      alert(`Alhamdulillah, selamat datang kembali Mitra ${DEFAULT_PROFILE.name}!\nAkun Anda aktif dan siap menerima pesanan pasien.`);
+      closeTherapistAuthModal();
+    }
+
+    function executeTherapistRegister() {
+      const name = document.getElementById('thRegName').value.trim();
+      const nik = document.getElementById('thRegNik').value.trim();
+      const phone = document.getElementById('thRegPhone').value.trim();
+      const email = document.getElementById('thRegEmail').value.trim();
+      const stpt = document.getElementById('thRegStpt').value.trim();
+      const pass = document.getElementById('thRegPass').value;
+      const passConfirm = document.getElementById('thRegPassConfirm').value;
+
+      if (!name || !nik || !phone || !pass) {
+        alert('Mohon lengkapi Nama, NIK, No. WhatsApp, dan Password.');
+        return;
+      }
+      if (pass.length < 8) {
+        alert('Password harus minimal 8 karakter demi keamanan portal mitra.');
+        return;
+      }
+      if (pass !== passConfirm) {
+        alert('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+
+      DEFAULT_PROFILE.name = name;
+      DEFAULT_PROFILE.phone = phone;
+      DEFAULT_PROFILE.email = email;
+      if (stpt) DEFAULT_PROFILE.stpt = stpt;
+
+      alert(`Pendaftaran Calon Mitra Berhasil!\nSelamat bergabung ${name}.\nBerkas Anda sedang diverifikasi verifikator Dinkes & PBI.\nAkun Anda kini dalam status Uji Coba Siaga.`);
+      closeTherapistAuthModal();
+      fetchTherapistProfile();
+    }
+
+    function executeTherapistResetPassword() {
+      const target = document.getElementById('thResetTarget').value.trim();
+      if (!target) {
+        alert('Silakan masukkan nomor WhatsApp mitra terdaftar.');
+        return;
+      }
+      alert(`Kode OTP 4-Digit telah dikirimkan ke WhatsApp:\n${target}\n(Gunakan Kode Demo: 4892 untuk reset sandi).`);
+      switchTherapistAuthTab('login');
+    }
+
+    function logoutTherapist() {
+      if (confirm('Apakah Anda yakin ingin keluar dari akun mitra ini?')) {
+        closeTherapistProfileModal();
+        openTherapistAuthModal('login');
+      }
     }
   </script>
 </body>

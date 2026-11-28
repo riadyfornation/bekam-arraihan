@@ -201,7 +201,7 @@
         <span class="text-[10px] mt-1">Beranda</span>
       </button>
 
-      <button onclick="alert('Riwayat Pesanan Terapi')" class="flex flex-col items-center hover:text-slate-800 transition">
+      <button onclick="openActivityHistoryModal()" class="flex flex-col items-center hover:text-slate-800 transition">
         <i class="fa-solid fa-receipt text-lg"></i>
         <span class="text-[10px] mt-1">Aktivitas</span>
       </button>
@@ -965,6 +965,14 @@
               </button>
             </div>
           </div>
+
+          <!-- Logout / Switch Account -->
+          <div class="pt-3 border-t border-slate-200">
+            <button onclick="logoutPatient()" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs border border-red-200 transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+              <span>Keluar / Ganti Akun Pasien</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -1013,6 +1021,271 @@
           <i class="fa-solid fa-phone-slash"></i>
           <span class="text-[9px] mt-0.5">Tutup</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: CUSTOMER AUTH (MASUK / DAFTAR / LUPA PASSWORD) -->
+  <div id="customerAuthModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900" id="authModalTitle">Masuk ke Bekam Arraihan</h3>
+            <p class="text-[10px] text-slate-500">Layanan terapi sunnah to door terpercaya</p>
+          </div>
+        </div>
+        <button onclick="closeCustomerAuthModal()" class="w-7 h-7 rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Tab Selector -->
+      <div class="flex border-b border-slate-100 text-xs font-bold text-center bg-slate-50/50">
+        <button onclick="switchAuthTab('login')" id="tabBtnLogin" class="flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 transition">
+          Masuk Akun
+        </button>
+        <button onclick="switchAuthTab('register')" id="tabBtnRegister" class="flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+          Daftar Baru
+        </button>
+        <button onclick="switchAuthTab('reset')" id="tabBtnReset" class="flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+          Lupa Sandi
+        </button>
+      </div>
+
+      <!-- Body Container -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Section 1: LOGIN -->
+        <div id="authSectionLogin" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nomor Handphone / Email Pasien</label>
+            <div class="relative">
+              <i class="fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="authLoginIdentifier" value="081298765432" placeholder="08xxxxxxxxxx atau email@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kata Sandi (Password)</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="password" id="authLoginPassword" value="BekamBerkah2026" placeholder="Masukkan password Anda" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-10 py-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+              <button type="button" onclick="togglePassVisibility('authLoginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <label class="flex items-center space-x-1.5 text-slate-600 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>Ingat Saya</span>
+            </label>
+            <a href="javascript:void(0)" onclick="switchAuthTab('reset')" class="text-emerald-700 font-semibold hover:underline">Lupa Password?</a>
+          </div>
+          <button onclick="executeCustomerLogin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-700/20 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Masuk Sekarang</span>
+          </button>
+        </div>
+
+        <!-- Section 2: REGISTER -->
+        <div id="authSectionRegister" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Lengkap Pasien Sesuai KTP *</label>
+            <input type="text" id="authRegName" placeholder="Contoh: Muhammad Rian Kurniawan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">No. WhatsApp *</label>
+              <input type="tel" id="authRegPhone" placeholder="08xxxxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Email *</label>
+              <input type="email" id="authRegEmail" placeholder="pasien@gmail.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tempat Lahir</label>
+              <input type="text" id="authRegPob" placeholder="Jakarta" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tgl Lahir</label>
+              <input type="date" id="authRegDob" value="1992-05-14" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Alamat Domisili Pasien</label>
+            <input type="text" id="authRegAddress" placeholder="Jl. Kemang Raya No. 18, Jakarta Selatan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Buat Password Baru *</label>
+            <input type="password" id="authRegPassword" placeholder="Minimal 8 karakter" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>
+            <input type="password" id="authRegConfirmPassword" placeholder="Ulangi password di atas" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+          </div>
+          <button onclick="executeCustomerRegister()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-700/20 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Daftar Akun Baru</span>
+          </button>
+        </div>
+
+        <!-- Section 3: RESET PASSWORD -->
+        <div id="authSectionReset" class="hidden space-y-3.5">
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-[11px] leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            Masukkan nomor WhatsApp atau Email yang terdaftar. Kami akan mengirimkan tautan / kode OTP reset kata sandi Anda secara otomatis.
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nomor WhatsApp / Email Pasien</label>
+            <div class="relative">
+              <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="authResetTarget" value="081298765432" placeholder="08xxxxxxxxxx atau email@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition">
+            </div>
+          </div>
+          <button onclick="executeCustomerResetPassword()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-700/20 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Kirim Tautan Reset Password</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 11: ACTIVITY HISTORY & DIGITAL MEDICAL RECORD -->
+  <div id="activityHistoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Riwayat Pesanan & Rekam Medis</h3>
+            <p class="text-[10px] text-slate-500">Histori terapi sunnah & rekam catatan fisik</p>
+          </div>
+        </div>
+        <button onclick="closeActivityHistoryModal()" class="w-7 h-7 rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Tab Selector -->
+      <div class="flex border-b border-slate-100 text-xs font-bold text-center bg-slate-50/50">
+        <button onclick="switchActivityTab('orders')" id="tabBtnOrders" class="flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-700 transition">
+          Pesanan Selesai
+        </button>
+        <button onclick="switchActivityTab('health')" id="tabBtnHealth" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+          Rekam Medis Digital
+        </button>
+      </div>
+
+      <!-- Content Area -->
+      <div class="p-4 overflow-y-auto space-y-3.5 text-xs flex-1">
+        <!-- Orders List -->
+        <div id="activitySectionOrders" class="space-y-3">
+          <!-- Item 1 -->
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-slate-400">#BKM-9921 • 24 Nov 2026, 09:30</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>
+            </div>
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover border border-slate-200">
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate">Bekam Sunnah Premium (9 Titik)</div>
+                <div class="text-[11px] text-slate-500">Terapis: Ust. Ahmad Fauzan, S.Kep</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-emerald-700 text-xs">Rp 165.000</div>
+                <div class="text-[10px] text-amber-500">★★★★★ (5.0)</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Metode: Dompet Berkah</span>
+              <button onclick="orderAgain('bkm-basah-std')" class="text-emerald-700 font-bold hover:underline">Pesan Lagi</button>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-slate-400">#BKM-8840 • 12 Nov 2026, 14:15</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>
+            </div>
+            <div class="flex items-center space-x-3">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover border border-slate-200">
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-900 text-xs truncate">Ruqyah Syar'iyyah Mandiri & Tazkiyah</div>
+                <div class="text-[11px] text-slate-500">Terapis: Ust. Zulkifli, S.Pd.I</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-emerald-700 text-xs">Rp 195.000</div>
+                <div class="text-[10px] text-amber-500">★★★★★ (5.0)</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Metode: QRIS Berkah</span>
+              <button onclick="orderAgain('rqy-mandiri')" class="text-emerald-700 font-bold hover:underline">Pesan Lagi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Records List -->
+        <div id="activitySectionHealth" class="hidden space-y-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-900 text-xs flex items-center space-x-1.5">
+                <i class="fa-solid fa-heart-pulse text-emerald-600"></i>
+                <span>Tekanan Darah Terakhir</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-800">Normal Optimal</span>
+            </div>
+            <div class="text-2xl font-black text-emerald-800 font-mono">120 / 80 <span class="text-xs font-normal text-slate-600">mmHg</span></div>
+            <p class="text-[10px] text-slate-500">Diperiksa oleh Terapis sebelum tindakan pada 24 Nov 2026.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5">
+            <div class="font-bold text-slate-800 text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-circle-dot text-emerald-600"></i>
+              <span>Histori Titik Bekam Sunnah yang Diterapi</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-medium border border-slate-200">Al-Kahil (Pundak/C7)</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-medium border border-slate-200">Al-Akhda'ain (Leher Kiri/Kanan)</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-medium border border-slate-200">Al-Katifain (Bahu Belakang)</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-medium border border-slate-200">Azh-Zhahr (Punggung Bawah)</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div class="font-bold text-slate-800 text-xs flex items-center space-x-1.5">
+              <i class="fa-solid fa-notes-medical text-emerald-600"></i>
+              <span>Keluhan & Catatan Khusus Pasien</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              "Keluhan pegal di pundak dan tengkuk akibat kerja di depan laptop berkurang drastis setelah terapi. Darah kotor yang keluar berwarna merah gelap kental."
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5 text-[11px] text-amber-900">
+            <div class="font-bold flex items-center space-x-1">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+              <span>Anjuran Pasca Terapi</span>
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-[10px] text-amber-800">
+              <li>Istirahat cukup minimal 4 jam setelah terapi bekam.</li>
+              <li>Minum air putih hangat atau madu murni secukupnya.</li>
+              <li>Hindari mandi air dingin dan makanan berlemak/pedas selama 6 jam.</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2367,6 +2640,175 @@
       } else {
         btn.className = 'w-14 h-14 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center text-sm shadow-lg transition';
       }
+    }
+
+    // ========================================================
+    // MODAL 10: CUSTOMER AUTHENTICATION (MASUK, DAFTAR, RESET)
+    // ========================================================
+
+    function openCustomerAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('customerAuthModal').classList.remove('hidden');
+    }
+
+    function closeCustomerAuthModal() {
+      document.getElementById('customerAuthModal').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const btnLogin = document.getElementById('tabBtnLogin');
+      const btnRegister = document.getElementById('tabBtnRegister');
+      const btnReset = document.getElementById('tabBtnReset');
+      const secLogin = document.getElementById('authSectionLogin');
+      const secRegister = document.getElementById('authSectionRegister');
+      const secReset = document.getElementById('authSectionReset');
+      const title = document.getElementById('authModalTitle');
+
+      btnLogin.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      btnRegister.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      btnReset.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      secLogin.classList.add('hidden');
+      secRegister.classList.add('hidden');
+      secReset.classList.add('hidden');
+
+      if (tab === 'login') {
+        btnLogin.className = 'flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 transition font-bold';
+        secLogin.classList.remove('hidden');
+        title.innerText = 'Masuk ke Bekam Arraihan';
+      } else if (tab === 'register') {
+        btnRegister.className = 'flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 transition font-bold';
+        secRegister.classList.remove('hidden');
+        title.innerText = 'Daftar Akun Pasien Baru';
+      } else if (tab === 'reset') {
+        btnReset.className = 'flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 transition font-bold';
+        secReset.classList.remove('hidden');
+        title.innerText = 'Reset Kata Sandi Akun';
+      }
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+      } else {
+        input.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      }
+    }
+
+    function executeCustomerLogin() {
+      const identifier = document.getElementById('authLoginIdentifier').value.trim();
+      const pass = document.getElementById('authLoginPassword').value;
+
+      if (!identifier || !pass) {
+        alert('Mohon isi nomor HP/Email dan kata sandi Anda.');
+        return;
+      }
+
+      // Check existing patient or set
+      patientProfileData.phone = identifier.includes('@') ? patientProfileData.phone : identifier;
+      patientProfileData.email = identifier.includes('@') ? identifier : patientProfileData.email;
+      savePatientProfileToStorage();
+
+      alert(`Alhamdulillah, selamat datang kembali ${patientProfileData.name}!\nAnda berhasil masuk ke aplikasi Bekam Arraihan.`);
+      closeCustomerAuthModal();
+      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
+    }
+
+    function executeCustomerRegister() {
+      const name = document.getElementById('authRegName').value.trim();
+      const phone = document.getElementById('authRegPhone').value.trim();
+      const email = document.getElementById('authRegEmail').value.trim();
+      const pob = document.getElementById('authRegPob').value.trim();
+      const dob = document.getElementById('authRegDob').value;
+      const addr = document.getElementById('authRegAddress').value.trim();
+      const pass = document.getElementById('authRegPassword').value;
+      const confirmPass = document.getElementById('authRegConfirmPassword').value;
+
+      if (!name || !phone || !email || !pass) {
+        alert('Mohon lengkapi Nama, No. WhatsApp, Email, dan Password.');
+        return;
+      }
+      if (pass.length < 8) {
+        alert('Password harus minimal 8 karakter demi keamanan data medis.');
+        return;
+      }
+      if (pass !== confirmPass) {
+        alert('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+
+      patientProfileData.name = name;
+      patientProfileData.phone = phone;
+      patientProfileData.email = email;
+      if (pob) patientProfileData.pob = pob;
+      if (dob) patientProfileData.dob = dob;
+      if (addr) {
+        patientProfileData.address = addr;
+        document.getElementById('currentAddressHeader').innerText = addr;
+      }
+      savePatientProfileToStorage();
+
+      alert(`Pendaftaran Akun Berhasil!\nSelamat datang ${name} di platform Bekam Arraihan to Door.\nData rekam medis Anda telah siap digunakan.`);
+      closeCustomerAuthModal();
+      openPatientProfileModal();
+    }
+
+    function executeCustomerResetPassword() {
+      const target = document.getElementById('authResetTarget').value.trim();
+      if (!target) {
+        alert('Silakan masukkan nomor WhatsApp atau Email terdaftar.');
+        return;
+      }
+      alert(`Kode OTP 4-Digit dan tautan pemulihan kata sandi telah dikirimkan ke:\n${target}\n(Gunakan Kode OTP Demo: 5729 untuk mereset sandi Anda).`);
+      switchAuthTab('login');
+    }
+
+    function logoutPatient() {
+      if (confirm('Apakah Anda yakin ingin keluar dari akun pasien ini?')) {
+        closePatientProfileModal();
+        openCustomerAuthModal('login');
+      }
+    }
+
+    // ========================================================
+    // MODAL 11: ACTIVITY HISTORY & DIGITAL MEDICAL RECORD
+    // ========================================================
+
+    function openActivityHistoryModal() {
+      switchActivityTab('orders');
+      document.getElementById('activityHistoryModal').classList.remove('hidden');
+    }
+
+    function closeActivityHistoryModal() {
+      document.getElementById('activityHistoryModal').classList.add('hidden');
+    }
+
+    function switchActivityTab(tab) {
+      const btnOrders = document.getElementById('tabBtnOrders');
+      const btnHealth = document.getElementById('tabBtnHealth');
+      const secOrders = document.getElementById('activitySectionOrders');
+      const secHealth = document.getElementById('activitySectionHealth');
+
+      btnOrders.className = 'flex-1 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition font-bold';
+      btnHealth.className = 'flex-1 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition font-bold';
+      secOrders.classList.add('hidden');
+      secHealth.classList.add('hidden');
+
+      if (tab === 'orders') {
+        btnOrders.className = 'flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-700 transition font-bold';
+        secOrders.classList.remove('hidden');
+      } else if (tab === 'health') {
+        btnHealth.className = 'flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-700 transition font-bold';
+        secHealth.classList.remove('hidden');
+      }
+    }
+
+    function orderAgain(serviceId) {
+      closeActivityHistoryModal();
+      const s = DEFAULT_SERVICES.find(x => x.id === serviceId) || DEFAULT_SERVICES[0];
+      selectService(s);
     }
   </script>
 </body>
