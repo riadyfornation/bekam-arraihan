@@ -148,10 +148,10 @@
           <span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold" id="labelCurrentRadius">Radius 10 KM</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="setWorkRadius(5)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700">5 KM</button>
-          <button onclick="setWorkRadius(10)" class="py-1.5 rounded-xl bg-emerald-600/20 text-emerald-400 font-bold text-xs border border-emerald-500/40">10 KM</button>
-          <button onclick="setWorkRadius(15)" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700">Satu Kota</button>
+        <div class="grid grid-cols-3 gap-2" id="workRadiusButtonsGrid">
+          <button onclick="setWorkRadius(5, this)" class="work-radius-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 active:scale-95 transition-all">5 KM</button>
+          <button onclick="setWorkRadius(10, this)" class="work-radius-btn py-2 rounded-xl bg-emerald-500/20 text-emerald-400 font-extrabold text-xs border-2 border-emerald-500 shadow-sm ring-1 ring-emerald-500/30 active:scale-95 transition-all">10 KM</button>
+          <button onclick="setWorkRadius(15, this)" class="work-radius-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 active:scale-95 transition-all">Satu Kota</button>
         </div>
       </div>
 
@@ -314,22 +314,22 @@
     </main>
 
     <!-- GoPartner Asphalt Bottom Navigation Bar -->
-    <nav class="bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-2 fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 flex items-center justify-around text-xs">
-      <button onclick="switchTherapistBottomNav('home')" id="navThHome" class="flex flex-col items-center space-y-1 text-emerald-400 font-bold transition">
+    <nav class="bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-2 fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 flex items-center justify-around text-xs shadow-2xl">
+      <button onclick="switchTherapistBottomNav('home')" id="navThHome" class="flex flex-col items-center py-1 px-3 rounded-xl text-emerald-400 font-extrabold active:scale-90 transition-all border-b-2 border-emerald-500 bg-emerald-500/10 shadow-sm">
         <i class="fa-solid fa-house-chimney text-base"></i>
-        <span class="text-[10px]">Beranda</span>
+        <span class="text-[10px] mt-0.5">Beranda</span>
       </button>
-      <button onclick="openPatientHistoryModal()" id="navThHistory" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+      <button onclick="switchTherapistBottomNav('history')" id="navThHistory" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-white active:scale-90 transition-all border-b-2 border-transparent">
         <i class="fa-solid fa-book-medical text-base"></i>
-        <span class="text-[10px]">Riwayat Pasien</span>
+        <span class="text-[10px] mt-0.5">Riwayat</span>
       </button>
-      <button onclick="openPerformanceModal()" id="navThPerformance" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+      <button onclick="switchTherapistBottomNav('performance')" id="navThPerformance" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-white active:scale-90 transition-all border-b-2 border-transparent">
         <i class="fa-solid fa-trophy text-base"></i>
-        <span class="text-[10px]">Performa & Misi</span>
+        <span class="text-[10px] mt-0.5">Performa</span>
       </button>
-      <button onclick="openTherapistProfileModal()" id="navThAccount" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition">
+      <button onclick="switchTherapistBottomNav('account')" id="navThAccount" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-white active:scale-90 transition-all border-b-2 border-transparent">
         <i class="fa-solid fa-user-doctor text-base"></i>
-        <span class="text-[10px]">Akun Mitra</span>
+        <span class="text-[10px] mt-0.5">Akun</span>
       </button>
     </nav>
 
@@ -1477,6 +1477,7 @@
 
     function closeTherapistProfileModal() {
       document.getElementById('therapistProfileModal').classList.add('hidden');
+      switchTherapistBottomNav('home');
     }
 
     function switchTherapistTab(tab) {
@@ -1653,9 +1654,14 @@
       }
     }
 
-    function setWorkRadius(km) {
+    function setWorkRadius(km, btn) {
       document.getElementById('labelCurrentRadius').innerText = `Radius ${km} KM`;
-      alert(`Preferensi area kerja diubah menjadi maksimal ${km} km dari posisi GPS Anda.`);
+      document.querySelectorAll('.work-radius-btn').forEach(b => {
+        b.className = 'work-radius-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 active:scale-95 transition-all';
+      });
+      if (btn) {
+        btn.className = 'work-radius-btn py-2 rounded-xl bg-emerald-500/20 text-emerald-400 font-extrabold text-xs border-2 border-emerald-500 shadow-sm ring-1 ring-emerald-500/30 active:scale-95 transition-all';
+      }
     }
 
     // ========================================================
@@ -1663,18 +1669,23 @@
     // ========================================================
 
     function switchTherapistBottomNav(tab) {
-      const btnHome = document.getElementById('navThHome');
-      const btnHistory = document.getElementById('navThHistory');
-      const btnPerformance = document.getElementById('navThPerformance');
-      const btnAccount = document.getElementById('navThAccount');
+      const tabs = ['home', 'history', 'performance', 'account'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('navTh' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-emerald-400 font-extrabold active:scale-90 transition-all border-b-2 border-emerald-500 bg-emerald-500/10 shadow-sm';
+        } else {
+          btn.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-white active:scale-90 transition-all border-b-2 border-transparent';
+        }
+      });
 
-      btnHome.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
-      btnHistory.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
-      btnPerformance.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
-      btnAccount.className = 'flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition';
-
-      if (tab === 'home') {
-        btnHome.className = 'flex flex-col items-center space-y-1 text-emerald-400 font-bold transition';
+      if (tab === 'history') {
+        openPatientHistoryModal();
+      } else if (tab === 'performance') {
+        openPerformanceModal();
+      } else if (tab === 'account') {
+        openTherapistProfileModal();
       }
     }
 
@@ -1862,6 +1873,7 @@
 
     function closePatientHistoryModal() {
       document.getElementById('patientHistoryModal').classList.add('hidden');
+      switchTherapistBottomNav('home');
     }
 
     function addPatientToHistory(item) {
@@ -1895,6 +1907,7 @@
 
     function closePerformanceModal() {
       document.getElementById('performanceModal').classList.add('hidden');
+      switchTherapistBottomNav('home');
     }
 
     // ========================================================

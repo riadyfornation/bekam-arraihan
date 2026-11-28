@@ -110,8 +110,8 @@
               <span class="text-xs font-bold text-slate-800 tracking-tight">Bekam Arraihan</span>
               <span class="px-1.5 py-0.2 text-[9px] font-bold rounded bg-emerald-100 text-emerald-800">To Door</span>
             </div>
-            <div class="flex items-center text-[11px] text-slate-500 font-medium cursor-pointer" onclick="openLocationModal()">
-              <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>
+            <div class="flex items-center text-[11px] text-slate-600 font-semibold cursor-pointer p-1 rounded-xl hover:bg-slate-100 active:scale-95 transition-all" onclick="openLocationModal()">
+              <i class="fa-solid fa-location-dot text-emerald-600 mr-1 text-xs"></i>
               <span class="truncate max-w-[190px]" id="currentAddressHeader">Jl. Kemang Raya No. 18, Jaksel</span>
               <i class="fa-solid fa-chevron-down text-[9px] ml-1 text-slate-400"></i>
             </div>
@@ -119,10 +119,10 @@
         </div>
 
         <div class="flex items-center space-x-2">
-          <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm hover:bg-red-100 transition" title="SOS Emergency">
+          <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm hover:bg-red-100 active:scale-90 active:bg-red-200 transition-all cursor-pointer" title="SOS Emergency">
             <i class="fa-solid fa-shield-heart"></i>
           </button>
-          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" onclick="openPatientProfileModal()" title="Profil & Akun Pasien">
+          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-emerald-500 active:scale-90 active:ring-2 active:ring-emerald-600 transition-all" onclick="setCustomerActiveNav('account')" title="Profil & Akun Pasien">
             <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover">
           </div>
         </div>
@@ -131,7 +131,7 @@
       <!-- Search Input Bar (Asphalt Style) -->
       <div class="mt-3 relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input type="text" placeholder="Cari Bekam Basah, Ruqyah, keluhan sakit..." class="w-full bg-slate-100/80 border border-slate-200/80 rounded-2xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white transition">
+        <input type="text" placeholder="Cari Bekam Basah, Ruqyah, keluhan sakit..." class="w-full bg-slate-100/80 border border-slate-200/80 rounded-2xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-2 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 active:scale-[0.99] transition-all">
       </div>
     </header>
 
@@ -140,22 +140,22 @@
 
       <!-- GoPay / Berkah Wallet Bar (Gojek Asphalt Feature) -->
       <div class="px-4 pt-3">
-        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-3.5 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between">
-          <div class="flex items-center space-x-3 cursor-pointer" onclick="openTopupModal()">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 text-lg">
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-3.5 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between border border-emerald-700/50">
+          <div class="flex items-center space-x-3 cursor-pointer p-1 rounded-xl hover:bg-white/10 active:scale-95 transition-all" onclick="openTopupModal()">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 text-lg shadow-inner">
               <i class="fa-solid fa-wallet"></i>
             </div>
             <div>
               <div class="text-[10px] text-emerald-200 font-medium">Saldo Dompet Berkah</div>
-              <div class="text-sm font-extrabold tracking-tight" id="displayCustomerWallet">Rp 450.000</div>
+              <div class="text-sm font-black tracking-tight" id="displayCustomerWallet">Rp 450.000</div>
             </div>
           </div>
           <div class="flex items-center space-x-2">
-            <button onclick="openTopupModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition flex items-center space-x-1">
+            <button onclick="openTopupModal()" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-90 active:bg-emerald-600 active:border-emerald-400 text-xs font-bold text-white border border-white/25 shadow-sm transition-all flex items-center space-x-1 cursor-pointer">
               <i class="fa-solid fa-plus text-[10px]"></i>
               <span>Top Up</span>
             </button>
-            <button onclick="openTopupModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 shadow-md transition flex items-center space-x-1">
+            <button onclick="openTopupModal()" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-90 active:bg-emerald-600 active:ring-2 active:ring-emerald-300 text-xs font-black text-slate-950 shadow-md transition-all flex items-center space-x-1 cursor-pointer">
               <i class="fa-solid fa-qrcode text-[10px]"></i>
               <span>Bayar</span>
             </button>
@@ -209,13 +209,16 @@
 
       <!-- Promo / Educational Article Banner -->
       <div class="px-4 mt-4">
-        <div class="bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-300/40 rounded-2xl p-3 flex items-center space-x-3">
-          <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0">
+        <div onclick="selectHomeService('srv-bekam-1')" class="bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-300/40 rounded-2xl p-3 flex items-center space-x-3 cursor-pointer hover:border-amber-500/60 active:scale-[0.98] active:border-2 active:border-amber-500 active:shadow-inner transition-all shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0 shadow-md">
             <i class="fa-solid fa-sun"></i>
           </div>
           <div>
-            <div class="text-xs font-bold text-amber-950">Waktu Utama Bekam (Sunnah Hijamah)</div>
-            <p class="text-[11px] text-amber-800 leading-snug mt-0.5">Tanggal 17, 19, dan 21 bulan Hijriyah adalah hari yang paling dianjurkan Rasulullah SAW untuk berbekam.</p>
+            <div class="text-xs font-bold text-amber-950 flex items-center space-x-1.5">
+              <span>Waktu Utama Bekam (Sunnah Hijamah)</span>
+              <span class="text-[9px] bg-amber-200/80 text-amber-900 font-extrabold px-1.5 py-0.2 rounded-full">Sunnah</span>
+            </div>
+            <p class="text-[11px] text-amber-800 leading-snug mt-0.5">Tanggal 17, 19, dan 21 bulan Hijriyah adalah hari yang paling dianjurkan Rasulullah SAW untuk berbekam. Klik untuk pesan segera!</p>
           </div>
         </div>
       </div>
@@ -224,7 +227,7 @@
       <div class="px-4 mt-5">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Terapis Siaga Terdekat</h2>
-          <span class="text-[10px] text-slate-500">Radius < 5 km</span>
+          <span class="text-[10px] text-slate-500">Radius &lt; 5 km</span>
         </div>
 
         <div class="space-y-2.5" id="nearbyTherapistsList">
@@ -235,26 +238,26 @@
     </main>
 
     <!-- Bottom Navigation Bar (Gojek Asphalt Style) -->
-    <nav class="bg-white border-t border-slate-200 px-6 py-2.5 flex items-center justify-between sticky bottom-0 z-40 text-slate-500">
-      <button class="flex flex-col items-center text-emerald-600 font-semibold">
+    <nav class="bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-around sticky bottom-0 z-40 text-slate-500 shadow-lg" id="customerBottomNav">
+      <button onclick="setCustomerActiveNav('home')" id="cNavHome" class="flex flex-col items-center py-1.5 px-3 rounded-2xl text-emerald-600 font-extrabold active:scale-90 transition-all border-b-2 border-emerald-600 bg-emerald-50/70 shadow-sm">
         <i class="fa-solid fa-house text-lg"></i>
-        <span class="text-[10px] mt-1">Beranda</span>
+        <span class="text-[10px] mt-0.5">Beranda</span>
       </button>
 
-      <button onclick="openActivityHistoryModal()" class="flex flex-col items-center hover:text-slate-800 transition">
+      <button onclick="setCustomerActiveNav('activity')" id="cNavActivity" class="flex flex-col items-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-slate-800 active:scale-90 transition-all border-b-2 border-transparent">
         <i class="fa-solid fa-receipt text-lg"></i>
-        <span class="text-[10px] mt-1">Aktivitas</span>
+        <span class="text-[10px] mt-0.5">Aktivitas</span>
       </button>
 
-      <button onclick="openChatModal()" class="flex flex-col items-center hover:text-slate-800 transition relative">
+      <button onclick="setCustomerActiveNav('chat')" id="cNavChat" class="flex flex-col items-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-slate-800 active:scale-90 transition-all border-b-2 border-transparent relative">
         <i class="fa-solid fa-comment-dots text-lg"></i>
-        <span class="text-[10px] mt-1">Pesan</span>
-        <span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-0 right-1 hidden" id="chatBadge"></span>
+        <span class="text-[10px] mt-0.5">Pesan</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-1 right-2 hidden" id="chatBadge"></span>
       </button>
 
-      <button onclick="openPatientProfileModal()" class="flex flex-col items-center hover:text-slate-800 transition">
+      <button onclick="setCustomerActiveNav('account')" id="cNavAccount" class="flex flex-col items-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-slate-800 active:scale-90 transition-all border-b-2 border-transparent">
         <i class="fa-solid fa-circle-user text-lg"></i>
-        <span class="text-[10px] mt-1">Akun</span>
+        <span class="text-[10px] mt-0.5">Akun</span>
       </button>
     </nav>
 
@@ -1674,29 +1677,49 @@
       }
     }
 
+    let selectedHomeServiceId = 'srv-bekam-1';
+    let selectedNearbyTherapistId = null;
+
     function renderServicesGrid() {
       const container = document.getElementById('servicesGrid');
       if (!container) return;
-      container.innerHTML = services.map(s => `
-        <div onclick="openServiceDetail('${s.id}')" class="flex flex-col items-center cursor-pointer group active:scale-90 transition-transform duration-150">
-          <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-emerald-50 group-hover:border-emerald-500 border border-slate-200/90 flex items-center justify-center text-2xl shadow-sm group-active:border-2 group-active:border-emerald-600 group-active:bg-emerald-100/70 group-active:ring-2 group-active:ring-emerald-500/20 group-active:shadow-inner transition-all duration-150">
+      container.innerHTML = services.map(s => {
+        const isSelected = (selectedHomeServiceId === s.id);
+        return `
+        <div onclick="selectHomeService('${s.id}')" class="flex flex-col items-center cursor-pointer group active:scale-90 transition-transform duration-150">
+          <div class="w-14 h-14 rounded-2xl ${isSelected ? 'border-2 border-emerald-600 bg-emerald-50/90 ring-2 ring-emerald-500/25 shadow-md -translate-y-0.5' : 'border border-slate-200/90 bg-white group-hover:border-emerald-400 group-hover:bg-emerald-50/30 shadow-sm'} flex items-center justify-center text-2xl group-active:border-2 group-active:border-emerald-600 group-active:bg-emerald-100/70 group-active:ring-2 group-active:ring-emerald-500/20 group-active:shadow-inner transition-all duration-150 relative">
             ${s.icon}
+            ${isSelected ? '<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[8px] ring-2 ring-white shadow-sm"><i class="fa-solid fa-check"></i></span>' : ''}
           </div>
-          <span class="text-[11px] font-bold text-slate-800 mt-1.5 leading-tight group-hover:text-emerald-700 transition line-clamp-1">${s.name.replace('Terapi ', '')}</span>
-          <span class="text-[9px] text-slate-500 line-clamp-1">${s.subServices ? s.subServices.length : 1} Paket</span>
+          <span class="text-[11px] font-bold ${isSelected ? 'text-emerald-700 font-extrabold' : 'text-slate-800'} mt-1.5 leading-tight group-hover:text-emerald-700 transition line-clamp-1">${s.name.replace('Terapi ', '')}</span>
+          <span class="text-[9px] ${isSelected ? 'text-emerald-600 font-bold' : 'text-slate-500'} line-clamp-1">${s.subServices ? s.subServices.length : 1} Paket</span>
         </div>
-      `).join('');
+      `}).join('');
+    }
+
+    function selectHomeService(id) {
+      selectedHomeServiceId = id;
+      renderServicesGrid();
+      openServiceDetail(id);
     }
 
     function renderNearbyTherapists() {
       const container = document.getElementById('nearbyTherapistsList');
       if (!container) return;
-      container.innerHTML = therapists.slice(0, 3).map(t => `
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+      container.innerHTML = therapists.slice(0, 3).map(t => {
+        const isSelected = (selectedNearbyTherapistId === t.id);
+        return `
+        <div onclick="selectNearbyTherapist('${t.id}')" class="p-3.5 rounded-2xl ${isSelected ? 'border-2 border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/20 shadow-md -translate-y-0.5' : 'bg-white border border-slate-200/90 hover:border-emerald-400 hover:bg-emerald-50/20 shadow-sm'} flex items-center justify-between cursor-pointer active:scale-[0.98] active:border-2 active:border-emerald-600 active:bg-emerald-50 active:shadow-inner transition-all duration-150">
           <div class="flex items-center space-x-3">
-            <img src="${t.avatar}" class="w-10 h-10 rounded-full object-cover border border-emerald-500" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}'">
+            <div class="relative">
+              <img src="${t.avatar}" class="w-11 h-11 rounded-full object-cover border-2 ${isSelected ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 'border-emerald-500'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}'">
+              <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0"></span>
+            </div>
             <div>
-              <div class="text-xs font-bold text-slate-900">${t.name}</div>
+              <div class="flex items-center space-x-1.5">
+                <div class="text-xs font-extrabold ${isSelected ? 'text-emerald-950 font-black' : 'text-slate-900'}">${t.name}</div>
+                ${isSelected ? '<span class="text-[9px] font-extrabold text-emerald-800 bg-emerald-100/90 px-1.5 py-0.2 rounded-full border border-emerald-300">Siap Panggil</span>' : ''}
+              </div>
               <div class="text-[10px] text-emerald-700 font-semibold">${t.stptNumber}</div>
               <div class="text-[10px] text-slate-500">Keahlian: ${t.skills.map(s => s.replace('srv-', '')).join(', ')}</div>
             </div>
@@ -1707,7 +1730,13 @@
             <div class="text-[9px] text-slate-400">~${t.etaMinutes || '10'} Menit</div>
           </div>
         </div>
-      `).join('');
+      `}).join('');
+    }
+
+    function selectNearbyTherapist(id) {
+      selectedNearbyTherapistId = id;
+      renderNearbyTherapists();
+      openServiceDetail('srv-bekam-1');
     }
 
     // ========================================================
@@ -2426,6 +2455,7 @@
 
     function closeChatModal() {
       document.getElementById('chatModal').classList.add('hidden');
+      setCustomerActiveNav('home');
     }
 
     function sendChatMessage() {
@@ -2632,6 +2662,7 @@
     function closePatientProfileModal() {
       stopPatientCamera();
       document.getElementById('patientProfileModal').classList.add('hidden');
+      setCustomerActiveNav('home');
     }
 
     function switchProfileTab(tab) {
@@ -2994,6 +3025,34 @@
 
     function closeActivityHistoryModal() {
       document.getElementById('activityHistoryModal').classList.add('hidden');
+      setCustomerActiveNav('home');
+    }
+
+    let currentCustomerActiveNav = 'home';
+
+    function setCustomerActiveNav(tab) {
+      currentCustomerActiveNav = tab;
+      const tabs = ['home', 'activity', 'chat', 'account'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('cNav' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = 'flex flex-col items-center py-1.5 px-3 rounded-2xl text-emerald-600 font-extrabold active:scale-90 transition-all border-b-2 border-emerald-600 bg-emerald-50/70 shadow-sm';
+        } else {
+          btn.className = 'flex flex-col items-center py-1.5 px-3 rounded-2xl text-slate-500 hover:text-slate-800 active:scale-90 transition-all border-b-2 border-transparent';
+        }
+      });
+
+      if (tab === 'home') {
+        const scroller = document.getElementById('customerMainScroll');
+        if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'activity') {
+        openActivityHistoryModal();
+      } else if (tab === 'chat') {
+        openChatModal();
+      } else if (tab === 'account') {
+        openPatientProfileModal();
+      }
     }
 
     function switchActivityTab(tab) {
