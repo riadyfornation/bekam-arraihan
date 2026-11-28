@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bekam Arraihan to Door - Enterprise Platform Command Center</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; color: #f8fafc; }
+    .gojek-green { color: #00AA13; }
+    .bg-gojek-green { background-color: #00AA13; }
+    /* Device frame styling */
+    .device-mockup {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      border: 8px solid #1e293b;
+      border-radius: 2.5rem;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950">
+
+  <!-- Top Global Header -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-6 py-3.5 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center space-x-3.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-900/40">
+        <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-emerald-400 text-xl font-black">
+          <i class="fa-solid fa-hand-holding-medical"></i>
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-base font-extrabold text-white tracking-tight">Bekam Arraihan to Door</h1>
+          <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Enterprise Production v1.0</span>
+          <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">SehatPanggil / TerapiGo</span>
+        </div>
+        <p class="text-xs text-slate-400">Reverse Engineering Architecture (REA) berbasis APK Gojek & Driver</p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation & Simulator Controls -->
+    <div class="flex items-center space-x-3 text-xs">
+      <button onclick="setSimView('triple')" id="btnViewTriple" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold transition flex items-center space-x-1.5 shadow-lg shadow-emerald-900/30">
+        <i class="fa-solid fa-table-columns"></i>
+        <span>Simulator 3 Layar Sekaligus</span>
+      </button>
+
+      <a href="/customer.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold border border-slate-700 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-mobile-screen text-emerald-400"></i>
+        <span>App Pasien (Tab Baru)</span>
+      </a>
+
+      <a href="/therapist.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold border border-slate-700 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-motorcycle text-blue-400"></i>
+        <span>App Mitra Driver (Tab Baru)</span>
+      </a>
+
+      <a href="/admin.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold border border-slate-700 transition flex items-center space-x-1.5">
+        <i class="fa-solid fa-desktop text-purple-400"></i>
+        <span>Super Admin & CMS (Tab Baru)</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Interactive Simulator Bar -->
+  <div class="bg-slate-900/60 border-b border-slate-800/80 px-6 py-2.5 flex items-center justify-between text-xs">
+    <div class="flex items-center space-x-3">
+      <span class="text-slate-400 font-medium">Uji Coba Cepat (End-to-End Simulation):</span>
+      <button onclick="triggerQuickOrderDemo()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold shadow-md shadow-emerald-950/40 flex items-center space-x-1.5 transition">
+        <i class="fa-solid fa-play text-[10px]"></i>
+        <span>Simulasikan Pesan Bekam Sekarang</span>
+      </button>
+      <span class="text-[11px] text-slate-500">Klik tombol ini untuk melihat App Pasien memesan, App Mitra berdering kencang dg suara Gojek, dan Super Admin melacak di peta!</span>
+    </div>
+
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-1.5 text-emerald-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-bold">WebSocket Real-Time Sync Active</span>
+      </div>
+      <a href="#prdSpecs" class="text-slate-400 hover:text-white underline">Lihat PRD & REA Spec</a>
+    </div>
+  </div>
+
+  <!-- TRIPLE-SCREEN SIMULATOR VIEWPORT -->
+  <main class="flex-1 p-6 overflow-x-auto bg-slate-950 flex flex-col justify-center">
+    <div class="flex justify-center items-start space-x-6 min-w-[1280px]">
+
+      <!-- SCREEN 1: CUSTOMER APP -->
+      <div class="flex flex-col items-center">
+        <div class="flex items-center space-x-2 mb-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">1. Aplikasi Pasien (Customer App)</h2>
+        </div>
+        <div class="device-mockup w-[380px] h-[780px] bg-white relative">
+          <iframe id="iframeCustomer" src="/customer.html" class="w-full h-full border-0"></iframe>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: THERAPIST PARTNER APP (DRIVER-STYLE) -->
+      <div class="flex flex-col items-center">
+        <div class="flex items-center space-x-2 mb-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">2. Aplikasi Mitra Terapis (Driver Style)</h2>
+        </div>
+        <div class="device-mockup w-[380px] h-[780px] bg-slate-900 relative">
+          <iframe id="iframeTherapist" src="/therapist.html" class="w-full h-full border-0"></iframe>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: WEB SUPER ADMIN & CMS -->
+      <div class="flex flex-col items-center flex-1 max-w-[620px]">
+        <div class="flex items-center space-x-2 mb-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">3. Web Super Admin & Dynamic CMS</h2>
+        </div>
+        <div class="w-full h-[780px] rounded-3xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
+          <iframe id="iframeAdmin" src="/admin.html" class="w-full h-full border-0"></iframe>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- PRD & REA SUMMARY SECTION -->
+  <footer id="prdSpecs" class="bg-slate-900 border-t border-slate-800 p-8 text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Ringkasan Implementasi PRD & Reverse Engineering Gojek</h3>
+          <p class="text-xs text-slate-400 mt-1">Platform On-Demand Homecare Therapy Nasional: Bekam, Ruqyah Syar'iyyah, Totok Alif, Gurah, Terapi Lintah, Hipnoterapi.</p>
+        </div>
+        <span class="px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">Production Ready</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-800">
+        <div class="space-y-2">
+          <h4 class="font-bold text-white text-xs flex items-center space-x-2">
+            <i class="fa-solid fa-code text-emerald-400"></i>
+            <span>Temuan REA Gojek APK</span>
+          </h4>
+          <ul class="space-y-1 text-slate-400 list-disc list-inside">
+            <li>Asphalt Design System (Warna `#00AA13`, cards, pills)</li>
+            <li>Layanan background: <code>LocationPingService</code></li>
+            <li>19 Berkas suara notifikasi order driver asli</li>
+            <li>Mesin bidding 30 detik & timeout rerouting</li>
+            <li>Pencegahan order skip: Sinbin Job Service</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-white text-xs flex items-center space-x-2">
+            <i class="fa-solid fa-layer-group text-blue-400"></i>
+            <span>Spesifikasi Fungsional Terpenuhi</span>
+          </h4>
+          <ul class="space-y-1 text-slate-400 list-disc list-inside">
+            <li>Filter Gender Wajib Syariah & Medis (Ikhwan/Akhwat)</li>
+            <li>Dynamic Intake Form (Skrining tensi, hemofilia)</li>
+            <li>SOP Skrining Awal & Pembatalan Medis Resmi</li>
+            <li>Timer Terapi & Rekam Medis Pasca-Terapi</li>
+            <li>Dynamic Master Service CRUD tanpa update APK</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-white text-xs flex items-center space-x-2">
+            <i class="fa-solid fa-shield-halved text-purple-400"></i>
+            <span>Keamanan, Keuangan & Wilayah</span>
+          </h4>
+          <ul class="space-y-1 text-slate-400 list-disc list-inside">
+            <li>Verifikasi STPT Dinas Kesehatan & Asosiasi (PBI/ARSYI)</li>
+            <li>Multi-Region BPS: Tarif per Provinsi/Kota/Kecamatan</li>
+            <li>Ongkir per-km & batas radius pencarian maksimal</li>
+            <li>Split Payment: 80% Dompet Mitra / 20% Komisi App</li>
+            <li>Instant Payout / Pencairan Dana ke Bank Indonesia</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function triggerQuickOrderDemo() {
+      // Trigger order via backend API
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientName: 'Bpk. Rahmat Hidayat',
+          patientPhone: '+6281298765432',
+          patientGender: 'male',
+          genderPreference: 'male',
+          bookingMode: 'INSTANT',
+          patientLocation: {
+            lat: -6.2640,
+            lng: 106.8115,
+            address: 'Jl. Kemang Raya No. 18, Jakarta Selatan',
+            landmark: 'Pagar abu-abu, seberang masjid'
+          },
+          items: [
+            {
+              serviceId: 'srv-bekam',
+              serviceName: 'Terapi Bekam (Hijamah)',
+              subServiceId: 'sub-bekam-basah',
+              subServiceName: 'Bekam Basah (Hijamah Damawiyyah)',
+              durationMinutes: 60,
+              basePrice: 135000,
+              itemTotal: 135000
+            }
+          ],
+          intakeData: {
+            q_bp: 'Normal (110-130)',
+            q_blood_thinner: false,
+            q_complaint: 'Pundak kaku dan migrain 3 hari berturut-turut'
+          },
+          pricing: {
+            subtotal: 135000,
+            transport: 5000,
+            appServiceFee: 3000,
+            total: 143000
+          },
+          paymentMethod: 'QRIS'
+        })
+      });
+
+      const json = await res.json();
+      if (json.success) {
+        console.log('Order created:', json.data);
+      }
+    }
+  </script>
+</body>
+</html>

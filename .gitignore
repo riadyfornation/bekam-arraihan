@@ -1,0 +1,17 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Large raw APK binaries (kept locally)
+*.xapk
+*.apk
+extracted_assets/audio/*.ogg
+
+# OS Files
+Thumbs.db
+.DS_Store

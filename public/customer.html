@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bekam Arraihan to Door - Layanan Terapi Holistik On-Demand</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    .gojek-green { color: #00AA13; }
+    .bg-gojek-green { background-color: #00AA13; }
+    .border-gojek-green { border-color: #00AA13; }
+    #trackingMap { height: 260px; border-radius: 1rem; z-index: 10; }
+    #pickupMap { height: 180px; border-radius: 0.75rem; z-index: 10; }
+    /* Radar animation */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.33); opacity: 0.8; }
+      80%, 100% { opacity: 0; transform: scale(2.2); }
+    }
+    .radar-circle {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen bg-slate-900 sm:py-6">
+
+  <!-- Mobile App Frame Container -->
+  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-3xl shadow-2xl flex flex-col relative overflow-hidden">
+
+    <!-- Top App Bar & Location Bar (Gojek Style) -->
+    <header class="bg-white border-b border-slate-100 p-4 sticky top-0 z-40 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-700/30">
+            <i class="fa-solid fa-hand-holding-medical text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-1.5">
+              <span class="text-xs font-bold text-slate-800 tracking-tight">Bekam Arraihan</span>
+              <span class="px-1.5 py-0.2 text-[9px] font-bold rounded bg-emerald-100 text-emerald-800">To Door</span>
+            </div>
+            <div class="flex items-center text-[11px] text-slate-500 font-medium cursor-pointer" onclick="openLocationModal()">
+              <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>
+              <span class="truncate max-w-[190px]" id="currentAddressHeader">Jl. Kemang Raya No. 18, Jaksel</span>
+              <i class="fa-solid fa-chevron-down text-[9px] ml-1 text-slate-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm" title="SOS Emergency">
+            <i class="fa-solid fa-shield-heart"></i>
+          </button>
+          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Input Bar (Asphalt Style) -->
+      <div class="mt-3 relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" placeholder="Cari Bekam Basah, Ruqyah, keluhan sakit..." class="w-full bg-slate-100/80 border border-slate-200/80 rounded-2xl pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white transition">
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main class="flex-1 overflow-y-auto pb-24" id="customerMainScroll">
+
+      <!-- GoPay / Berkah Wallet Bar (Gojek Asphalt Feature) -->
+      <div class="px-4 pt-3">
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-3.5 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 text-lg">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div>
+              <div class="text-[10px] text-emerald-200 font-medium">Saldo Dompet Berkah</div>
+              <div class="text-sm font-extrabold tracking-tight">Rp 450.000</div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="alert('Fitur Top Up Saldo Dompet')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition flex items-center space-x-1">
+              <i class="fa-solid fa-plus text-[10px]"></i>
+              <span>Top Up</span>
+            </button>
+            <button onclick="alert('Fitur Bayar QRIS Pasien')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 shadow-md transition flex items-center space-x-1">
+              <i class="fa-solid fa-qrcode text-[10px]"></i>
+              <span>Bayar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Syariah & Medical Safety Banner -->
+      <div class="px-4 mt-3">
+        <div class="bg-emerald-50 border border-emerald-200/60 rounded-xl p-2.5 flex items-center space-x-2.5 text-xs text-emerald-900">
+          <i class="fa-solid fa-certificate text-emerald-700 text-base"></i>
+          <div class="text-[11px] leading-tight">
+            <strong>Standar Medis & Syar'i:</strong> Semua terapis mengantongi <strong>STPT Dinkes</strong> & sertifikat resmi (PBI/ARSYI). Jarum sekali pakai & steril 100%.
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Services Grid (4x2 Circular Icons - Gojek Style) -->
+      <div class="px-4 mt-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Layanan Terapi Panggilan</h2>
+          <span class="text-[10px] text-emerald-700 font-semibold cursor-pointer">Lihat Semua</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center" id="servicesGrid">
+          <!-- Dynamically populated from /api/services -->
+        </div>
+      </div>
+
+      <!-- Ongoing Active Order Card (If Any) -->
+      <div class="px-4 mt-4 hidden" id="ongoingOrderWidget">
+        <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-4 text-white shadow-xl border border-slate-700 cursor-pointer" onclick="openActiveOrderModal()">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 animate-pulse flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="widgetOrderStatus">TERAPIS MENUJU LOKASI</span>
+            </span>
+            <span class="text-xs font-bold text-slate-300" id="widgetOrderEta">ETA: 15 Menit</span>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <img id="widgetTherapistAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-500">
+            <div class="flex-1 text-left">
+              <div class="text-xs font-bold text-white truncate" id="widgetTherapistName">Ust. Ahmad Fauzan, S.Kep</div>
+              <div class="text-[11px] text-emerald-400 font-medium" id="widgetOrderServices">Bekam Basah (Hijamah Damawiyyah)</div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Promo / Educational Article Banner -->
+      <div class="px-4 mt-4">
+        <div class="bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-300/40 rounded-2xl p-3 flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-sun"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-950">Waktu Utama Bekam (Sunnah Hijamah)</div>
+            <p class="text-[11px] text-amber-800 leading-snug mt-0.5">Tanggal 17, 19, dan 21 bulan Hijriyah adalah hari yang paling dianjurkan Rasulullah SAW untuk berbekam.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certified Therapists Near You -->
+      <div class="px-4 mt-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Terapis Siaga Terdekat</h2>
+          <span class="text-[10px] text-slate-500">Radius < 5 km</span>
+        </div>
+
+        <div class="space-y-2.5" id="nearbyTherapistsList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Gojek Asphalt Style) -->
+    <nav class="bg-white border-t border-slate-200 px-6 py-2.5 flex items-center justify-between sticky bottom-0 z-40 text-slate-500">
+      <button class="flex flex-col items-center text-emerald-600 font-semibold">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[10px] mt-1">Beranda</span>
+      </button>
+
+      <button onclick="alert('Riwayat Pesanan')" class="flex flex-col items-center hover:text-slate-800 transition">
+        <i class="fa-solid fa-receipt text-lg"></i>
+        <span class="text-[10px] mt-1">Aktivitas</span>
+      </button>
+
+      <button onclick="openChatModal()" class="flex flex-col items-center hover:text-slate-800 transition relative">
+        <i class="fa-solid fa-comment-dots text-lg"></i>
+        <span class="text-[10px] mt-1">Pesan</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-0 right-1 hidden" id="chatBadge"></span>
+      </button>
+
+      <button onclick="alert('Profil Pasien & Rekam Medis')" class="flex flex-col items-center hover:text-slate-800 transition">
+        <i class="fa-solid fa-circle-user text-lg"></i>
+        <span class="text-[10px] mt-1">Akun</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- MODAL 1: SERVICE DETAIL & INTAKE QUESTIONNAIRE (DYNAMIC CMS DRIVEN) -->
+  <div id="serviceDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-slide-up">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2.5">
+          <span class="text-2xl" id="modalSrvEmoji">🩸</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900" id="modalSrvTitle">Terapi Bekam (Hijamah)</h3>
+            <span class="text-[10px] text-emerald-700 font-semibold" id="modalSrvBadge">Layanan Terpopuler</span>
+          </div>
+        </div>
+        <button onclick="closeServiceDetailModal()" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Steps) -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+
+        <!-- Description & Medical Contraindications -->
+        <div>
+          <p class="text-slate-600 leading-relaxed" id="modalSrvDesc">Deskripsi layanan...</p>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-amber-900 space-y-1">
+          <div class="font-bold flex items-center space-x-1.5 text-amber-950">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+            <span>Peringatan & Kontraindikasi Medis:</span>
+          </div>
+          <ul class="list-disc list-inside space-y-0.5 text-[11px] text-amber-800" id="modalSrvContraindications">
+            <!-- populated -->
+          </ul>
+        </div>
+
+        <!-- 1. Select Sub Service -->
+        <div>
+          <label class="block text-slate-800 font-bold mb-2">Pilih Paket Terapi:</label>
+          <div class="space-y-2" id="modalSubServicesList">
+            <!-- populated -->
+          </div>
+        </div>
+
+        <!-- 2. Add-ons (Consumables: Jarum steril, lintah, herbal) -->
+        <div id="modalAddonsSection" class="hidden">
+          <label class="block text-slate-800 font-bold mb-2">Bahan Habis Pakai & Herbal Tambahan:</label>
+          <div class="space-y-2" id="modalAddonsList">
+            <!-- populated -->
+          </div>
+        </div>
+
+        <!-- 3. Dynamic Intake Form (Screening Pra-Terapi Wajib) -->
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-slate-800 font-bold mb-1 flex items-center space-x-1.5">
+            <i class="fa-solid fa-clipboard-check text-emerald-600"></i>
+            <span>Form Skrining Pasien (Wajib):</span>
+          </label>
+          <p class="text-[10px] text-slate-500 mb-2.5">Data ini digunakan terapis untuk memastikan keamanan prosedur fisik.</p>
+          
+          <div class="space-y-3" id="modalIntakeQuestionsContainer">
+            <!-- populated -->
+          </div>
+        </div>
+
+        <!-- 4. Mandatory Gender Matching Filter (Syariah & Medical Ethics) -->
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-slate-800 font-bold mb-1 flex items-center space-x-1.5">
+            <i class="fa-solid fa-venus-mars text-indigo-600"></i>
+            <span>Preferensi Gender Terapis (Syariah):</span>
+          </label>
+          <p class="text-[10px] text-slate-500 mb-2">Sistem menjamin privasi aurat pasien sesuai kaidah syariah.</p>
+          
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition" id="labelGenderMale">
+              <input type="radio" name="genderPref" value="male" checked class="text-emerald-600 focus:ring-emerald-500">
+              <span class="text-xs font-semibold text-slate-800">Terapis Pria (Ikhwan)</span>
+            </label>
+            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition" id="labelGenderFemale">
+              <input type="radio" name="genderPref" value="female" class="text-emerald-600 focus:ring-emerald-500">
+              <span class="text-xs font-semibold text-slate-800">Terapis Wanita (Akhwat)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Booking Mode: Instant On-Demand vs Scheduled -->
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-slate-800 font-bold mb-1">Waktu Kedatangan Terapis:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setBookingMode('INSTANT')" id="btnModeInstant" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Panggil Segera</span>
+            </button>
+            <button type="button" onclick="setBookingMode('SCHEDULED')" id="btnModeScheduled" class="py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5">
+              <i class="fa-regular fa-calendar-days"></i>
+              <span>Jadwalkan Terapi</span>
+            </button>
+          </div>
+          <div id="scheduledDatePicker" class="mt-2 hidden">
+            <input type="datetime-local" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer (Price summary & checkout button) -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] text-slate-500">Estimasi Total Biaya</span>
+          <div class="text-base font-extrabold text-slate-900" id="modalPriceSummary">Rp 135.000</div>
+        </div>
+        <button onclick="proceedToLocationAndCheckout()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition flex items-center space-x-2">
+          <span>Lanjutkan Pesanan</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRM PINPOINT LOCATION & PAYMENT (CHECKOUT) -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900">Konfirmasi Alamat & Pembayaran</h3>
+        <button onclick="closeCheckoutModal()" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Leaflet Map Pinpoint -->
+        <div>
+          <label class="block text-slate-800 font-bold mb-1">Titik Lokasi Pasien (GPS):</label>
+          <div id="pickupMap" class="mb-2"></div>
+          <input type="text" id="inputAddressDetail" value="Jl. Kemang Raya No. 18, RT 02 / RW 05, Mampang Prapatan, Jakarta Selatan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 mb-1.5 font-medium">
+          <input type="text" id="inputLandmarkDetail" placeholder="Patokan Alamat (Contoh: Pagar abu-abu, seberang masjid)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-800 text-xs mb-1">Rincian Tarif Transparan:</div>
+          <div class="flex justify-between text-slate-600">
+            <span id="priceSrvName">Biaya Layanan Terapi</span>
+            <span class="font-semibold text-slate-900" id="priceSrvAmount">Rp 135.000</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Biaya Transportasi Mitra (<span id="priceDistanceKm">2.4</span> km)</span>
+            <span class="font-semibold text-slate-900" id="priceTransportAmount">Rp 5.000</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Biaya Layanan Aplikasi</span>
+            <span class="font-semibold text-slate-900" id="priceAppFee">Rp 3.000</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between font-extrabold text-slate-900 text-sm">
+            <span>Total Pembayaran</span>
+            <span class="text-emerald-700" id="priceTotalAmount">Rp 143.000</span>
+          </div>
+        </div>
+
+        <!-- Payment Method Selection -->
+        <div>
+          <label class="block text-slate-800 font-bold mb-2">Metode Pembayaran:</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center space-x-2 p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 cursor-pointer">
+              <input type="radio" name="payMethod" value="QRIS" checked class="text-emerald-600">
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">QRIS Instan</div>
+                <div class="text-[9px] text-slate-500">GoPay, OVO, DANA, BCA</div>
+              </div>
+            </label>
+
+            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="payMethod" value="CASH" class="text-emerald-600">
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">Tunai (Cash)</div>
+                <div class="text-[9px] text-slate-500">Bayar ke terapis di rumah</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200">
+        <button onclick="executeOrderBooking()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-700/30 transition flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Pesan Sekarang (Order Panggil)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: RADAR DISPATCHING OVERLAY ("Mencari Terapis Terdekat...") -->
+  <div id="radarDispatchModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center p-6 text-center text-white">
+    <!-- Pulsating Radar Ring -->
+    <div class="relative w-36 h-36 flex items-center justify-center mb-6">
+      <div class="absolute w-full h-full rounded-full bg-emerald-500/20 radar-circle"></div>
+      <div class="absolute w-28 h-28 rounded-full bg-emerald-500/30 radar-circle" style="animation-delay: 0.6s"></div>
+      <div class="w-20 h-20 rounded-full bg-emerald-600 flex items-center justify-center text-3xl shadow-xl shadow-emerald-600/50 z-10">
+        <i class="fa-solid fa-hand-holding-medical"></i>
+      </div>
+    </div>
+
+    <h3 class="text-lg font-extrabold text-white">Mencari Terapis Bersertifikasi...</h3>
+    <p class="text-xs text-slate-300 max-w-xs mt-1 leading-relaxed">
+      Sistem sedang menghubungi mitra terapis terdekat dengan keahlian yang cocok dan sertifikasi resmi STPT Dinas Kesehatan.
+    </p>
+
+    <!-- Radar Info -->
+    <div class="mt-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 w-full max-w-xs text-xs space-y-2 text-left">
+      <div class="flex justify-between text-slate-400">
+        <span>Layanan:</span>
+        <strong class="text-slate-200" id="radarServiceText">Bekam Basah (Hijamah)</strong>
+      </div>
+      <div class="flex justify-between text-slate-400">
+        <span>Preferensi:</span>
+        <strong class="text-emerald-400" id="radarGenderText">Terapis Pria (Ikhwan)</strong>
+      </div>
+      <div class="flex justify-between text-slate-400">
+        <span>Radius Pencarian:</span>
+        <strong class="text-slate-200">Hingga 15 KM</strong>
+      </div>
+    </div>
+
+    <button onclick="cancelActiveOrder()" class="mt-8 px-6 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+      Batalkan Pencarian
+    </button>
+  </div>
+
+  <!-- MODAL 4: ACTIVE ORDER & LIVE GPS TRACKING -->
+  <div id="activeOrderModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+      <!-- Header -->
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" id="activeStatusBadge">TERAPIS DITUGASKAN</span>
+          <h3 class="text-sm font-bold mt-1" id="activeOrderTitle">Terapis Sedang Menuju Rumah Anda</h3>
+        </div>
+        <button onclick="closeActiveOrderModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Leaflet Live Tracking Map -->
+      <div id="trackingMap"></div>
+
+      <!-- Therapist Profile Card -->
+      <div class="p-4 space-y-3.5 overflow-y-auto text-xs">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center space-x-3">
+            <img id="activeTherapistAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500">
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm" id="activeTherapistName">Ust. Ahmad Fauzan, S.Kep</div>
+              <div class="text-[11px] text-emerald-700 font-semibold" id="activeTherapistStpt">STPT/440/0129-DINKES/2023</div>
+              <div class="text-[10px] text-slate-500" id="activeTherapistVehicle">Honda Vario 160 (B 4921 TKR)</div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="font-extrabold text-amber-500 text-sm">⭐ 4.96</div>
+            <div class="text-[10px] text-slate-400">512 Terapi</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions: Chat & Masked Call -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openChatModal()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-emerald-700/20">
+            <i class="fa-solid fa-comment"></i>
+            <span>Chat Terapis</span>
+          </button>
+          <button onclick="alert('Masked Call: Menghubungi nomor virtual terapis tanpa membuka nomor HP pribadi pasien.')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-1.5 border border-slate-200">
+            <i class="fa-solid fa-phone"></i>
+            <span>Panggilan Aman</span>
+          </button>
+        </div>
+
+        <!-- Pre-Screening Vital Signs (Blood pressure display if arrived) -->
+        <div id="vitalsDisplayCard" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <div class="font-bold flex items-center space-x-1.5">
+            <i class="fa-solid fa-heart-pulse text-emerald-600"></i>
+            <span>Pemeriksaan Medis Awal oleh Terapis:</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+            <div class="bg-white p-2 rounded-lg border border-emerald-100">
+              <span class="text-slate-500 text-[10px]">Tensi Darah:</span>
+              <div class="font-bold text-slate-800 text-sm" id="vitalBp">120 / 80 mmHg</div>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-emerald-100">
+              <span class="text-slate-500 text-[10px]">Suhu Tubuh:</span>
+              <div class="font-bold text-slate-800 text-sm" id="vitalTemp">36.5 &deg;C</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Timer (if IN_SESSION) -->
+        <div id="sessionTimerCard" class="hidden p-3.5 rounded-xl bg-slate-900 text-white text-center">
+          <div class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Sesi Terapi Sedang Berlangsung</div>
+          <div class="text-2xl font-black mt-1 font-mono text-emerald-300" id="customerTimerText">45:00</div>
+          <p class="text-[10px] text-slate-400 mt-0.5">Harap rileks dan ikuti arahan terapis bersertifikasi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: IN-APP LIVE CHAT -->
+  <div id="chatModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[85vh]">
+      <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-full bg-emerald-500 overflow-hidden flex items-center justify-center">
+            <i class="fa-solid fa-user-doctor text-xs"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold" id="chatHeaderName">Ust. Ahmad Fauzan</div>
+            <div class="text-[10px] text-emerald-400">Online &bull; Terapis Bekam Arraihan</div>
+          </div>
+        </div>
+        <button onclick="closeChatModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-xs" id="chatMessageList">
+        <div class="text-center text-[10px] text-slate-400 my-2">Chat terlindungi enkripsi dan nomor telepon Anda disembunyikan</div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
+        <input type="text" id="chatInputText" placeholder="Ketik pesan ke terapis..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+        <button onclick="sendChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs shadow-md">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: RATING & REVIEW POST-THERAPY -->
+  <div id="reviewModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto shadow-md">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+      </div>
+
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Alhamdulillah, Terapi Selesai!</h3>
+        <p class="text-xs text-slate-500 mt-1">Bagaimana pelayanan dari terapis Anda hari ini?</p>
+      </div>
+
+      <!-- Star Rating Selector -->
+      <div class="flex justify-center space-x-2 text-2xl text-amber-400 cursor-pointer" id="starContainer">
+        <i class="fa-solid fa-star" onclick="setRating(1)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(2)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(3)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(4)"></i>
+        <i class="fa-solid fa-star text-amber-400" onclick="setRating(5)"></i>
+      </div>
+
+      <textarea id="reviewComment" rows="2" placeholder="Tuliskan pengalaman atau manfaat yang dirasakan setelah terapi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 outline-none focus:border-emerald-500"></textarea>
+
+      <button onclick="submitReview()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition">
+        Kirim Ulasan & Selesai
+      </button>
+    </div>
+  </div>
+
+  <!-- Application Logic Script -->
+  <script>
+    let services = [];
+    let therapists = [];
+    let activeOrder = null;
+    let selectedService = null;
+    let selectedSubService = null;
+    let selectedAddOns = [];
+    let bookingMode = 'INSTANT';
+    let currentRating = 5;
+    let ws = null;
+    let trackingMapInstance = null;
+    let pickupMapInstance = null;
+    let therapistMarker = null;
+    let patientMarker = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      connectWebSocket();
+      fetchInitialData();
+    });
+
+    function connectWebSocket() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}`;
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          event: 'register',
+          payload: { role: 'customer', id: 'cust-demo-1' }
+        }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleWebSocketEvent(data);
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      ws.onclose = () => {
+        setTimeout(connectWebSocket, 4000);
+      };
+    }
+
+    function handleWebSocketEvent({ event, payload }) {
+      console.log('[Customer WS]', event, payload);
+
+      if (event === 'therapist_assigned') {
+        // Dismiss radar
+        document.getElementById('radarDispatchModal').classList.add('hidden');
+        activeOrder.status = payload.status;
+        activeOrder.therapist = payload.therapist;
+        updateOngoingOrderUI();
+        openActiveOrderModal();
+      } else if (event === 'therapist_location_update') {
+        if (activeOrder && activeOrder.id === payload.orderId) {
+          updateTherapistMapMarker(payload.lat, payload.lng);
+          document.getElementById('widgetOrderEta').innerText = `ETA: ${payload.etaMinutes} Menit`;
+        }
+      } else if (event === 'order_status_update') {
+        if (activeOrder && activeOrder.id === payload.orderId) {
+          activeOrder.status = payload.status;
+          handleOrderStatusChange(payload.status, payload.payload);
+        }
+      } else if (event === 'new_chat_message') {
+        if (activeOrder && activeOrder.id === payload.orderId) {
+          appendChatMessage(payload.message);
+          document.getElementById('chatBadge').classList.remove('hidden');
+        }
+      }
+    }
+
+    function handleOrderStatusChange(status, meta = {}) {
+      updateOngoingOrderUI();
+
+      if (status === 'ARRIVED_AT_LOCATION') {
+        document.getElementById('activeStatusBadge').innerText = 'TERAPIS TELAH TIBA DI RUMAH';
+        document.getElementById('activeStatusBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30';
+        document.getElementById('activeOrderTitle').innerText = 'Terapis Berada di Depan Lokasi Anda';
+      } else if (status === 'PRE_SCREENING_CHECK') {
+        document.getElementById('activeStatusBadge').innerText = 'PEMERIKSAAN MEDIS AWAL';
+        document.getElementById('vitalsDisplayCard').classList.remove('hidden');
+        if (meta.bp) document.getElementById('vitalBp').innerText = meta.bp;
+        if (meta.temp) document.getElementById('vitalTemp').innerText = meta.temp;
+      } else if (status === 'IN_SESSION') {
+        document.getElementById('activeStatusBadge').innerText = 'SESI TERAPI BERLANGSUNG';
+        document.getElementById('activeStatusBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 animate-pulse';
+        document.getElementById('sessionTimerCard').classList.remove('hidden');
+        startSessionCountdown(meta.durationMinutes || 60);
+      } else if (status === 'COMPLETED') {
+        closeActiveOrderModal();
+        document.getElementById('ongoingOrderWidget').classList.add('hidden');
+        document.getElementById('reviewModal').classList.remove('hidden');
+      }
+    }
+
+    async function fetchInitialData() {
+      try {
+        const [resSrv, resTh] = await Promise.all([
+          fetch('/api/services').then(r => r.json()),
+          fetch('/api/therapists?status=online').then(r => r.json())
+        ]);
+
+        if (resSrv.success) {
+          services = resSrv.data;
+          renderServicesGrid();
+        }
+        if (resTh.success) {
+          therapists = resTh.data;
+          renderNearbyTherapists();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderServicesGrid() {
+      const container = document.getElementById('servicesGrid');
+      container.innerHTML = services.map(s => `
+        <div onclick="openServiceDetail('${s.id}')" class="flex flex-col items-center cursor-pointer group">
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 group-hover:bg-emerald-50 group-hover:border-emerald-400 border border-slate-200/80 flex items-center justify-center text-2xl shadow-sm transition">
+            ${s.icon}
+          </div>
+          <span class="text-[11px] font-bold text-slate-800 mt-1.5 leading-tight group-hover:text-emerald-700 transition line-clamp-1">${s.name.replace('Terapi ', '')}</span>
+          <span class="text-[9px] text-slate-500 line-clamp-1">${s.subServices ? s.subServices.length : 1} Paket</span>
+        </div>
+      `).join('');
+    }
+
+    function renderNearbyTherapists() {
+      const container = document.getElementById('nearbyTherapistsList');
+      container.innerHTML = therapists.slice(0, 3).map(t => `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <img src="${t.avatar}" class="w-10 h-10 rounded-full object-cover border border-emerald-500" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}'">
+            <div>
+              <div class="text-xs font-bold text-slate-900">${t.name}</div>
+              <div class="text-[10px] text-emerald-700 font-semibold">${t.stptNumber}</div>
+              <div class="text-[10px] text-slate-500">Keahlian: ${t.skills.map(s => s.replace('srv-', '')).join(', ')}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-amber-500">⭐ ${t.rating}</div>
+            <div class="text-[10px] text-slate-400">1.2 km</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openServiceDetail(serviceId) {
+      selectedService = services.find(s => s.id === serviceId);
+      if (!selectedService) return;
+
+      selectedSubService = selectedService.subServices[0];
+      selectedAddOns = [];
+
+      document.getElementById('modalSrvEmoji').innerText = selectedService.icon;
+      document.getElementById('modalSrvTitle').innerText = selectedService.name;
+      document.getElementById('modalSrvBadge').innerText = selectedService.badge || 'Layanan Bersertifikat';
+      document.getElementById('modalSrvDesc').innerText = selectedService.description;
+
+      // Contraindications
+      const contraList = document.getElementById('modalSrvContraindications');
+      contraList.innerHTML = (selectedService.contraindications || []).map(c => `<li>${c}</li>`).join('');
+
+      // Sub services
+      const subList = document.getElementById('modalSubServicesList');
+      subList.innerHTML = selectedService.subServices.map((sub, idx) => `
+        <label class="flex items-center justify-between p-3 rounded-xl border-2 ${idx === 0 ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200'} cursor-pointer transition sub-srv-card" onclick="selectSubService('${sub.id}')">
+          <div class="flex items-center space-x-2.5">
+            <input type="radio" name="subService" value="${sub.id}" ${idx === 0 ? 'checked' : ''} class="text-emerald-600">
+            <div>
+              <div class="font-bold text-xs text-slate-900">${sub.name}</div>
+              <div class="text-[10px] text-slate-500">${sub.durationMinutes} Menit &bull; ${sub.description}</div>
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-emerald-700">Rp ${sub.basePrice.toLocaleString('id-ID')}</div>
+        </label>
+      `).join('');
+
+      // Dynamic Intake Form Questions
+      const questionsContainer = document.getElementById('modalIntakeQuestionsContainer');
+      questionsContainer.innerHTML = (selectedService.dynamicIntakeForm || []).map(q => {
+        if (q.type === 'select') {
+          return `
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">${q.question}</label>
+              <select id="${q.id}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+                ${q.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        } else if (q.type === 'boolean') {
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="text-slate-700 font-medium">${q.question}</label>
+              <input type="checkbox" id="${q.id}" class="w-4 h-4 text-emerald-600 rounded">
+            </div>
+          `;
+        } else {
+          return `
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">${q.question}</label>
+              <input type="text" id="${q.id}" placeholder="Tuliskan keluhan yang dirasakan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+            </div>
+          `;
+        }
+      }).join('');
+
+      updateModalPrice();
+      document.getElementById('serviceDetailModal').classList.remove('hidden');
+    }
+
+    function selectSubService(subId) {
+      selectedSubService = selectedService.subServices.find(s => s.id === subId);
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      const price = selectedSubService ? selectedSubService.basePrice : 135000;
+      document.getElementById('modalPriceSummary').innerText = `Rp ${price.toLocaleString('id-ID')}`;
+    }
+
+    function closeServiceDetailModal() {
+      document.getElementById('serviceDetailModal').classList.add('hidden');
+    }
+
+    function setBookingMode(mode) {
+      bookingMode = mode;
+      if (mode === 'INSTANT') {
+        document.getElementById('btnModeInstant').className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5';
+        document.getElementById('btnModeScheduled').className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5';
+        document.getElementById('scheduledDatePicker').classList.add('hidden');
+      } else {
+        document.getElementById('btnModeScheduled').className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center space-x-1.5';
+        document.getElementById('btnModeInstant').className = 'py-2.5 px-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs flex items-center justify-center space-x-1.5';
+        document.getElementById('scheduledDatePicker').classList.remove('hidden');
+      }
+    }
+
+    function proceedToLocationAndCheckout() {
+      closeServiceDetailModal();
+      document.getElementById('checkoutModal').classList.remove('hidden');
+
+      // Initialize map
+      setTimeout(() => {
+        if (!pickupMapInstance) {
+          pickupMapInstance = L.map('pickupMap').setView([-6.2640, 106.8115], 15);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(pickupMapInstance);
+          L.marker([-6.2640, 106.8115], { draggable: true }).addTo(pickupMapInstance);
+        } else {
+          pickupMapInstance.invalidateSize();
+        }
+      }, 200);
+
+      // Compute pricing
+      const basePrice = selectedSubService ? selectedSubService.basePrice : 135000;
+      const transport = 5000;
+      const appFee = 3000;
+      const total = basePrice + transport + appFee;
+
+      document.getElementById('priceSrvName').innerText = selectedSubService ? selectedSubService.name : 'Terapi Bekam';
+      document.getElementById('priceSrvAmount').innerText = `Rp ${basePrice.toLocaleString('id-ID')}`;
+      document.getElementById('priceTransportAmount').innerText = `Rp ${transport.toLocaleString('id-ID')}`;
+      document.getElementById('priceAppFee').innerText = `Rp ${appFee.toLocaleString('id-ID')}`;
+      document.getElementById('priceTotalAmount').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    async function executeOrderBooking() {
+      const genderPref = document.querySelector('input[name="genderPref"]:checked')?.value || 'male';
+      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'QRIS';
+      const address = document.getElementById('inputAddressDetail').value;
+      const landmark = document.getElementById('inputLandmarkDetail').value;
+
+      // Extract intake form values
+      const intakeData = {};
+      if (selectedService && selectedService.dynamicIntakeForm) {
+        selectedService.dynamicIntakeForm.forEach(q => {
+          const el = document.getElementById(q.id);
+          if (el) {
+            intakeData[q.id] = el.type === 'checkbox' ? el.checked : el.value;
+          }
+        });
+      }
+
+      const orderPayload = {
+        patientName: 'Bpk. Rahmat Hidayat',
+        patientPhone: '+6281298765432',
+        patientGender: 'male',
+        genderPreference: genderPref,
+        bookingMode: bookingMode,
+        patientLocation: {
+          lat: -6.2640,
+          lng: 106.8115,
+          address,
+          landmark
+        },
+        items: [
+          {
+            serviceId: selectedService.id,
+            serviceName: selectedService.name,
+            subServiceId: selectedSubService.id,
+            subServiceName: selectedSubService.name,
+            durationMinutes: selectedSubService.durationMinutes,
+            basePrice: selectedSubService.basePrice,
+            itemTotal: selectedSubService.basePrice
+          }
+        ],
+        intakeData,
+        pricing: {
+          subtotal: selectedSubService.basePrice,
+          transport: 5000,
+          appServiceFee: 3000,
+          total: selectedSubService.basePrice + 5000 + 3000
+        },
+        paymentMethod: payMethod
+      };
+
+      closeCheckoutModal();
+
+      // Show Radar screen
+      document.getElementById('radarServiceText').innerText = selectedSubService.name;
+      document.getElementById('radarGenderText').innerText = genderPref === 'male' ? 'Terapis Pria (Ikhwan)' : 'Terapis Wanita (Akhwat)';
+      document.getElementById('radarDispatchModal').classList.remove('hidden');
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderPayload)
+      });
+
+      const json = await res.json();
+      if (json.success) {
+        activeOrder = json.data;
+      }
+    }
+
+    function cancelActiveOrder() {
+      document.getElementById('radarDispatchModal').classList.add('hidden');
+      if (activeOrder) {
+        fetch(`/api/bookings/${activeOrder.id}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'CANCELLED' })
+        });
+        activeOrder = null;
+      }
+    }
+
+    function updateOngoingOrderUI() {
+      if (!activeOrder) return;
+      document.getElementById('ongoingOrderWidget').classList.remove('hidden');
+      document.getElementById('widgetOrderStatus').innerText = activeOrder.status.replace(/_/g, ' ');
+      document.getElementById('widgetOrderServices').innerText = activeOrder.items.map(i => i.subServiceName).join(', ');
+
+      if (activeOrder.therapist) {
+        document.getElementById('widgetTherapistName').innerText = activeOrder.therapist.name;
+        document.getElementById('widgetTherapistAvatar').src = activeOrder.therapist.avatar;
+        document.getElementById('activeTherapistName').innerText = activeOrder.therapist.name;
+        document.getElementById('activeTherapistAvatar').src = activeOrder.therapist.avatar;
+        document.getElementById('activeTherapistStpt').innerText = activeOrder.therapist.stptNumber;
+        document.getElementById('activeTherapistVehicle').innerText = activeOrder.therapist.vehicle;
+        document.getElementById('chatHeaderName').innerText = activeOrder.therapist.name;
+      }
+    }
+
+    function openActiveOrderModal() {
+      document.getElementById('activeOrderModal').classList.remove('hidden');
+      setTimeout(() => {
+        initTrackingMap();
+      }, 200);
+    }
+
+    function closeActiveOrderModal() {
+      document.getElementById('activeOrderModal').classList.add('hidden');
+    }
+
+    function initTrackingMap() {
+      if (!activeOrder || !activeOrder.patientLocation) return;
+      const pLat = activeOrder.patientLocation.lat;
+      const pLng = activeOrder.patientLocation.lng;
+
+      if (!trackingMapInstance) {
+        trackingMapInstance = L.map('trackingMap').setView([pLat, pLng], 14);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(trackingMapInstance);
+
+        // Patient pin
+        patientMarker = L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
+      } else {
+        trackingMapInstance.invalidateSize();
+      }
+
+      if (activeOrder.therapist) {
+        updateTherapistMapMarker(activeOrder.therapist.lat, activeOrder.therapist.lng);
+      }
+    }
+
+    function updateTherapistMapMarker(lat, lng) {
+      if (!trackingMapInstance) return;
+
+      const iconHtml = `
+        <div class="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+      `;
+      const customIcon = L.divIcon({ html: iconHtml, iconSize: [36, 36], iconAnchor: [18, 18] });
+
+      if (!therapistMarker) {
+        therapistMarker = L.marker([lat, lng], { icon: customIcon }).addTo(trackingMapInstance);
+      } else {
+        therapistMarker.setLatLng([lat, lng]);
+      }
+    }
+
+    function openChatModal() {
+      document.getElementById('chatModal').classList.remove('hidden');
+      document.getElementById('chatBadge').classList.add('hidden');
+    }
+
+    function closeChatModal() {
+      document.getElementById('chatModal').classList.add('hidden');
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInputText');
+      const text = input.value.trim();
+      if (!text || !activeOrder) return;
+
+      ws.send(JSON.stringify({
+        event: 'chat_message',
+        payload: {
+          orderId: activeOrder.id,
+          senderRole: 'customer',
+          senderName: 'Rahmat (Pasien)',
+          text
+        }
+      }));
+
+      input.value = '';
+    }
+
+    function appendChatMessage(msg) {
+      const list = document.getElementById('chatMessageList');
+      const isMe = msg.senderRole === 'customer';
+      const div = document.createElement('div');
+      div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `
+        <div class="max-w-[75%] p-2.5 rounded-2xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'}">
+          <div class="text-[10px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} font-semibold mb-0.5">${msg.senderName}</div>
+          <div>${msg.text}</div>
+          <div class="text-[9px] ${isMe ? 'text-emerald-300' : 'text-slate-400'} text-right mt-1">${msg.timestamp}</div>
+        </div>
+      `;
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function startSessionCountdown(durationMinutes) {
+      let seconds = durationMinutes * 60;
+      const timerEl = document.getElementById('customerTimerText');
+      const interval = setInterval(() => {
+        seconds--;
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        timerEl.innerText = `${m}:${s}`;
+        if (seconds <= 0) clearInterval(interval);
+      }, 1000);
+    }
+
+    function setRating(stars) {
+      currentRating = stars;
+      const icons = document.getElementById('starContainer').querySelectorAll('i');
+      icons.forEach((icon, i) => {
+        if (i < stars) {
+          icon.className = 'fa-solid fa-star text-amber-400';
+        } else {
+          icon.className = 'fa-regular fa-star text-slate-300';
+        }
+      });
+    }
+
+    async function submitReview() {
+      const reviewText = document.getElementById('reviewComment').value;
+      if (activeOrder) {
+        await fetch(`/api/bookings/${activeOrder.id}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rating: currentRating, reviewText })
+        });
+      }
+      document.getElementById('reviewModal').classList.add('hidden');
+      alert('Terima kasih atas ulasan Anda! Semoga lekas sembuh dan berkah.');
+      activeOrder = null;
+    }
+
+    function openSosModal() {
+      alert('SOS Safety Toolkit:\n1. Tim Trust & Safety: 0800-1-BEKAM (Bebas Pulsa)\n2. Panggil Ambulans Darurat: 119\n3. Laporan Insiden Kepatuhan Medis Terhubung ke Super Admin.');
+    }
+
+    function openLocationModal() {
+      alert('Fitur Pilih Alamat Favorit: Rumah, Kantor, atau Titik GPS Lainnya.');
+    }
+  </script>
+</body>
+</html>
