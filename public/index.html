@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bekam Arraihan to Door - Enterprise Platform Command Center</title>
+  <meta name="theme-color" content="#00AA13">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome -->
@@ -65,6 +69,56 @@
       </a>
     </div>
   </header>
+
+  <!-- Mobile Quick Launch Cards (Visible on mobile/tablet screens < 1280px) -->
+  <div class="block xl:hidden p-4 bg-slate-900 border-b border-slate-800 space-y-3">
+    <div class="text-center space-y-1">
+      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Portal Akses Cepat</span>
+      <h2 class="text-base font-black text-white">Selamat Datang di Bekam Arraihan</h2>
+      <p class="text-xs text-slate-400">Pilih aplikasi yang ingin Anda buka di perangkat ini:</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <a href="/customer.html" class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold flex items-center justify-between shadow-lg shadow-emerald-950/40 hover:opacity-95 transition">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+          <div>
+            <div class="text-xs font-black">Aplikasi Pasien</div>
+            <div class="text-[10px] text-emerald-100 font-normal">Pesan Terapis ke Rumah</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </a>
+
+      <a href="/therapist.html" class="p-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-white font-bold flex items-center justify-between shadow-lg hover:border-slate-600 transition">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-motorcycle"></i>
+          </div>
+          <div>
+            <div class="text-xs font-black">Aplikasi Mitra Terapis</div>
+            <div class="text-[10px] text-slate-400 font-normal">Portal Kerja Driver</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </a>
+
+      <a href="/admin.html" class="p-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-white font-bold flex items-center justify-between shadow-lg hover:border-slate-600 transition">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-desktop"></i>
+          </div>
+          <div>
+            <div class="text-xs font-black">Super Admin CMS</div>
+            <div class="text-[10px] text-slate-400 font-normal">Manajemen & Verifikasi</div>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </a>
+    </div>
+  </div>
 
   <!-- Interactive Simulator Bar -->
   <div class="bg-slate-900/60 border-b border-slate-800/80 px-6 py-2.5 flex items-center justify-between text-xs">
@@ -231,6 +285,13 @@
       if (json.success) {
         console.log('Order created:', json.data);
       }
+    }
+
+    // Register Service Worker for PWA (Installable on mobile)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration:', err));
+      });
     }
   </script>
 </body>

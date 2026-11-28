@@ -20,3 +20,5 @@ function checkFile(filename) {
 
 checkFile('public/customer.html');
 checkFile('public/therapist.html');
+checkFile('public/admin.html');
+checkFile('public/index.html');

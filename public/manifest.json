@@ -1,0 +1,41 @@
+{
+  "name": "Bekam Arraihan to Door",
+  "short_name": "BekamArraihan",
+  "description": "Layanan Panggilan Terapi Bekam Medis & Sunnah ke Rumah Terpercaya Standar Kemenkes & Dinkes",
+  "start_url": "/customer.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#00AA13",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pesan Terapi",
+      "short_name": "Pesan",
+      "description": "Pesan terapis bekam ke rumah",
+      "url": "/customer.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Portal Mitra",
+      "short_name": "Mitra",
+      "description": "Portal kerja terapis penyehat tradisional",
+      "url": "/therapist.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
