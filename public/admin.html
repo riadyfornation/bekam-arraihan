@@ -401,10 +401,592 @@
   <!-- Application Logic Script -->
   <script>
     // State Store
-    let allServices = [];
-    let allRegions = [];
-    let allTherapists = [];
+
+    // Robust embedded defaults for cloud & static hosting
+    const FALLBACK_SERVICES = [
+  {
+    "id": "srv-bekam",
+    "name": "Terapi Bekam (Hijamah)",
+    "slug": "terapi-bekam",
+    "category": "Terapi Fisik & Sunnah",
+    "icon": "🩸",
+    "badge": "Layanan Terpopuler",
+    "description": "Metode pengeluaran darah kotor (stasis darah) beroksigen rendah dari kapiler bawah kulit menggunakan kop vakum steril bersertifikasi PBI (Perkumpulan Bekam Indonesia).",
+    "contraindications": [
+      "Penderita Hemofilia & Gangguan Pembekuan Darah Berat",
+      "Tekanan Darah Ekstrem (Sistolik > 180 mmHg atau < 90 mmHg)",
+      "Wanita Hamil Trimester Pertama di area Perut/Pinggang",
+      "Pemasang Alat Pacu Jantung (Pacemaker)"
+    ],
+    "preparations": [
+      "Wajib puasa makan berat minimal 2 jam sebelum terapi",
+      "Mandi bersih dan istirahat yang cukup",
+      "Tidak mengonsumsi obat pengencer darah tanpa petunjuk dokter"
+    ],
+    "subServices": [
+      {
+        "id": "sub-bekam-basah",
+        "name": "Bekam Basah (Hijamah Damawiyyah)",
+        "durationMinutes": 60,
+        "basePrice": 135000,
+        "description": "Pengeluaran titik darah mati dengan jarum sekali pakai medis steril (12-15 titik sunnah)."
+      },
+      {
+        "id": "sub-bekam-kering",
+        "name": "Bekam Kering (Dry Cupping / Angin)",
+        "durationMinutes": 45,
+        "basePrice": 95000,
+        "description": "Vakum tanpa perlukaan jarum untuk relaksasi otot kaku dan masuk angin."
+      },
+      {
+        "id": "sub-bekam-luncur",
+        "name": "Bekam Luncur & Api (Sliding Cupping)",
+        "durationMinutes": 50,
+        "basePrice": 115000,
+        "description": "Kop ditarik di sepanjang jalur meridian tulang belakang dengan minyak zaitun habbatussauda."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-jarum-extra",
+        "name": "Paket Jarum Medis Extra (10 Pcs)",
+        "price": 15000,
+        "unit": "paket"
+      },
+      {
+        "id": "addon-minyak-habbat",
+        "name": "Minyak Zaitun Ruqyah & Habbatussauda Herbal",
+        "price": 25000,
+        "unit": "botol"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_bp",
+        "question": "Apakah Anda memiliki riwayat Tekanan Darah Tinggi atau Rendah?",
+        "type": "select",
+        "options": ["Normal (110-130)", "Tinggi (>140)", "Rendah (<90)", "Tidak Tahu"],
+        "required": true,
+        "warningIf": "Tinggi (>140)",
+        "warningText": "Terapis akan melakukan tensi darah sebelum terapi. Bekam tidak dilakukan jika tensi >180."
+      },
+      {
+        "id": "q_blood_thinner",
+        "question": "Apakah Anda sedang mengonsumsi obat pengencer darah (Aspirin, Warfarin, dll)?",
+        "type": "boolean",
+        "required": true,
+        "warningIf": true,
+        "warningText": "Perhatian: Pasien yang mengonsumsi pengencer darah hanya disarankan Bekam Kering."
+      },
+      {
+        "id": "q_complaint",
+        "question": "Keluhan utama yang dirasakan saat ini:",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "requiredCertifications": ["STPT", "PBI"]
+  },
+  {
+    "id": "srv-ruqyah",
+    "name": "Terapi Ruqyah Syar'iyyah",
+    "slug": "terapi-ruqyah",
+    "category": "Terapi Spiritual & Mental",
+    "icon": "📖",
+    "badge": "Syar'i & Bersanad",
+    "description": "Terapi pembacaan ayat-ayat suci Al-Qur'an dan doa-doa perlindungan ma'tsur sesuai Sunnah Rasulullah SAW oleh praktisi bersertifikasi ARSYI (Asosiasi Ruqyah Syar'iyyah Indonesia).",
+    "contraindications": [
+      "Bukan pengganti tindakan medis darurat / kegawatdaruratan fisik",
+      "Tidak untuk ritual non-syar'i atau berbau klenik/jimat"
+    ],
+    "preparations": [
+      "Mengambil air wudhu sebelum sesi dimulai",
+      "Menutup aurat secara sempurna bagi pasien dan keluarga pendamping",
+      "Membuang atau menyingkirkan jimat, rajah, dan patung bernyawa di ruangan"
+    ],
+    "subServices": [
+      {
+        "id": "sub-ruqyah-mandiri",
+        "name": "Ruqyah Syar'iyyah Pasien / Mandiri",
+        "durationMinutes": 60,
+        "basePrice": 150000,
+        "description": "Tazkiyatun nafs, diagnosa gangguan spiritual/psikosomatis, dan terapi tilawah perlindungan."
+      },
+      {
+        "id": "sub-ruqyah-rumah",
+        "name": "Ruqyah Pembersihan Rumah & Tempat Usaha",
+        "durationMinutes": 90,
+        "basePrice": 275000,
+        "description": "Penyisiran gangguan energi negatif pada ruangan, adzan di tiap sudut, dan siraman air bidara ruqyah."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-bidara",
+        "name": "Ekstrak Daun Bidara Sidr Asli",
+        "price": 30000,
+        "unit": "botol"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_ruqyah_symptom",
+        "question": "Gejala yang paling sering dialami:",
+        "type": "select",
+        "options": ["Sering mimpi buruk/jatuh", "Cemas/emosi tanpa sebab", "Sesak nafas saat maghrib", "Sakit menahun tak terdeteksi medis"],
+        "required": true
+      },
+      {
+        "id": "q_family_support",
+        "question": "Apakah didampingi oleh mahram / keluarga selama sesi terapi?",
+        "type": "boolean",
+        "required": true,
+        "warningIf": false,
+        "warningText": "Diwajibkan ada keluarga/mahram yang mendampingi selama proses ruqyah berlangsung."
+      }
+    ],
+    "requiredCertifications": ["STPT", "ARSYI"]
+  },
+  {
+    "id": "srv-totok",
+    "name": "Pijat Totok Alif",
+    "slug": "pijat-totok-alif",
+    "category": "Terapi Tulang Belakang & Saraf",
+    "icon": "⚡",
+    "badge": "Spesialis Saraf & Tulang",
+    "description": "Terapi manipulasi titik meridian dan ruas tulang belakang (vertebrae) dengan tekanan jari khusus untuk melancarkan sirkulasi chi/energi dan meredakan saraf terjepit.",
+    "contraindications": [
+      "Fraktur / Patah tulang belakang akut (< 3 bulan)",
+      "Luka terbuka atau infeksi kulit di area tulang punggung"
+    ],
+    "preparations": [
+      "Mengenakan pakaian longgar dan berbahan katun",
+      "Memberitahukan titik nyeri yang spesifik kepada terapis"
+    ],
+    "subServices": [
+      {
+        "id": "sub-totok-punggung",
+        "name": "Totok Punggung Komprehensif (Topung)",
+        "durationMinutes": 60,
+        "basePrice": 125000,
+        "description": "Pencairan sumbatan endapan asam laktat di sepanjang sisi tulang punggung."
+      },
+      {
+        "id": "sub-totok-wajah",
+        "name": "Totok Aura Wajah & Sinusitis",
+        "durationMinutes": 45,
+        "basePrice": 95000,
+        "description": "Stimulasi 18 titik wajah untuk relaksasi, melancarkan sinus, dan mencerahkan aura wajah."
+      },
+      {
+        "id": "sub-totok-saraf",
+        "name": "Totok Saraf & Terapi Saraf Terjepit (HNP)",
+        "durationMinutes": 75,
+        "basePrice": 160000,
+        "description": "Penanganan fokus pada area lumbal, servikal, dan jalur saraf sciatic."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-minyak-urut",
+        "name": "Minyak Herbal Balur Cimande / Kutus-Kutus",
+        "price": 20000,
+        "unit": "aplikasi"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_totok_pain_area",
+        "question": "Area rasa nyeri / keluhan utama:",
+        "type": "select",
+        "options": ["Leher / Pundak Kaku", "Pinggang Bawah / Tulang Ekor", "Lutut / Kaki Kram", "Seluruh Tubuh Pegal"],
+        "required": true
+      }
+    ],
+    "requiredCertifications": ["STPT", "KTPI"]
+  },
+  {
+    "id": "srv-gurah",
+    "name": "Terapi Gurah Alami",
+    "slug": "terapi-gurah",
+    "category": "Terapi Pernafasan & Indera",
+    "icon": "🌿",
+    "badge": "Pembersihan Lendir Alami",
+    "description": "Metode tradisional pembersihan lendir dan toksin dari rongga hidung, tenggorokan, dan pita suara menggunakan tetesan ramuan herbal akar srigunggu khas Imogiri.",
+    "contraindications": [
+      "Polip hidung stadium lanjut yang menutupi total rongga hidung",
+      "Pasien pasca operasi THT kurang dari 6 bulan"
+    ],
+    "preparations": [
+      "Membawa handuk kecil dan tisu tebal sendiri",
+      "Tidak makan pedas 4 jam sebelum gurah"
+    ],
+    "subServices": [
+      {
+        "id": "sub-gurah-hidung",
+        "name": "Gurah Hidung & Tenggorokan (Pernafasan)",
+        "durationMinutes": 45,
+        "basePrice": 110000,
+        "description": "Membersihkan lendir dahak kental, melegakan pernafasan penderita asma/sinusitis/perokok."
+      },
+      {
+        "id": "sub-gurah-mata",
+        "name": "Gurah Mata Herbal",
+        "durationMinutes": 30,
+        "basePrice": 85000,
+        "description": "Tetesan air rebusan bunga kitolod murni untuk membersihkan debu, katarak dini, dan mata lelah."
+      },
+      {
+        "id": "sub-gurah-telinga",
+        "name": "Gurah Telinga (Ear Candling Herbal)",
+        "durationMinutes": 35,
+        "basePrice": 85000,
+        "description": "Pembersihan kotoran telinga dan relaksasi sistem saraf pendengaran."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-ramuan-gurah",
+        "name": "Ramuan Herbal Pengencer Dahak Srigunggu",
+        "price": 20000,
+        "unit": "dosis"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_gurah_smoker",
+        "question": "Apakah Anda memiliki kebiasaan merokok?",
+        "type": "boolean",
+        "required": true
+      }
+    ],
+    "requiredCertifications": ["STPT"]
+  },
+  {
+    "id": "srv-lintah",
+    "name": "Terapi Lintah (Hirudoterapi)",
+    "slug": "terapi-lintah",
+    "category": "Terapi Enzim & Sirkulasi",
+    "icon": "🐛",
+    "badge": "Enzim Hirudin Alami",
+    "description": "Pemanfaatan lintah medis steril (Hirudo Medicinalis) yang menghasilkan enzim hirudin untuk melarutkan gumpalan darah, menurunkan inflamasi, dan meregenerasi jaringan mikro.",
+    "contraindications": [
+      "Penderita anemia akut (Hb < 10 g/dL)",
+      "Pasien pasca kemoterapi aktif"
+    ],
+    "preparations": [
+      "Tidak menggunakan wewenang/parfum atau sabun tajam pada area yang akan ditempel lintah",
+      "Menyiapkan waktu istirahat pasca terapi karena perembesan darah ringan hingga 6 jam"
+    ],
+    "subServices": [
+      {
+        "id": "sub-lintah-standar",
+        "name": "Paket Lintah Medis Standar (3-5 Ekor)",
+        "durationMinutes": 60,
+        "basePrice": 165000,
+        "description": "Penempelan lintah pada titik varises, asam urat, atau radang sendi."
+      },
+      {
+        "id": "sub-lintah-intensif",
+        "name": "Paket Lintah Medis Intensif (6-10 Ekor)",
+        "durationMinutes": 90,
+        "basePrice": 260000,
+        "description": "Penanganan gangguan sirkulasi kronis, diabetes kering, atau kelenjar getah bening."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-lintah-ekor",
+        "name": "Tambahan Lintah Medis Steril",
+        "price": 25000,
+        "unit": "ekor"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_hb_level",
+        "question": "Apakah Anda memiliki riwayat Anemia berat / Kurang Darah?",
+        "type": "boolean",
+        "required": true,
+        "warningIf": true,
+        "warningText": "Hirudoterapi tidak diperbolehkan jika kadar Hb di bawah 10 g/dL."
+      }
+    ],
+    "requiredCertifications": ["STPT", "IKALINDO"]
+  },
+  {
+    "id": "srv-hipnoterapi",
+    "name": "Hipnoterapi Klinis & Relaksasi",
+    "slug": "hipnoterapi",
+    "category": "Terapi Pikiran Bawah Sadar",
+    "icon": "🧠",
+    "badge": "Psikologis & Emosional",
+    "description": "Bimbingan memasuki gelombang otak theta/alfa untuk merestrukturisasi program pikiran bawah sadar, mengatasi trauma, fobia, kecemasan berlebih, dan adiksi.",
+    "contraindications": [
+      "Penderita Skizofrenia aktif dengan halusinasi berat",
+      "Kondisi di bawah pengaruh alkohol atau zat adiktif saat terapi"
+    ],
+    "preparations": [
+      "Ruangan tenang bebas dari suara bising atau lalu lalang orang",
+      "Kerelaan penuh dari pasien (tidak boleh dipaksa pihak lain)"
+    ],
+    "subServices": [
+      {
+        "id": "sub-hipno-relaksasi",
+        "name": "Hipnoterapi Relaksasi & Manajemen Stres",
+        "durationMinutes": 60,
+        "basePrice": 200000,
+        "description": "Pelepasan stres mental, insomnia akut, dan psikosomatis."
+      },
+      {
+        "id": "sub-hipno-klinis",
+        "name": "Hipnoterapi Klinis Trauma & Adiksi (Stop Smoking)",
+        "durationMinutes": 90,
+        "basePrice": 320000,
+        "description": "Pemberhentian kebiasaan merokok, kecanduan gadget, fobia, dan trauma masa lalu."
+      }
+    ],
+    "addOns": [
+      {
+        "id": "addon-audio-sugesti",
+        "name": "File Audio Sugesti Pemulihan Mandiri (Binaural Beats)",
+        "price": 50000,
+        "unit": "audio download"
+      }
+    ],
+    "dynamicIntakeForm": [
+      {
+        "id": "q_hypno_goal",
+        "question": "Tujuan utama yang ingin dicapai melalui sesi hipnoterapi:",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "requiredCertifications": ["STPT", "PRAHIPTI"]
+  }
+]
+;
+    const FALLBACK_REGIONS = [
+  {
+    "id": "reg-dki-jaksel",
+    "province": "DKI Jakarta",
+    "city": "Kota Administrasi Jakarta Selatan",
+    "districts": ["Kebayoran Baru", "Kebayoran Lama", "Pesanggrahan", "Cilandak", "Pasar Minggu", "Jagakarsa", "Mampang Prapatan", "Pancoran", "Tebet", "Setiabudi"],
+    "centerLat": -6.2615,
+    "centerLng": 106.8106,
+    "basePriceMultiplier": 1.15,
+    "transportFreeKm": 3,
+    "transportPricePerKm": 2500,
+    "maxRadiusKm": 15,
+    "appServiceFee": 4000,
+    "active": true
+  },
+  {
+    "id": "reg-dki-jakpus",
+    "province": "DKI Jakarta",
+    "city": "Kota Administrasi Jakarta Pusat",
+    "districts": ["Gambir", "Tanah Abang", "Menteng", "Senen", "Cempaka Putih", "Johar Baru", "Kemayoran", "Sawah Besar"],
+    "centerLat": -6.1805,
+    "centerLng": 106.8284,
+    "basePriceMultiplier": 1.20,
+    "transportFreeKm": 3,
+    "transportPricePerKm": 2750,
+    "maxRadiusKm": 12,
+    "appServiceFee": 4000,
+    "active": true
+  },
+  {
+    "id": "reg-jabar-bdg-kota",
+    "province": "Jawa Barat",
+    "city": "Kota Bandung",
+    "districts": ["Coblong", "Sukajadi", "Cicendo", "Andir", "Lengkong", "Regol", "Batununggal", "Kiaracondong", "Buahbatu", "Antapani"],
+    "centerLat": -6.9175,
+    "centerLng": 107.6191,
+    "basePriceMultiplier": 1.0,
+    "transportFreeKm": 3,
+    "transportPricePerKm": 2000,
+    "maxRadiusKm": 15,
+    "appServiceFee": 3000,
+    "active": true
+  },
+  {
+    "id": "reg-jabar-bdg-kab",
+    "province": "Jawa Barat",
+    "city": "Kabupaten Bandung",
+    "districts": ["Soreang", "Banjaran", "Baleendah", "Dayeuhkolot", "Katapang", "Margahayu", "Margaasih", "Cileunyi", "Rancaekek"],
+    "centerLat": -7.0253,
+    "centerLng": 107.5198,
+    "basePriceMultiplier": 0.95,
+    "transportFreeKm": 4,
+    "transportPricePerKm": 2000,
+    "maxRadiusKm": 20,
+    "appServiceFee": 3000,
+    "active": true
+  },
+  {
+    "id": "reg-jatim-sby",
+    "province": "Jawa Timur",
+    "city": "Kota Surabaya",
+    "districts": ["Tegalsari", "Genteng", "Gubeng", "Wonokromo", "Rungkut", "Sukolilo", "Sawahan", "Wiyung"],
+    "centerLat": -7.2575,
+    "centerLng": 112.7521,
+    "basePriceMultiplier": 1.05,
+    "transportFreeKm": 3,
+    "transportPricePerKm": 2200,
+    "maxRadiusKm": 15,
+    "appServiceFee": 3500,
+    "active": true
+  },
+  {
+    "id": "reg-sulsel-mks",
+    "province": "Sulawesi Selatan",
+    "city": "Kota Makassar",
+    "districts": ["Panakkukang", "Rappocini", "Tamalate", "Ujung Pandang", "Makassar", "Mariso", "Biringkanaya"],
+    "centerLat": -5.1477,
+    "centerLng": 119.4327,
+    "basePriceMultiplier": 1.0,
+    "transportFreeKm": 3,
+    "transportPricePerKm": 2200,
+    "maxRadiusKm": 15,
+    "appServiceFee": 3000,
+    "active": true
+  }
+]
+;
+    const FALLBACK_THERAPISTS = [
+  {
+    "id": "th-001",
+    "name": "Ust. Ahmad Fauzan, S.Kep., C.Ht",
+    "gender": "male",
+    "phone": "+6281234567890",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+    "stptNumber": "STPT/440/0129-DINKES/2023",
+    "ktpNumber": "3273180408850002",
+    "kycStatus": "VERIFIED",
+    "rating": 4.96,
+    "totalReviews": 348,
+    "completedOrders": 512,
+    "acceptanceRate": 98.4,
+    "skills": ["srv-bekam", "srv-ruqyah", "srv-totok", "srv-gurah"],
+    "isOnline": true,
+    "lat": -6.2625,
+    "lng": 106.8120,
+    "city": "Kota Administrasi Jakarta Selatan",
+    "vehicle": "Honda Vario 160 (B 4921 TKR)",
+    "wallets": {
+      "earningWallet": 1850000,
+      "cashWallet": 450000
+    },
+    "currentBookingId": null
+  },
+  {
+    "id": "th-002",
+    "name": "Hj. Siti Aisyah, S.Tr.Keb, C.T.P",
+    "gender": "female",
+    "phone": "+6281987654321",
+    "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+    "stptNumber": "STPT/440/0245-DINKES/2022",
+    "ktpNumber": "3174055209880004",
+    "kycStatus": "VERIFIED",
+    "rating": 4.98,
+    "totalReviews": 420,
+    "completedOrders": 680,
+    "acceptanceRate": 99.1,
+    "skills": ["srv-bekam", "srv-totok", "srv-lintah"],
+    "isOnline": true,
+    "lat": -6.2580,
+    "lng": 106.8080,
+    "city": "Kota Administrasi Jakarta Selatan",
+    "vehicle": "Yamaha Fazzio (B 3312 SBA)",
+    "wallets": {
+      "earningWallet": 2420000,
+      "cashWallet": 310000
+    },
+    "currentBookingId": null
+  },
+  {
+    "id": "th-003",
+    "name": "dr. (H) Muhammad Ridwan, M.Ag",
+    "gender": "male",
+    "phone": "+6282112233445",
+    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+    "stptNumber": "STPT/440/0398-DINKES/2023",
+    "ktpNumber": "3273011206890001",
+    "kycStatus": "VERIFIED",
+    "rating": 4.92,
+    "totalReviews": 210,
+    "completedOrders": 290,
+    "acceptanceRate": 96.5,
+    "skills": ["srv-ruqyah", "srv-hipnoterapi", "srv-bekam"],
+    "isOnline": true,
+    "lat": -6.2690,
+    "lng": 106.8150,
+    "city": "Kota Administrasi Jakarta Selatan",
+    "vehicle": "Honda PCX 160 (B 6789 PKZ)",
+    "wallets": {
+      "earningWallet": 980000,
+      "cashWallet": 200000
+    },
+    "currentBookingId": null
+  },
+  {
+    "id": "th-004",
+    "name": "Ustadzah Nurul Hidayah, C.H",
+    "gender": "female",
+    "phone": "+6285677889900",
+    "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
+    "stptNumber": "STPT/440/0512-DINKES/2024",
+    "ktpNumber": "3174094101920005",
+    "kycStatus": "VERIFIED",
+    "rating": 4.95,
+    "totalReviews": 180,
+    "completedOrders": 240,
+    "acceptanceRate": 97.8,
+    "skills": ["srv-bekam", "srv-ruqyah", "srv-gurah", "srv-totok"],
+    "isOnline": true,
+    "lat": -6.2650,
+    "lng": 106.8040,
+    "city": "Kota Administrasi Jakarta Selatan",
+    "vehicle": "Honda Scoopy (B 5401 SYA)",
+    "wallets": {
+      "earningWallet": 1350000,
+      "cashWallet": 150000
+    },
+    "currentBookingId": null
+  },
+  {
+    "id": "th-005",
+    "name": "Bambang Suherman, C.Pt",
+    "gender": "male",
+    "phone": "+6287890123456",
+    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+    "stptNumber": "STPT/440/0811-DINKES/2023",
+    "ktpNumber": "3273100507870003",
+    "kycStatus": "VERIFIED",
+    "rating": 4.88,
+    "totalReviews": 95,
+    "completedOrders": 130,
+    "acceptanceRate": 94.0,
+    "skills": ["srv-totok", "srv-lintah", "srv-gurah"],
+    "isOnline": true,
+    "lat": -6.9180,
+    "lng": 107.6200,
+    "city": "Kota Bandung",
+    "vehicle": "Yamaha NMAX (D 2189 ABZ)",
+    "wallets": {
+      "earningWallet": 820000,
+      "cashWallet": 100000
+    },
+    "currentBookingId": null
+  }
+]
+;
+
+    let allServices = [...FALLBACK_SERVICES];
+    let allRegions = [...FALLBACK_REGIONS];
+    let allTherapists = [...FALLBACK_THERAPISTS];
     let allOrders = [];
+
     let mapInstance = null;
     let markers = [];
     let ws = null;

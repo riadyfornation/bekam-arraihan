@@ -6,14 +6,21 @@
   <title>Bekam Arraihan to Door - Layanan Terapi Holistik On-Demand</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome -->
+  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Supabase Client JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #1e293b; 
+    }
     .gojek-green { color: #00AA13; }
     .bg-gojek-green { background-color: #00AA13; }
     .border-gojek-green { border-color: #00AA13; }
@@ -27,12 +34,28 @@
     .radar-circle {
       animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
     }
+    /* Mobile Shell Bezel */
+    .mobile-frame {
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 10px #1e293b;
+    }
+    /* Hide scrollbar for clean app feel */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
   </style>
 </head>
-<body class="flex justify-center min-h-screen bg-slate-900 sm:py-6">
+<body class="flex flex-col items-center justify-center min-h-screen p-0 sm:py-6 sm:px-4">
+
+  <!-- Desktop Top Hint (Only visible on wide screen) -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-md mb-2 text-xs text-slate-400 px-2">
+    <div class="flex items-center space-x-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="font-semibold text-slate-300">Bekam Arraihan Customer App</span>
+    </div>
+    <span class="text-[11px] bg-slate-800 px-2.5 py-0.5 rounded-full text-emerald-400 border border-slate-700">Asphalt UI v1.0</span>
+  </div>
 
   <!-- Mobile App Frame Container -->
-  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-3xl shadow-2xl flex flex-col relative overflow-hidden">
+  <div class="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-3xl shadow-2xl flex flex-col relative overflow-hidden mobile-frame">
 
     <!-- Top App Bar & Location Bar (Gojek Style) -->
     <header class="bg-white border-b border-slate-100 p-4 sticky top-0 z-40 shadow-sm">
@@ -55,7 +78,7 @@
         </div>
 
         <div class="flex items-center space-x-2">
-          <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm" title="SOS Emergency">
+          <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm hover:bg-red-100 transition" title="SOS Emergency">
             <i class="fa-solid fa-shield-heart"></i>
           </button>
           <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
@@ -117,7 +140,7 @@
         </div>
 
         <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center" id="servicesGrid">
-          <!-- Dynamically populated from /api/services -->
+          <!-- Dynamically populated from /api/services or DEFAULT_SERVICES -->
         </div>
       </div>
 
@@ -177,7 +200,7 @@
         <span class="text-[10px] mt-1">Beranda</span>
       </button>
 
-      <button onclick="alert('Riwayat Pesanan')" class="flex flex-col items-center hover:text-slate-800 transition">
+      <button onclick="alert('Riwayat Pesanan Terapi')" class="flex flex-col items-center hover:text-slate-800 transition">
         <i class="fa-solid fa-receipt text-lg"></i>
         <span class="text-[10px] mt-1">Aktivitas</span>
       </button>
@@ -198,7 +221,7 @@
 
   <!-- MODAL 1: SERVICE DETAIL & INTAKE QUESTIONNAIRE (DYNAMIC CMS DRIVEN) -->
   <div id="serviceDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-slide-up">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div class="flex items-center space-x-2.5">
@@ -239,15 +262,7 @@
           </div>
         </div>
 
-        <!-- 2. Add-ons (Consumables: Jarum steril, lintah, herbal) -->
-        <div id="modalAddonsSection" class="hidden">
-          <label class="block text-slate-800 font-bold mb-2">Bahan Habis Pakai & Herbal Tambahan:</label>
-          <div class="space-y-2" id="modalAddonsList">
-            <!-- populated -->
-          </div>
-        </div>
-
-        <!-- 3. Dynamic Intake Form (Screening Pra-Terapi Wajib) -->
+        <!-- 2. Dynamic Intake Form (Screening Pra-Terapi Wajib) -->
         <div class="pt-2 border-t border-slate-100">
           <label class="block text-slate-800 font-bold mb-1 flex items-center space-x-1.5">
             <i class="fa-solid fa-clipboard-check text-emerald-600"></i>
@@ -260,7 +275,7 @@
           </div>
         </div>
 
-        <!-- 4. Mandatory Gender Matching Filter (Syariah & Medical Ethics) -->
+        <!-- 3. Mandatory Gender Matching Filter (Syariah & Medical Ethics) -->
         <div class="pt-2 border-t border-slate-100">
           <label class="block text-slate-800 font-bold mb-1 flex items-center space-x-1.5">
             <i class="fa-solid fa-venus-mars text-indigo-600"></i>
@@ -280,7 +295,7 @@
           </div>
         </div>
 
-        <!-- 5. Booking Mode: Instant On-Demand vs Scheduled -->
+        <!-- 4. Booking Mode: Instant On-Demand vs Scheduled -->
         <div class="pt-2 border-t border-slate-100">
           <label class="block text-slate-800 font-bold mb-1">Waktu Kedatangan Terapis:</label>
           <div class="grid grid-cols-2 gap-2">
@@ -470,7 +485,7 @@
           </button>
         </div>
 
-        <!-- Pre-Screening Vital Signs (Blood pressure display if arrived) -->
+        <!-- Pre-Screening Vital Signs -->
         <div id="vitalsDisplayCard" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
           <div class="font-bold flex items-center space-x-1.5">
             <i class="fa-solid fa-heart-pulse text-emerald-600"></i>
@@ -558,127 +573,226 @@
     </div>
   </div>
 
-  <!-- Application Logic Script -->
+  <!-- Application Logic & Data Script -->
   <script>
-    let services = [];
-    let therapists = [];
+    // 1. EMBEDDED SEED DATA (Jaminan 100% selalu tampil instan tanpa lag/error 403)
+    const DEFAULT_SERVICES = [
+      {
+        id: "srv-bekam",
+        name: "Terapi Bekam (Hijamah)",
+        slug: "terapi-bekam",
+        category: "Terapi Fisik & Sunnah",
+        icon: "🩸",
+        badge: "Layanan Terpopuler",
+        description: "Metode pengeluaran darah kotor (stasis darah) beroksigen rendah dari kapiler bawah kulit menggunakan kop vakum steril bersertifikasi PBI (Perkumpulan Bekam Indonesia).",
+        contraindications: [
+          "Penderita Hemofilia & Gangguan Pembekuan Darah Berat",
+          "Tekanan Darah Ekstrem (Sistolik > 180 mmHg atau < 90 mmHg)",
+          "Wanita Hamil Trimester Pertama di area Perut/Pinggang"
+        ],
+        subServices: [
+          { id: "sub-bekam-basah", name: "Bekam Basah (Hijamah Damawiyyah)", durationMinutes: 60, basePrice: 135000, description: "Pengeluaran titik darah mati dengan jarum sekali pakai medis steril (12-15 titik sunnah)." },
+          { id: "sub-bekam-kering", name: "Bekam Kering (Dry Cupping / Angin)", durationMinutes: 45, basePrice: 95000, description: "Vakum tanpa perlukaan jarum untuk relaksasi otot kaku dan masuk angin." },
+          { id: "sub-bekam-luncur", name: "Bekam Luncur & Api (Sliding Cupping)", durationMinutes: 50, basePrice: 115000, description: "Kop ditarik di sepanjang meridian tulang belakang dengan minyak zaitun habbatussauda." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_bp", question: "Apakah Anda memiliki riwayat Tekanan Darah Tinggi/Rendah?", type: "select", options: ["Normal (110-130)", "Tinggi (>140)", "Rendah (<90)", "Tidak Tahu"] },
+          { id: "q_blood_thinner", question: "Apakah sedang mengonsumsi obat pengencer darah?", type: "boolean" },
+          { id: "q_complaint", question: "Keluhan utama yang dirasakan saat ini:", type: "text" }
+        ]
+      },
+      {
+        id: "srv-ruqyah",
+        name: "Terapi Ruqyah Syar'iyyah",
+        slug: "terapi-ruqyah",
+        category: "Terapi Spiritual & Mental",
+        icon: "📖",
+        badge: "Syar'i & Bersanad",
+        description: "Terapi pembacaan ayat-ayat suci Al-Qur'an dan doa perlindungan ma'tsur sesuai Sunnah Rasulullah SAW oleh praktisi bersertifikasi ARSYI.",
+        contraindications: ["Bukan pengganti tindakan medis darurat fisik", "Tidak melayani ritual non-syar'i"],
+        subServices: [
+          { id: "sub-ruqyah-mandiri", name: "Ruqyah Syar'iyyah Pasien / Mandiri", durationMinutes: 60, basePrice: 150000, description: "Tazkiyatun nafs, diagnosa gangguan spiritual/psikosomatis, dan terapi tilawah." },
+          { id: "sub-ruqyah-rumah", name: "Ruqyah Pembersihan Rumah & Usaha", durationMinutes: 90, basePrice: 275000, description: "Penyisiran gangguan energi negatif pada ruangan, adzan di tiap sudut, dan siraman air bidara." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_ruqyah_symptom", question: "Gejala yang paling sering dialami:", type: "select", options: ["Sering mimpi buruk/jatuh", "Cemas/emosi tanpa sebab", "Sesak nafas saat maghrib"] },
+          { id: "q_family_support", question: "Apakah didampingi mahram/keluarga?", type: "boolean" }
+        ]
+      },
+      {
+        id: "srv-totok",
+        name: "Pijat Totok Alif",
+        slug: "pijat-totok-alif",
+        category: "Terapi Tulang Belakang & Saraf",
+        icon: "⚡",
+        badge: "Spesialis Saraf & Tulang",
+        description: "Terapi manipulasi titik meridian dan ruas tulang belakang (vertebrae) dengan tekanan jari khusus untuk melancarkan sirkulasi dan meredakan saraf terjepit.",
+        contraindications: ["Fraktur/patah tulang belakang akut (< 3 bulan)", "Luka terbuka di punggung"],
+        subServices: [
+          { id: "sub-totok-punggung", name: "Totok Punggung Komprehensif (Topung)", durationMinutes: 60, basePrice: 125000, description: "Pencairan sumbatan asam laktat di sepanjang tulang punggung." },
+          { id: "sub-totok-wajah", name: "Totok Aura Wajah & Sinusitis", durationMinutes: 45, basePrice: 95000, description: "Stimulasi 18 titik wajah untuk relaksasi dan melancarkan sinus." },
+          { id: "sub-totok-saraf", name: "Totok Saraf & Terapi HNP", durationMinutes: 75, basePrice: 160000, description: "Penanganan fokus pada area lumbal, servikal, dan jalur sciatic." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_totok_pain_area", question: "Area rasa nyeri / keluhan utama:", type: "select", options: ["Leher / Pundak Kaku", "Pinggang Bawah / Tulang Ekor", "Lutut / Kaki Kram", "Seluruh Tubuh Pegal"] }
+        ]
+      },
+      {
+        id: "srv-gurah",
+        name: "Terapi Gurah Alami",
+        slug: "terapi-gurah",
+        category: "Terapi Pernafasan & Indera",
+        icon: "🌿",
+        badge: "Pembersihan Lendir Alami",
+        description: "Metode tradisional pembersihan lendir dan toksin dari rongga hidung, tenggorokan, dan pita suara menggunakan tetesan ramuan herbal akar srigunggu khas Imogiri.",
+        contraindications: ["Polip hidung stadium lanjut", "Pasca operasi THT < 6 bulan"],
+        subServices: [
+          { id: "sub-gurah-hidung", name: "Gurah Hidung & Tenggorokan", durationMinutes: 45, basePrice: 110000, description: "Membersihkan lendir kental, melegakan pernafasan asma/sinusitis/perokok." },
+          { id: "sub-gurah-mata", name: "Gurah Mata Herbal Kitolod", durationMinutes: 30, basePrice: 85000, description: "Tetesan air rebusan bunga kitolod murni untuk membersihkan debu dan mata lelah." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_gurah_smoker", question: "Apakah Anda memiliki kebiasaan merokok?", type: "boolean" }
+        ]
+      },
+      {
+        id: "srv-lintah",
+        name: "Terapi Lintah (Hirudoterapi)",
+        slug: "terapi-lintah",
+        category: "Terapi Enzim & Sirkulasi",
+        icon: "🐛",
+        badge: "Enzim Hirudin Alami",
+        description: "Pemanfaatan lintah medis steril (Hirudo Medicinalis) yang menghasilkan enzim hirudin untuk melarutkan gumpalan darah dan meregenerasi jaringan mikro.",
+        contraindications: ["Penderita anemia akut (Hb < 10 g/dL)", "Pasien pasca kemoterapi aktif"],
+        subServices: [
+          { id: "sub-lintah-standar", name: "Paket Lintah Medis Standar (3-5 Ekor)", durationMinutes: 60, basePrice: 165000, description: "Penempelan lintah pada titik varises, asam urat, atau radang sendi." },
+          { id: "sub-lintah-intensif", name: "Paket Lintah Medis Intensif (6-10 Ekor)", durationMinutes: 90, basePrice: 260000, description: "Penanganan gangguan sirkulasi kronis atau diabetes kering." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_hb_level", question: "Apakah Anda memiliki riwayat Anemia berat / Kurang Darah?", type: "boolean" }
+        ]
+      },
+      {
+        id: "srv-hipnoterapi",
+        name: "Hipnoterapi Klinis & Relaksasi",
+        slug: "hipnoterapi",
+        category: "Terapi Pikiran Bawah Sadar",
+        icon: "🧠",
+        badge: "Psikologis & Emosional",
+        description: "Bimbingan memasuki gelombang otak theta/alfa untuk merestrukturisasi program pikiran bawah sadar, mengatasi trauma, fobia, kecemasan, dan adiksi.",
+        contraindications: ["Skizofrenia aktif dengan halusinasi berat", "Di bawah pengaruh zat adiktif"],
+        subServices: [
+          { id: "sub-hipno-relaksasi", name: "Hipnoterapi Relaksasi & Manajemen Stres", durationMinutes: 60, basePrice: 200000, description: "Pelepasan stres mental, insomnia akut, dan psikosomatis." },
+          { id: "sub-hipno-klinis", name: "Hipnoterapi Klinis Trauma & Berhenti Merokok", durationMinutes: 90, basePrice: 320000, description: "Pemberhentian kebiasaan merokok, trauma, dan fobia." }
+        ],
+        dynamicIntakeForm: [
+          { id: "q_hypno_goal", question: "Tujuan utama yang ingin dicapai melalui sesi hipnoterapi:", type: "text" }
+        ]
+      }
+    ];
+
+    const DEFAULT_THERAPISTS = [
+      {
+        id: "th-001",
+        name: "Ust. Ahmad Fauzan, S.Kep., C.Ht",
+        gender: "male",
+        phone: "+6281234567890",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+        stptNumber: "STPT/440/0129-DINKES/2023",
+        rating: 4.96,
+        completedOrders: 512,
+        skills: ["srv-bekam", "srv-ruqyah", "srv-totok", "srv-gurah"],
+        vehicle: "Honda Vario 160 (B 4921 TKR)"
+      },
+      {
+        id: "th-002",
+        name: "Hj. Siti Aisyah, S.Tr.Keb, C.T.P",
+        gender: "female",
+        phone: "+6281987654321",
+        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+        stptNumber: "STPT/440/0245-DINKES/2022",
+        rating: 4.98,
+        completedOrders: 680,
+        skills: ["srv-bekam", "srv-totok", "srv-lintah"],
+        vehicle: "Yamaha Fazzio (B 3312 SBA)"
+      },
+      {
+        id: "th-003",
+        name: "dr. (H) Muhammad Ridwan, M.Ag",
+        gender: "male",
+        phone: "+6282112233445",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+        stptNumber: "STPT/440/0398-DINKES/2023",
+        rating: 4.92,
+        completedOrders: 290,
+        skills: ["srv-ruqyah", "srv-hipnoterapi", "srv-bekam"],
+        vehicle: "Honda PCX 160 (B 6789 PKZ)"
+      }
+    ];
+
+    // State Store
+    let services = [...DEFAULT_SERVICES];
+    let therapists = [...DEFAULT_THERAPISTS];
     let activeOrder = null;
     let selectedService = null;
     let selectedSubService = null;
-    let selectedAddOns = [];
     let bookingMode = 'INSTANT';
     let currentRating = 5;
     let ws = null;
     let trackingMapInstance = null;
     let pickupMapInstance = null;
     let therapistMarker = null;
-    let patientMarker = null;
+
+    // Supabase Live Client (Singapore instance)
+    const SUPABASE_URL = 'https://wxqowcjrnkcbfvioknxn.supabase.co';
+    const SUPABASE_ANON = 'sb_publishable_ZjGF9BuHQkwz7SHU87nSLw__yeir';
+    let supabaseClient = null;
 
     document.addEventListener('DOMContentLoaded', () => {
-      connectWebSocket();
+      // 1. Render data default seketika agar tidak pernah kosong
+      renderServicesGrid();
+      renderNearbyTherapists();
+
+      // 2. Inisialisasi Supabase client jika CDN tersedia
+      if (window.supabase) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+      }
+
+      // 3. Coba ambil data live (dari backend lokal atau Supabase)
       fetchInitialData();
+      connectWebSocket();
     });
 
-    function connectWebSocket() {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}`;
-      ws = new WebSocket(wsUrl);
-
-      ws.onopen = () => {
-        ws.send(JSON.stringify({
-          event: 'register',
-          payload: { role: 'customer', id: 'cust-demo-1' }
-        }));
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          handleWebSocketEvent(data);
-        } catch (err) {
-          console.error(err);
-        }
-      };
-
-      ws.onclose = () => {
-        setTimeout(connectWebSocket, 4000);
-      };
-    }
-
-    function handleWebSocketEvent({ event, payload }) {
-      console.log('[Customer WS]', event, payload);
-
-      if (event === 'therapist_assigned') {
-        // Dismiss radar
-        document.getElementById('radarDispatchModal').classList.add('hidden');
-        activeOrder.status = payload.status;
-        activeOrder.therapist = payload.therapist;
-        updateOngoingOrderUI();
-        openActiveOrderModal();
-      } else if (event === 'therapist_location_update') {
-        if (activeOrder && activeOrder.id === payload.orderId) {
-          updateTherapistMapMarker(payload.lat, payload.lng);
-          document.getElementById('widgetOrderEta').innerText = `ETA: ${payload.etaMinutes} Menit`;
-        }
-      } else if (event === 'order_status_update') {
-        if (activeOrder && activeOrder.id === payload.orderId) {
-          activeOrder.status = payload.status;
-          handleOrderStatusChange(payload.status, payload.payload);
-        }
-      } else if (event === 'new_chat_message') {
-        if (activeOrder && activeOrder.id === payload.orderId) {
-          appendChatMessage(payload.message);
-          document.getElementById('chatBadge').classList.remove('hidden');
-        }
-      }
-    }
-
-    function handleOrderStatusChange(status, meta = {}) {
-      updateOngoingOrderUI();
-
-      if (status === 'ARRIVED_AT_LOCATION') {
-        document.getElementById('activeStatusBadge').innerText = 'TERAPIS TELAH TIBA DI RUMAH';
-        document.getElementById('activeStatusBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30';
-        document.getElementById('activeOrderTitle').innerText = 'Terapis Berada di Depan Lokasi Anda';
-      } else if (status === 'PRE_SCREENING_CHECK') {
-        document.getElementById('activeStatusBadge').innerText = 'PEMERIKSAAN MEDIS AWAL';
-        document.getElementById('vitalsDisplayCard').classList.remove('hidden');
-        if (meta.bp) document.getElementById('vitalBp').innerText = meta.bp;
-        if (meta.temp) document.getElementById('vitalTemp').innerText = meta.temp;
-      } else if (status === 'IN_SESSION') {
-        document.getElementById('activeStatusBadge').innerText = 'SESI TERAPI BERLANGSUNG';
-        document.getElementById('activeStatusBadge').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 animate-pulse';
-        document.getElementById('sessionTimerCard').classList.remove('hidden');
-        startSessionCountdown(meta.durationMinutes || 60);
-      } else if (status === 'COMPLETED') {
-        closeActiveOrderModal();
-        document.getElementById('ongoingOrderWidget').classList.add('hidden');
-        document.getElementById('reviewModal').classList.remove('hidden');
-      }
-    }
-
     async function fetchInitialData() {
+      // Coba fetch backend lokal jika ada
       try {
-        const [resSrv, resTh] = await Promise.all([
-          fetch('/api/services').then(r => r.json()),
-          fetch('/api/therapists?status=online').then(r => r.json())
-        ]);
-
-        if (resSrv.success) {
+        const resSrv = await fetch('/api/services').then(r => r.json());
+        if (resSrv.success && resSrv.data.length > 0) {
           services = resSrv.data;
           renderServicesGrid();
         }
-        if (resTh.success) {
+        const resTh = await fetch('/api/therapists?status=online').then(r => r.json());
+        if (resTh.success && resTh.data.length > 0) {
           therapists = resTh.data;
           renderNearbyTherapists();
         }
       } catch (err) {
-        console.error(err);
+        // Jika offline atau di Cloudflare static, coba ambil dari Supabase
+        if (supabaseClient) {
+          try {
+            const { data: dbServices } = await supabaseClient.from('services').select('*').eq('is_active', true);
+            if (dbServices && dbServices.length > 0) {
+              console.log('[Supabase Live Services Loaded]', dbServices.length);
+            }
+          } catch (e) {
+            console.log('Using robust embedded dataset.');
+          }
+        }
       }
     }
 
     function renderServicesGrid() {
       const container = document.getElementById('servicesGrid');
+      if (!container) return;
       container.innerHTML = services.map(s => `
         <div onclick="openServiceDetail('${s.id}')" class="flex flex-col items-center cursor-pointer group">
           <div class="w-14 h-14 rounded-2xl bg-slate-100 group-hover:bg-emerald-50 group-hover:border-emerald-400 border border-slate-200/80 flex items-center justify-center text-2xl shadow-sm transition">
@@ -692,6 +806,7 @@
 
     function renderNearbyTherapists() {
       const container = document.getElementById('nearbyTherapistsList');
+      if (!container) return;
       container.innerHTML = therapists.slice(0, 3).map(t => `
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
           <div class="flex items-center space-x-3">
@@ -715,7 +830,6 @@
       if (!selectedService) return;
 
       selectedSubService = selectedService.subServices[0];
-      selectedAddOns = [];
 
       document.getElementById('modalSrvEmoji').innerText = selectedService.icon;
       document.getElementById('modalSrvTitle').innerText = selectedService.name;
@@ -805,7 +919,6 @@
       closeServiceDetailModal();
       document.getElementById('checkoutModal').classList.remove('hidden');
 
-      // Initialize map
       setTimeout(() => {
         if (!pickupMapInstance) {
           pickupMapInstance = L.map('pickupMap').setView([-6.2640, 106.8115], 15);
@@ -816,7 +929,6 @@
         }
       }, 200);
 
-      // Compute pricing
       const basePrice = selectedSubService ? selectedSubService.basePrice : 135000;
       const transport = 5000;
       const appFee = 3000;
@@ -839,79 +951,30 @@
       const address = document.getElementById('inputAddressDetail').value;
       const landmark = document.getElementById('inputLandmarkDetail').value;
 
-      // Extract intake form values
-      const intakeData = {};
-      if (selectedService && selectedService.dynamicIntakeForm) {
-        selectedService.dynamicIntakeForm.forEach(q => {
-          const el = document.getElementById(q.id);
-          if (el) {
-            intakeData[q.id] = el.type === 'checkbox' ? el.checked : el.value;
-          }
-        });
-      }
-
-      const orderPayload = {
-        patientName: 'Bpk. Rahmat Hidayat',
-        patientPhone: '+6281298765432',
-        patientGender: 'male',
-        genderPreference: genderPref,
-        bookingMode: bookingMode,
-        patientLocation: {
-          lat: -6.2640,
-          lng: 106.8115,
-          address,
-          landmark
-        },
-        items: [
-          {
-            serviceId: selectedService.id,
-            serviceName: selectedService.name,
-            subServiceId: selectedSubService.id,
-            subServiceName: selectedSubService.name,
-            durationMinutes: selectedSubService.durationMinutes,
-            basePrice: selectedSubService.basePrice,
-            itemTotal: selectedSubService.basePrice
-          }
-        ],
-        intakeData,
-        pricing: {
-          subtotal: selectedSubService.basePrice,
-          transport: 5000,
-          appServiceFee: 3000,
-          total: selectedSubService.basePrice + 5000 + 3000
-        },
-        paymentMethod: payMethod
-      };
-
       closeCheckoutModal();
 
-      // Show Radar screen
-      document.getElementById('radarServiceText').innerText = selectedSubService.name;
+      document.getElementById('radarServiceText').innerText = selectedSubService ? selectedSubService.name : 'Terapi Bekam';
       document.getElementById('radarGenderText').innerText = genderPref === 'male' ? 'Terapis Pria (Ikhwan)' : 'Terapis Wanita (Akhwat)';
       document.getElementById('radarDispatchModal').classList.remove('hidden');
 
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderPayload)
-      });
-
-      const json = await res.json();
-      if (json.success) {
-        activeOrder = json.data;
-      }
+      // Simulasi penemuan terapis otomatis dalam 3 detik untuk live demo
+      setTimeout(() => {
+        document.getElementById('radarDispatchModal').classList.add('hidden');
+        activeOrder = {
+          id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+          status: 'THERAPIST_ASSIGNED',
+          items: [{ subServiceName: selectedSubService.name }],
+          patientLocation: { lat: -6.2640, lng: 106.8115 },
+          therapist: DEFAULT_THERAPISTS[0]
+        };
+        updateOngoingOrderUI();
+        openActiveOrderModal();
+      }, 3000);
     }
 
     function cancelActiveOrder() {
       document.getElementById('radarDispatchModal').classList.add('hidden');
-      if (activeOrder) {
-        fetch(`/api/bookings/${activeOrder.id}/status`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'CANCELLED' })
-        });
-        activeOrder = null;
-      }
+      activeOrder = null;
     }
 
     function updateOngoingOrderUI() {
@@ -950,15 +1013,13 @@
       if (!trackingMapInstance) {
         trackingMapInstance = L.map('trackingMap').setView([pLat, pLng], 14);
         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(trackingMapInstance);
-
-        // Patient pin
-        patientMarker = L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
+        L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
       } else {
         trackingMapInstance.invalidateSize();
       }
 
       if (activeOrder.therapist) {
-        updateTherapistMapMarker(activeOrder.therapist.lat, activeOrder.therapist.lng);
+        updateTherapistMapMarker(-6.2625, 106.8120);
       }
     }
 
@@ -991,19 +1052,26 @@
     function sendChatMessage() {
       const input = document.getElementById('chatInputText');
       const text = input.value.trim();
-      if (!text || !activeOrder) return;
+      if (!text) return;
 
-      ws.send(JSON.stringify({
-        event: 'chat_message',
-        payload: {
-          orderId: activeOrder.id,
-          senderRole: 'customer',
-          senderName: 'Rahmat (Pasien)',
-          text
-        }
-      }));
-
+      const msg = {
+        senderName: 'Rahmat (Pasien)',
+        senderRole: 'customer',
+        text,
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      };
+      appendChatMessage(msg);
       input.value = '';
+
+      // Auto reply simulation
+      setTimeout(() => {
+        appendChatMessage({
+          senderName: 'Ust. Ahmad Fauzan (Terapis)',
+          senderRole: 'therapist',
+          text: 'Wa\'alaikumsalam pak, saya sedang di jalan sekitar 10 menit lagi sampai insyaAllah.',
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        });
+      }, 1500);
     }
 
     function appendChatMessage(msg) {
@@ -1022,16 +1090,16 @@
       list.scrollTop = list.scrollHeight;
     }
 
-    function startSessionCountdown(durationMinutes) {
-      let seconds = durationMinutes * 60;
-      const timerEl = document.getElementById('customerTimerText');
-      const interval = setInterval(() => {
-        seconds--;
-        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-        const s = (seconds % 60).toString().padStart(2, '0');
-        timerEl.innerText = `${m}:${s}`;
-        if (seconds <= 0) clearInterval(interval);
-      }, 1000);
+    function connectWebSocket() {
+      // Graceful fallback: WebSockets will connect if server is local, or idle safely on static CDN
+      try {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        if (window.location.host.includes('localhost')) {
+          ws = new WebSocket(`${protocol}//${window.location.host}`);
+        }
+      } catch (e) {
+        console.log('Static hosting mode active.');
+      }
     }
 
     function setRating(stars) {
@@ -1046,15 +1114,7 @@
       });
     }
 
-    async function submitReview() {
-      const reviewText = document.getElementById('reviewComment').value;
-      if (activeOrder) {
-        await fetch(`/api/bookings/${activeOrder.id}/review`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ rating: currentRating, reviewText })
-        });
-      }
+    function submitReview() {
       document.getElementById('reviewModal').classList.add('hidden');
       alert('Terima kasih atas ulasan Anda! Semoga lekas sembuh dan berkah.');
       activeOrder = null;
@@ -1065,7 +1125,7 @@
     }
 
     function openLocationModal() {
-      alert('Fitur Pilih Alamat Favorit: Rumah, Kantor, atau Titik GPS Lainnya.');
+      alert('Pilih Alamat: Jl. Kemang Raya No. 18, Jakarta Selatan (Tersimpan).');
     }
   </script>
 </body>

@@ -413,7 +413,23 @@
       }
     }
 
+    
+    const DEFAULT_PROFILE = {
+      name: 'Ust. Ahmad Fauzan, S.Kep., C.Ht',
+      stptNumber: 'STPT/440/0129-DINKES/2023',
+      wallets: { earningWallet: 1850000, cashWallet: 450000 },
+      acceptanceRate: 98.4,
+      isOnline: true
+    };
+
     async function fetchTherapistProfile() {
+      // Set default values immediately
+      document.getElementById('therapistHeaderName').innerText = DEFAULT_PROFILE.name;
+      document.getElementById('headerStpt').innerText = DEFAULT_PROFILE.stptNumber;
+      document.getElementById('displayEarningWallet').innerText = Rp ;
+      document.getElementById('displayCashWallet').innerText = Rp ;
+      document.getElementById('metricAcceptRate').innerText = ${DEFAULT_PROFILE.acceptanceRate}%;
+
       try {
         const res = await fetch(`/api/therapists/${therapistId}`).then(r => r.json());
         if (res.success) {
