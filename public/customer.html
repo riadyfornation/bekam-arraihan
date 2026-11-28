@@ -922,7 +922,7 @@
       setTimeout(() => {
         if (!pickupMapInstance) {
           pickupMapInstance = L.map('pickupMap').setView([-6.2640, 106.8115], 15);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(pickupMapInstance);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(pickupMapInstance);
           L.marker([-6.2640, 106.8115], { draggable: true }).addTo(pickupMapInstance);
         } else {
           pickupMapInstance.invalidateSize();
@@ -1012,7 +1012,7 @@
 
       if (!trackingMapInstance) {
         trackingMapInstance = L.map('trackingMap').setView([pLat, pLng], 14);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(trackingMapInstance);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(trackingMapInstance);
         L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
       } else {
         trackingMapInstance.invalidateSize();

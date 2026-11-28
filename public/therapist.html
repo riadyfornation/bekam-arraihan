@@ -579,7 +579,7 @@
 
         if (!navMapInstance) {
           navMapInstance = L.map('navMap').setView([destLat, destLng], 14);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(navMapInstance);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(navMapInstance);
 
           patientNavMarker = L.marker([destLat, destLng]).addTo(navMapInstance).bindPopup('Rumah Pasien');
           thNavMarker = L.marker([startLat, startLng]).addTo(navMapInstance).bindPopup('Posisi Anda');
