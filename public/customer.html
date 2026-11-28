@@ -82,8 +82,8 @@
           <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm hover:bg-red-100 transition" title="SOS Emergency">
             <i class="fa-solid fa-shield-heart"></i>
           </button>
-          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
-            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover">
+          <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center cursor-pointer hover:ring-2 hover:ring-emerald-500 transition" onclick="openPatientProfileModal()" title="Profil & Akun Pasien">
+            <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover">
           </div>
         </div>
       </div>
@@ -101,21 +101,21 @@
       <!-- GoPay / Berkah Wallet Bar (Gojek Asphalt Feature) -->
       <div class="px-4 pt-3">
         <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-3.5 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between">
-          <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-3 cursor-pointer" onclick="openTopupModal()">
             <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300 text-lg">
               <i class="fa-solid fa-wallet"></i>
             </div>
             <div>
               <div class="text-[10px] text-emerald-200 font-medium">Saldo Dompet Berkah</div>
-              <div class="text-sm font-extrabold tracking-tight">Rp 450.000</div>
+              <div class="text-sm font-extrabold tracking-tight" id="displayCustomerWallet">Rp 450.000</div>
             </div>
           </div>
           <div class="flex items-center space-x-2">
-            <button onclick="alert('Fitur Top Up Saldo Dompet')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition flex items-center space-x-1">
+            <button onclick="openTopupModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition flex items-center space-x-1">
               <i class="fa-solid fa-plus text-[10px]"></i>
               <span>Top Up</span>
             </button>
-            <button onclick="alert('Fitur Bayar QRIS Pasien')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 shadow-md transition flex items-center space-x-1">
+            <button onclick="openTopupModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 shadow-md transition flex items-center space-x-1">
               <i class="fa-solid fa-qrcode text-[10px]"></i>
               <span>Bayar</span>
             </button>
@@ -212,7 +212,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-0 right-1 hidden" id="chatBadge"></span>
       </button>
 
-      <button onclick="alert('Profil Pasien & Rekam Medis')" class="flex flex-col items-center hover:text-slate-800 transition">
+      <button onclick="openPatientProfileModal()" class="flex flex-col items-center hover:text-slate-800 transition">
         <i class="fa-solid fa-circle-user text-lg"></i>
         <span class="text-[10px] mt-1">Akun</span>
       </button>
@@ -457,22 +457,38 @@
         <!-- Payment Method Selection -->
         <div>
           <label class="block text-slate-800 font-bold mb-2">Metode Pembayaran:</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center space-x-2 p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 cursor-pointer">
-              <input type="radio" name="payMethod" value="QRIS" checked class="text-emerald-600">
-              <div class="text-xs">
-                <div class="font-bold text-slate-900">QRIS Instan</div>
-                <div class="text-[9px] text-slate-500">GoPay, OVO, DANA, BCA</div>
+          <div class="space-y-2">
+            <label class="flex items-center justify-between p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 cursor-pointer">
+              <div class="flex items-center space-x-2.5">
+                <input type="radio" name="payMethod" value="WALLET" checked class="text-emerald-600">
+                <div class="text-xs">
+                  <div class="font-bold text-slate-900 flex items-center space-x-1">
+                    <i class="fa-solid fa-wallet text-emerald-600"></i>
+                    <span>Saldo Dompet Berkah</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500">Saldo aktif: <strong class="text-emerald-700" id="checkoutWalletBalance">Rp 450.000</strong></div>
+                </div>
               </div>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Cukup</span>
             </label>
 
-            <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-              <input type="radio" name="payMethod" value="CASH" class="text-emerald-600">
-              <div class="text-xs">
-                <div class="font-bold text-slate-900">Tunai (Cash)</div>
-                <div class="text-[9px] text-slate-500">Bayar ke terapis di rumah</div>
-              </div>
-            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="payMethod" value="QRIS" class="text-emerald-600">
+                <div class="text-xs">
+                  <div class="font-bold text-slate-900">QRIS Instan</div>
+                  <div class="text-[9px] text-slate-500">GoPay, OVO, DANA</div>
+                </div>
+              </label>
+
+              <label class="flex items-center space-x-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="payMethod" value="CASH" class="text-emerald-600">
+                <div class="text-xs">
+                  <div class="font-bold text-slate-900">Tunai (Cash)</div>
+                  <div class="text-[9px] text-slate-500">Bayar di rumah</div>
+                </div>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -564,7 +580,7 @@
             <i class="fa-solid fa-comment"></i>
             <span>Chat Terapis</span>
           </button>
-          <button onclick="alert('Masked Call: Menghubungi nomor virtual terapis tanpa membuka nomor HP pribadi pasien.')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-1.5 border border-slate-200">
+          <button onclick="openVoiceCallModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-1.5 border border-slate-200">
             <i class="fa-solid fa-phone"></i>
             <span>Panggilan Aman</span>
           </button>
@@ -655,6 +671,349 @@
       <button onclick="submitReview()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition">
         Kirim Ulasan & Selesai
       </button>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TOP UP SALDO DOMPET BERKAH DARI BANK (VIRTUAL ACCOUNT & QRIS) -->
+  <div id="topupModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Isi Saldo Dompet Berkah</h3>
+            <span class="text-[10px] text-slate-500">Transfer dari rekening Bank ke Aplikasi</span>
+          </div>
+        </div>
+        <button onclick="closeTopupModal()" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs hover:bg-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Current Balance -->
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="text-[10px] text-emerald-800 font-semibold">Saldo Dompet Saat Ini</div>
+            <div class="text-base font-extrabold text-emerald-900" id="topupCurrentBalanceDisplay">Rp 450.000</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white">Akun Pasien Aktif</span>
+        </div>
+
+        <!-- Preset Nominal -->
+        <div>
+          <label class="block text-slate-800 font-bold mb-1.5">Pilih Nominal Top Up:</label>
+          <div class="grid grid-cols-2 gap-2" id="topupPresetGrid">
+            <button type="button" onclick="selectTopupAmount(50000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 50.000</button>
+            <button type="button" onclick="selectTopupAmount(100000)" class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-800 transition">Rp 100.000</button>
+            <button type="button" onclick="selectTopupAmount(250000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 250.000</button>
+            <button type="button" onclick="selectTopupAmount(500000)" class="py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition">Rp 500.000</button>
+          </div>
+          <div class="mt-2">
+            <input type="number" id="inputCustomTopup" placeholder="Atau ketik nominal lain (Min. Rp 10.000)..." oninput="customTopupChanged(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <!-- Bank Selection -->
+        <div>
+          <label class="block text-slate-800 font-bold mb-1.5">Pilih Rekening Bank Pengirim:</label>
+          <div class="space-y-1.5">
+            <label class="flex items-center justify-between p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 cursor-pointer" onclick="selectBankMethod('BCA')">
+              <div class="flex items-center space-x-2.5">
+                <input type="radio" name="topupBank" value="BCA" checked class="text-emerald-600">
+                <div class="font-bold text-slate-900">BCA (Bank Central Asia)</div>
+              </div>
+              <span class="text-[10px] text-slate-500">Virtual Account</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('BSI')">
+              <div class="flex items-center space-x-2.5">
+                <input type="radio" name="topupBank" value="BSI" class="text-emerald-600">
+                <div class="font-bold text-slate-900">BSI (Bank Syariah Indonesia)</div>
+              </div>
+              <span class="text-[10px] text-emerald-700 font-semibold">Syar'i Bebas Riba</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('MANDIRI')">
+              <div class="flex items-center space-x-2.5">
+                <input type="radio" name="topupBank" value="MANDIRI" class="text-emerald-600">
+                <div class="font-bold text-slate-900">Bank Mandiri</div>
+              </div>
+              <span class="text-[10px] text-slate-500">Virtual Account</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="selectBankMethod('QRIS')">
+              <div class="flex items-center space-x-2.5">
+                <input type="radio" name="topupBank" value="QRIS" class="text-emerald-600">
+                <div class="font-bold text-slate-900">QRIS Instan Nasional</div>
+              </div>
+              <span class="text-[10px] text-slate-500">Scan QR Bebas Biaya</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Virtual Account Payment Details Card -->
+        <div class="p-3.5 bg-slate-900 text-white rounded-2xl space-y-2">
+          <div class="flex items-center justify-between text-slate-400 text-[11px]">
+            <span>Nomor Virtual Account:</span>
+            <span class="text-emerald-400 font-bold" id="topupBankNameBadge">BCA Virtual Account</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-base font-black font-mono tracking-wider text-emerald-300" id="topupVaNumber">8801 0812 9876 5432</span>
+            <button type="button" onclick="copyVaNumber()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-semibold hover:bg-slate-700 text-white border border-slate-700">
+              <i class="fa-solid fa-copy mr-1"></i> Salin
+            </button>
+          </div>
+          <div class="text-[10px] text-slate-400 border-t border-slate-800 pt-1.5 flex justify-between">
+            <span>Total yang harus ditransfer:</span>
+            <strong class="text-white text-xs" id="topupAmountDisplay">Rp 100.000</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2">
+        <button onclick="simulateBankTransferSuccess()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-700/30 transition flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Saya Sudah Transfer (Konfirmasi Otomatis)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: PROFIL PASIEN, BIODATA, KAMERA & KEAMANAN PASSWORD -->
+  <div id="patientProfileModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-user-gear"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Profil & Rekam Medis Pasien</h3>
+            <span class="text-[10px] text-slate-500">Kelola biodata, foto kamera, dan keamanan sandi</span>
+          </div>
+        </div>
+        <button onclick="closePatientProfileModal()" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs hover:bg-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-slate-200 bg-white text-xs font-bold text-slate-500">
+        <button onclick="switchProfileTab('biodata')" id="tabBtnBiodata" class="flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-id-card"></i>
+          <span>Biodata</span>
+        </button>
+        <button onclick="switchProfileTab('camera')" id="tabBtnCamera" class="flex-1 py-3 border-b-2 border-transparent hover:text-slate-700 flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-camera"></i>
+          <span>Foto Kamera</span>
+        </button>
+        <button onclick="switchProfileTab('security')" id="tabBtnSecurity" class="flex-1 py-3 border-b-2 border-transparent hover:text-slate-700 flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-lock"></i>
+          <span>Sandi & Akun</span>
+        </button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+
+        <!-- TAB 1: BIODATA -->
+        <div id="profileTabBiodata" class="space-y-3">
+          <div class="flex items-center space-x-3.5 pb-3 border-b border-slate-100">
+            <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-500 shadow-md">
+              <img id="profileUserAvatarPreview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm" id="profileNameDisplay">Rahmat Hidayat</div>
+              <div class="text-[10px] text-emerald-700 font-semibold">Pasien Terverifikasi &bull; Akun Aktif</div>
+              <button onclick="switchProfileTab('camera')" class="mt-1 text-[11px] text-emerald-600 hover:text-emerald-700 font-bold flex items-center space-x-1">
+                <i class="fa-solid fa-camera text-[10px]"></i>
+                <span>Ganti Foto via Kamera</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Nama Lengkap Sesuai KTP:</label>
+            <input type="text" id="inputBioName" value="Rahmat Hidayat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">Tempat Lahir:</label>
+              <input type="text" id="inputBioPob" value="Jakarta" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">Tanggal Lahir:</label>
+              <input type="date" id="inputBioDob" value="1988-05-14" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">Jenis Kelamin:</label>
+              <select id="inputBioGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+                <option value="male" selected>Laki-laki (Ikhwan)</option>
+                <option value="female">Perempuan (Akhwat)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">Golongan Darah:</label>
+              <select id="inputBioBlood" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+                <option value="O" selected>O (+)</option>
+                <option value="A">A (+)</option>
+                <option value="B">B (+)</option>
+                <option value="AB">AB (+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">No. Handphone (WhatsApp):</label>
+              <input type="tel" id="inputBioPhone" value="+6281298765432" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-700 font-semibold mb-1">Alamat Email:</label>
+              <input type="email" id="inputBioEmail" value="rahmat.hidayat@gmail.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Alamat Domisili Tetap:</label>
+            <textarea id="inputBioAddress" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500">Jl. Kemang Raya No. 18, RT 02 / RW 05, Mampang Prapatan, Jakarta Selatan</textarea>
+          </div>
+
+          <button onclick="savePatientBiodata()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition">
+            Simpan Perubahan Biodata
+          </button>
+        </div>
+
+        <!-- TAB 2: LIVE CAMERA & PHOTO PERMISSION -->
+        <div id="profileTabCamera" class="hidden space-y-3">
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-camera-rotate text-emerald-600 text-base"></i>
+              <div>
+                <div class="font-bold text-emerald-900 text-xs">Akses Kamera Perangkat</div>
+                <div class="text-[10px] text-emerald-700" id="cameraStatusText">Status: Siap digunakan</div>
+              </div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          </div>
+
+          <!-- Video Camera Viewport -->
+          <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video flex items-center justify-center border border-slate-800">
+            <video id="patientCameraStream" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <canvas id="patientPhotoCanvas" class="hidden"></canvas>
+            
+            <div id="cameraPlaceholder" class="text-center p-6 text-slate-400">
+              <i class="fa-solid fa-video text-3xl mb-2 text-slate-500"></i>
+              <p class="text-xs">Ketuk tombol di bawah untuk meminta izin dan menyalakan kamera perangkat secara langsung.</p>
+            </div>
+          </div>
+
+          <!-- Camera Controls -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="startPatientCamera()" id="btnStartCamera" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition">
+              <i class="fa-solid fa-power-off"></i>
+              <span>Nyalakan Kamera</span>
+            </button>
+            <button type="button" onclick="snapPatientPhoto()" id="btnSnapPhoto" disabled class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 opacity-50 cursor-not-allowed transition">
+              <i class="fa-solid fa-circle-dot"></i>
+              <span>Bidikan Foto (Snap)</span>
+            </button>
+          </div>
+
+          <!-- Upload from Gallery Fallback -->
+          <div class="pt-2 border-t border-slate-200">
+            <label class="block text-slate-700 font-semibold mb-1">Atau Pilih dari File / Galeri:</label>
+            <input type="file" id="inputGalleryUpload" accept="image/*" onchange="handleGalleryUpload(this)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+          </div>
+        </div>
+
+        <!-- TAB 3: PASSWORD & SECURITY -->
+        <div id="profileTabSecurity" class="hidden space-y-4">
+          <div class="space-y-3">
+            <h4 class="font-bold text-slate-900 text-xs">Ubah Kata Sandi Akun:</h4>
+            <div>
+              <label class="block text-slate-700 font-medium mb-1">Kata Sandi Saat Ini:</label>
+              <input type="password" id="inputOldPassword" placeholder="Masukkan sandi lama" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-700 font-medium mb-1">Kata Sandi Baru:</label>
+              <input type="password" id="inputNewPassword" placeholder="Minimal 8 karakter kombinasi huruf & angka" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-700 font-medium mb-1">Konfirmasi Kata Sandi Baru:</label>
+              <input type="password" id="inputConfirmPassword" placeholder="Ketik ulang sandi baru" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+            </div>
+
+            <button onclick="handleChangePassword()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+              Simpan Kata Sandi Baru
+            </button>
+          </div>
+
+          <!-- Reset Password via OTP/Email -->
+          <div class="pt-3 border-t border-slate-200 space-y-2">
+            <h4 class="font-bold text-slate-900 text-xs">Lupa Kata Sandi? (Reset Akun)</h4>
+            <p class="text-[11px] text-slate-500">Sistem akan mengirimkan link tautan atau 4-digit kode OTP ke nomor WhatsApp / Email Anda yang terdaftar.</p>
+            <div class="flex space-x-2">
+              <input type="text" id="inputResetAccountTarget" value="+6281298765432" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none">
+              <button onclick="sendPasswordResetLink()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shrink-0">
+                Kirim OTP
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: IN-APP MASKED VOICE CALL (TELEPON AMAN GOJEK STYLE) -->
+  <div id="voiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+    <!-- Top Info -->
+    <div class="flex items-center justify-between text-xs text-slate-400">
+      <span class="flex items-center space-x-1.5 text-emerald-400">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Panggilan Enkripsi Aman</span>
+      </span>
+      <span class="bg-slate-800 px-2.5 py-0.5 rounded-full text-[10px] text-slate-300">VoIP Masked Call</span>
+    </div>
+
+    <!-- Caller Avatar & Status -->
+    <div class="space-y-4 my-auto">
+      <div class="relative w-28 h-28 mx-auto">
+        <div class="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping"></div>
+        <img id="callTherapistAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="w-full h-full rounded-full object-cover border-4 border-emerald-500 shadow-2xl relative z-10">
+      </div>
+
+      <div>
+        <h3 class="text-lg font-black text-white" id="callTherapistName">Ust. Ahmad Fauzan, S.Kep</h3>
+        <p class="text-xs text-emerald-400 font-semibold" id="callConnectionStatus">Menghubungkan via Nomor Terselubung...</p>
+        <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Nomor HP asli pasien dan terapis disembunyikan demi privasi syar'i.</p>
+      </div>
+
+      <div class="text-2xl font-mono font-bold text-slate-200" id="callDurationTimer">00:00</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-6">
+      <div class="flex justify-center space-x-6">
+        <button onclick="toggleCallMute(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
+          <i class="fa-solid fa-microphone-slash"></i>
+          <span class="text-[9px] mt-0.5">Mute</span>
+        </button>
+        <button onclick="toggleCallSpeaker(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
+          <i class="fa-solid fa-volume-high"></i>
+          <span class="text-[9px] mt-0.5">Speaker</span>
+        </button>
+        <button onclick="endVoiceCall()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 text-white flex flex-col items-center justify-center text-base shadow-xl shadow-red-600/40 transition transform active:scale-90">
+          <i class="fa-solid fa-phone-slash"></i>
+          <span class="text-[9px] mt-0.5">Tutup</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -836,6 +1195,31 @@
     let bookingMode = 'INSTANT';
     let currentRating = 5;
     let ws = null;
+
+    // Customer Wallet & Topup State
+    let customerWalletBalance = 450000;
+    let currentTopupAmount = 100000;
+    let currentTopupBank = 'BCA';
+
+    // Patient Profile & Camera State
+    let patientProfileData = {
+      name: "Rahmat Hidayat",
+      phone: "+6281298765432",
+      email: "rahmat.hidayat@gmail.com",
+      pob: "Jakarta",
+      dob: "1988-05-14",
+      gender: "male",
+      blood: "O",
+      address: "Jl. Kemang Raya No. 18, RT 02 / RW 05, Mampang Prapatan, Jakarta Selatan",
+      avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
+    };
+    let cameraMediaStream = null;
+
+    // VoIP Call State
+    let callDurationSeconds = 0;
+    let callDurationInterval = null;
+    let isCallMuted = false;
+    let isCallSpeaker = true;
 
     // Active User Location (Default: Kemang, Jakarta Selatan)
     let userLocation = {
@@ -1463,9 +1847,20 @@
 
     async function executeOrderBooking() {
       const genderPref = document.querySelector('input[name="genderPref"]:checked')?.value || 'male';
-      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'QRIS';
+      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'WALLET';
       const address = document.getElementById('inputAddressDetail').value;
       const landmark = document.getElementById('inputLandmarkDetail').value;
+
+      const total = parseInt(document.getElementById('priceTotalAmount').innerText.replace(/[^0-9]/g, '')) || 143000;
+      if (payMethod === 'WALLET') {
+        if (customerWalletBalance < total) {
+          alert('Saldo Dompet Berkah Anda tidak mencukupi (Tersisa Rp ' + customerWalletBalance.toLocaleString('id-ID') + '). Silakan Top Up saldo terlebih dahulu.');
+          openTopupModal();
+          return;
+        }
+        customerWalletBalance -= total;
+        updateCustomerWalletUI();
+      }
 
       closeCheckoutModal();
 
@@ -1485,7 +1880,9 @@
           status: 'THERAPIST_ASSIGNED',
           items: [{ subServiceName: selectedSubService.name }],
           patientLocation: { ...userLocation, address, landmark },
-          therapist: assignedTherapist
+          therapist: assignedTherapist,
+          payMethod: payMethod,
+          paidAmount: total
         };
         updateOngoingOrderUI();
         openActiveOrderModal();
@@ -1642,6 +2039,334 @@
 
     function openSosModal() {
       alert('SOS Safety Toolkit:\n1. Tim Trust & Safety: 0800-1-BEKAM (Bebas Pulsa)\n2. Panggil Ambulans Darurat: 119\n3. Laporan Insiden Kepatuhan Medis Terhubung ke Super Admin.');
+    }
+
+    // ========================================================
+    // MODAL 7: WALLET & BANK TOP UP LOGIC
+    // ========================================================
+
+    function updateCustomerWalletUI() {
+      const formatted = 'Rp ' + customerWalletBalance.toLocaleString('id-ID');
+      const headerDisp = document.getElementById('displayCustomerWallet');
+      if (headerDisp) headerDisp.innerText = formatted;
+      const chkDisp = document.getElementById('checkoutWalletBalance');
+      if (chkDisp) chkDisp.innerText = formatted;
+      const topupDisp = document.getElementById('topupCurrentBalanceDisplay');
+      if (topupDisp) topupDisp.innerText = formatted;
+    }
+
+    function openTopupModal() {
+      updateCustomerWalletUI();
+      selectTopupAmount(currentTopupAmount || 100000);
+      document.getElementById('topupModal').classList.remove('hidden');
+    }
+
+    function closeTopupModal() {
+      document.getElementById('topupModal').classList.add('hidden');
+    }
+
+    function selectTopupAmount(amount) {
+      currentTopupAmount = amount;
+      document.getElementById('topupAmountDisplay').innerText = 'Rp ' + amount.toLocaleString('id-ID');
+      const inputCustom = document.getElementById('inputCustomTopup');
+      if (inputCustom) inputCustom.value = '';
+
+      const btns = document.querySelectorAll('#topupPresetGrid button');
+      btns.forEach(btn => {
+        if (btn.innerText.includes(amount.toLocaleString('id-ID'))) {
+          btn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-800 transition';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 font-bold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50/50 transition';
+        }
+      });
+    }
+
+    function customTopupChanged(val) {
+      const num = parseInt(val) || 0;
+      if (num >= 10000) {
+        currentTopupAmount = num;
+        document.getElementById('topupAmountDisplay').innerText = 'Rp ' + num.toLocaleString('id-ID');
+      }
+    }
+
+    function selectBankMethod(bank) {
+      currentTopupBank = bank;
+      const badge = document.getElementById('topupBankNameBadge');
+      const vaElem = document.getElementById('topupVaNumber');
+
+      if (bank === 'BCA') {
+        badge.innerText = 'BCA Virtual Account';
+        vaElem.innerText = '8801 0812 9876 5432';
+      } else if (bank === 'BSI') {
+        badge.innerText = 'BSI Syariah Virtual Account';
+        vaElem.innerText = '4410 0812 9876 5432';
+      } else if (bank === 'MANDIRI') {
+        badge.innerText = 'Mandiri Virtual Account';
+        vaElem.innerText = '8910 0812 9876 5432';
+      } else {
+        badge.innerText = 'QRIS Instan Nasional';
+        vaElem.innerText = 'ID1020268892110';
+      }
+    }
+
+    function copyVaNumber() {
+      const va = document.getElementById('topupVaNumber').innerText.replace(/\s+/g, '');
+      navigator.clipboard.writeText(va).then(() => {
+        alert('Nomor Virtual Account ' + va + ' berhasil disalin ke clipboard!');
+      }).catch(() => {
+        alert('Nomor VA: ' + va);
+      });
+    }
+
+    function simulateBankTransferSuccess() {
+      customerWalletBalance += currentTopupAmount;
+      updateCustomerWalletUI();
+      closeTopupModal();
+      alert('Alhamdulillah! Pembayaran sebesar Rp ' + currentTopupAmount.toLocaleString('id-ID') + ' dari ' + currentTopupBank + ' terkonfirmasi.\nSaldo Dompet Berkah Anda sekarang: Rp ' + customerWalletBalance.toLocaleString('id-ID'));
+    }
+
+    // ========================================================
+    // MODAL 8: PATIENT PROFILE, LIVE CAMERA & PASSWORD LOGIC
+    // ========================================================
+
+    function openPatientProfileModal() {
+      document.getElementById('inputBioName').value = patientProfileData.name;
+      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
+      document.getElementById('inputBioPhone').value = patientProfileData.phone;
+      document.getElementById('inputBioEmail').value = patientProfileData.email;
+      document.getElementById('inputBioPob').value = patientProfileData.pob;
+      document.getElementById('inputBioDob').value = patientProfileData.dob;
+      document.getElementById('inputBioGender').value = patientProfileData.gender;
+      document.getElementById('inputBioBlood').value = patientProfileData.blood;
+      document.getElementById('inputBioAddress').value = patientProfileData.address;
+      document.getElementById('profileUserAvatarPreview').src = patientProfileData.avatar;
+
+      switchProfileTab('biodata');
+      document.getElementById('patientProfileModal').classList.remove('hidden');
+    }
+
+    function closePatientProfileModal() {
+      stopPatientCamera();
+      document.getElementById('patientProfileModal').classList.add('hidden');
+    }
+
+    function switchProfileTab(tab) {
+      const tabs = ['biodata', 'camera', 'security'];
+      tabs.forEach(t => {
+        const content = document.getElementById('profileTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) {
+          if (content) content.classList.remove('hidden');
+          if (btn) btn.className = 'flex-1 py-3 border-b-2 border-emerald-600 text-emerald-700 flex items-center justify-center space-x-1.5 font-bold';
+        } else {
+          if (content) content.classList.add('hidden');
+          if (btn) btn.className = 'flex-1 py-3 border-b-2 border-transparent hover:text-slate-700 flex items-center justify-center space-x-1.5 font-bold';
+        }
+      });
+      if (tab !== 'camera') {
+        stopPatientCamera();
+      }
+    }
+
+    function savePatientBiodata() {
+      patientProfileData.name = document.getElementById('inputBioName').value.trim();
+      patientProfileData.pob = document.getElementById('inputBioPob').value.trim();
+      patientProfileData.dob = document.getElementById('inputBioDob').value;
+      patientProfileData.gender = document.getElementById('inputBioGender').value;
+      patientProfileData.blood = document.getElementById('inputBioBlood').value;
+      patientProfileData.phone = document.getElementById('inputBioPhone').value.trim();
+      patientProfileData.email = document.getElementById('inputBioEmail').value.trim();
+      patientProfileData.address = document.getElementById('inputBioAddress').value.trim();
+
+      document.getElementById('profileNameDisplay').innerText = patientProfileData.name;
+      alert('Biodata pasien berhasil diperbarui dan tersimpan di rekam medis digital.');
+    }
+
+    async function startPatientCamera() {
+      const video = document.getElementById('patientCameraStream');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const btnStart = document.getElementById('btnStartCamera');
+      const btnSnap = document.getElementById('btnSnapPhoto');
+      const statusText = document.getElementById('cameraStatusText');
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('Perangkat Anda tidak mendukung MediaDevices Camera API.');
+          return;
+        }
+
+        statusText.innerText = 'Status: Meminta izin kamera...';
+        cameraMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+
+        video.srcObject = cameraMediaStream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+
+        btnStart.className = 'py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition';
+        btnStart.innerHTML = '<i class="fa-solid fa-stop"></i><span>Matikan Kamera</span>';
+        btnStart.onclick = stopPatientCamera;
+
+        btnSnap.disabled = false;
+        btnSnap.className = 'py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition cursor-pointer shadow-md';
+
+        statusText.innerText = 'Status: Kamera aktif (Izin Diberikan)';
+      } catch (err) {
+        console.error('Camera access error:', err);
+        statusText.innerText = 'Status: Akses kamera ditolak/gagal';
+        alert('Gagal mengakses kamera (' + err.message + '). Pastikan Anda memberikan izin kamera pada browser atau gunakan unggah galeri.');
+      }
+    }
+
+    function stopPatientCamera() {
+      const video = document.getElementById('patientCameraStream');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const btnStart = document.getElementById('btnStartCamera');
+      const btnSnap = document.getElementById('btnSnapPhoto');
+      const statusText = document.getElementById('cameraStatusText');
+
+      if (cameraMediaStream) {
+        cameraMediaStream.getTracks().forEach(track => track.stop());
+        cameraMediaStream = null;
+      }
+      if (video) video.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
+
+      if (btnStart) {
+        btnStart.className = 'py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition';
+        btnStart.innerHTML = '<i class="fa-solid fa-power-off"></i><span>Nyalakan Kamera</span>';
+        btnStart.onclick = startPatientCamera;
+      }
+      if (btnSnap) {
+        btnSnap.disabled = true;
+        btnSnap.className = 'py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center space-x-1.5 opacity-50 cursor-not-allowed transition';
+      }
+      if (statusText) statusText.innerText = 'Status: Siap digunakan';
+    }
+
+    function snapPatientPhoto() {
+      const video = document.getElementById('patientCameraStream');
+      const canvas = document.getElementById('patientPhotoCanvas');
+      if (!video || !canvas) return;
+
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      patientProfileData.avatar = dataUrl;
+      document.getElementById('profileUserAvatarPreview').src = dataUrl;
+      const headerAvatar = document.getElementById('headerUserAvatar');
+      if (headerAvatar) headerAvatar.src = dataUrl;
+
+      stopPatientCamera();
+      alert('Foto profil berhasil dibidik dari kamera langsung dan diperbarui!');
+    }
+
+    function handleGalleryUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          patientProfileData.avatar = e.target.result;
+          document.getElementById('profileUserAvatarPreview').src = e.target.result;
+          const headerAvatar = document.getElementById('headerUserAvatar');
+          if (headerAvatar) headerAvatar.src = e.target.result;
+          alert('Foto profil berhasil diunggah dari galeri!');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function handleChangePassword() {
+      const oldPass = document.getElementById('inputOldPassword').value;
+      const newPass = document.getElementById('inputNewPassword').value;
+      const confirmPass = document.getElementById('inputConfirmPassword').value;
+
+      if (!oldPass) {
+        alert('Harap masukkan kata sandi saat ini.');
+        return;
+      }
+      if (newPass.length < 8) {
+        alert('Kata sandi baru minimal harus 8 karakter.');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        alert('Konfirmasi kata sandi baru tidak cocok.');
+        return;
+      }
+
+      document.getElementById('inputOldPassword').value = '';
+      document.getElementById('inputNewPassword').value = '';
+      document.getElementById('inputConfirmPassword').value = '';
+      alert('Kata sandi akun Anda berhasil diubah! Silakan gunakan sandi baru untuk login selanjutnya.');
+    }
+
+    function sendPasswordResetLink() {
+      const target = document.getElementById('inputResetAccountTarget').value.trim();
+      if (!target) {
+        alert('Harap masukkan nomor WhatsApp atau email Anda.');
+        return;
+      }
+      alert('Kode OTP 4-digit untuk reset kata sandi telah dikirimkan ke ' + target + '.\n(Simulasi Kode Verifikasi OTP: 7921)');
+    }
+
+    // ========================================================
+    // MODAL 9: MASKED VOICE CALL (GOJEK STYLE)
+    // ========================================================
+
+    function openVoiceCallModal() {
+      const modal = document.getElementById('voiceCallModal');
+      const statusText = document.getElementById('callConnectionStatus');
+      const timerText = document.getElementById('callDurationTimer');
+
+      if (activeOrder && activeOrder.therapist) {
+        document.getElementById('callTherapistName').innerText = activeOrder.therapist.name;
+        document.getElementById('callTherapistAvatar').src = activeOrder.therapist.avatar;
+      }
+
+      callDurationSeconds = 0;
+      timerText.innerText = '00:00';
+      statusText.innerText = 'Menghubungkan via Nomor Virtual Terselubung...';
+      modal.classList.remove('hidden');
+
+      setTimeout(() => {
+        statusText.innerText = 'Panggilan Tersambung (Suara Jernih)';
+        clearInterval(callDurationInterval);
+        callDurationInterval = setInterval(() => {
+          callDurationSeconds++;
+          const mins = String(Math.floor(callDurationSeconds / 60)).padStart(2, '0');
+          const secs = String(callDurationSeconds % 60).padStart(2, '0');
+          timerText.innerText = `${mins}:${secs}`;
+        }, 1000);
+      }, 2000);
+    }
+
+    function endVoiceCall() {
+      clearInterval(callDurationInterval);
+      document.getElementById('voiceCallModal').classList.add('hidden');
+    }
+
+    function toggleCallMute(btn) {
+      isCallMuted = !isCallMuted;
+      if (isCallMuted) {
+        btn.className = 'w-14 h-14 rounded-full bg-red-600/30 text-red-400 border border-red-500/40 flex flex-col items-center justify-center text-sm shadow-lg transition';
+        btn.querySelector('span').innerText = 'Unmute';
+      } else {
+        btn.className = 'w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition';
+        btn.querySelector('span').innerText = 'Mute';
+      }
+    }
+
+    function toggleCallSpeaker(btn) {
+      isCallSpeaker = !isCallSpeaker;
+      if (!isCallSpeaker) {
+        btn.className = 'w-14 h-14 rounded-full bg-slate-700 text-slate-400 flex flex-col items-center justify-center text-sm shadow-lg transition';
+      } else {
+        btn.className = 'w-14 h-14 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center text-sm shadow-lg transition';
+      }
     }
   </script>
 </body>
