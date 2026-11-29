@@ -268,7 +268,7 @@
   </div>
 
   <!-- MODAL 0: INTERACTIVE ADDRESS PICKER & LIVE MAP (LEAFLET + CARTO) -->
-  <div id="locationPickerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="locationPickerModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -312,11 +312,11 @@
       </div>
 
       <!-- Map Viewport -->
-      <div class="relative w-full" style="height: 280px;">
+      <div class="relative w-full isolate z-0" style="height: 280px;">
         <div id="locationPickerMap" class="w-full h-full"></div>
         
         <!-- Floating Map Mode Switcher -->
-        <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
+        <div class="absolute top-2.5 right-2.5 z-10 flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
           <button id="btnPickerStreetMode" onclick="setCustomerMapMode('picker', 'street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
             <i class="fa-solid fa-map"></i>
             <span>Jalan</span>
@@ -327,7 +327,7 @@
           </button>
         </div>
 
-        <div class="absolute bottom-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-700 border border-slate-200 shadow-sm flex items-center space-x-1.5">
+        <div class="absolute bottom-2.5 left-2.5 z-10 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-700 border border-slate-200 shadow-sm flex items-center space-x-1.5">
           <i class="fa-solid fa-hand-pointer text-emerald-600"></i>
           <span>Geser pin / ketuk peta untuk memindahkan</span>
         </div>
@@ -365,7 +365,7 @@
   </div>
 
   <!-- MODAL 1: SERVICE DETAIL & INTAKE QUESTIONNAIRE (DYNAMIC CMS DRIVEN) -->
-  <div id="serviceDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="serviceDetailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -485,7 +485,7 @@
   </div>
 
   <!-- MODAL 2: CONFIRM PINPOINT LOCATION & PAYMENT (CHECKOUT) -->
-  <div id="checkoutModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="checkoutModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <h3 class="text-sm font-bold text-slate-900">Konfirmasi Alamat & Pembayaran</h3>
@@ -498,10 +498,10 @@
         <!-- Leaflet Map Pinpoint -->
         <div>
           <label class="block text-slate-800 font-bold mb-1">Titik Lokasi Pasien (GPS):</label>
-          <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm mb-2">
+          <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm mb-2 isolate z-0">
             <div id="pickupMap"></div>
             <!-- Floating Map Mode Switcher -->
-            <div class="absolute top-2 right-2 z-[500] flex items-center bg-white/95 backdrop-blur-md p-0.5 rounded-lg border border-slate-200 shadow-md space-x-1">
+            <div class="absolute top-2 right-2 z-10 flex items-center bg-white/95 backdrop-blur-md p-0.5 rounded-lg border border-slate-200 shadow-md space-x-1">
               <button id="btnPickupStreetMode" onclick="setCustomerMapMode('pickup', 'street')" class="px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
                 <i class="fa-solid fa-map"></i>
                 <span>Jalan</span>
@@ -589,7 +589,7 @@
   </div>
 
   <!-- MODAL 3: RADAR DISPATCHING OVERLAY ("Mencari Terapis Terdekat...") -->
-  <div id="radarDispatchModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center p-6 text-center text-white">
+  <div id="radarDispatchModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[100] hidden flex flex-col items-center justify-center p-6 text-center text-white">
     <!-- Pulsating Radar Ring -->
     <div class="relative w-36 h-36 flex items-center justify-center mb-6">
       <div class="absolute w-full h-full rounded-full bg-emerald-500/20 radar-circle"></div>
@@ -632,7 +632,7 @@
   </div>
 
   <!-- MODAL 4: ACTIVE ORDER & LIVE GPS TRACKING -->
-  <div id="activeOrderModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="activeOrderModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
       <!-- Header -->
       <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
@@ -646,10 +646,10 @@
       </div>
 
       <!-- Leaflet Live Tracking Map -->
-      <div class="relative w-full overflow-hidden">
+      <div class="relative w-full overflow-hidden isolate z-0">
         <div id="trackingMap"></div>
         <!-- Floating Map Mode Switcher -->
-        <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
+        <div class="absolute top-2.5 right-2.5 z-10 flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
           <button id="btnTrackingStreetMode" onclick="setCustomerMapMode('tracking', 'street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
             <i class="fa-solid fa-map"></i>
             <span>Jalan</span>
@@ -664,7 +664,7 @@
         </div>
 
         <!-- Live Floating ETA & Distance Banner (Gojek / Grab Style) -->
-        <div id="liveTrackingEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-slate-900/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-emerald-500/40 shadow-2xl flex items-center justify-between text-white">
+        <div id="liveTrackingEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-10 bg-slate-900/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-emerald-500/40 shadow-2xl flex items-center justify-between text-white">
           <div class="flex items-center space-x-2.5">
             <div class="w-8 h-8 rounded-full bg-emerald-600/30 border border-emerald-500/50 flex items-center justify-center text-emerald-400 text-sm animate-pulse">
               <i class="fa-solid fa-motorcycle"></i>
@@ -744,7 +744,7 @@
   </div>
 
   <!-- MODAL 5: IN-APP LIVE CHAT -->
-  <div id="chatModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="chatModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[85vh]">
       <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center space-x-2.5">
@@ -770,17 +770,54 @@
         <div class="text-center text-[10px] text-slate-400 my-2">Chat terlindungi enkripsi dan nomor telepon Anda disembunyikan</div>
       </div>
 
+      <!-- Preview Foto Sebelum Dikirim -->
+      <div id="chatPhotoPreviewBar" class="hidden px-4 py-2 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+        <div class="flex items-center space-x-2 overflow-hidden">
+          <img id="chatPhotoPreviewImg" src="" class="w-12 h-12 rounded-lg object-cover border border-slate-300 shadow-sm">
+          <span class="text-[11px] text-slate-600 font-semibold truncate" id="chatPhotoPreviewLabel">Foto siap dikirim...</span>
+        </div>
+        <button onclick="cancelChatPhotoSelection()" class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-xs hover:bg-slate-400 transition" title="Batal Foto">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
       <div class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
-        <input type="text" id="chatInputText" placeholder="Ketik pesan ke terapis..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
-        <button onclick="sendChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs shadow-md">
+        <!-- Tombol Kamera & Galeri File -->
+        <button onclick="triggerChatCamera()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0" title="Ambil Foto Kamera">
+          <i class="fa-solid fa-camera"></i>
+        </button>
+        <button onclick="triggerChatGallery()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0" title="Pilih Foto dari Galeri / File">
+          <i class="fa-solid fa-image"></i>
+        </button>
+
+        <!-- Hidden File Inputs -->
+        <input type="file" id="chatFileInput" accept="image/*" class="hidden" onchange="handleChatImagePicked(this)">
+        <input type="file" id="chatCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleChatImagePicked(this)">
+
+        <input type="text" id="chatInputText" placeholder="Ketik pesan atau keterangan foto..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
+        <button onclick="sendChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs shadow-md shrink-0 active:scale-95 transition">
           <i class="fa-solid fa-paper-plane"></i>
         </button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL: FULLSCREEN PHOTO VIEWER (PASIEN & TERAPIS) -->
+  <div id="chatImageViewerModal" class="fixed inset-0 bg-black/95 z-[200] hidden flex flex-col justify-between p-4" onclick="closeChatImageViewer()">
+    <div class="flex justify-between items-center text-white pb-2">
+      <span class="text-xs text-slate-300 font-semibold"><i class="fa-solid fa-image mr-1.5 text-emerald-400"></i>Foto Terlampir</span>
+      <button onclick="closeChatImageViewer()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="flex-1 flex items-center justify-center p-2">
+      <img id="chatViewerFullImage" src="" class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl">
+    </div>
+    <div class="text-center text-[11px] text-slate-400 py-2" id="chatViewerCaption">Klik di mana saja untuk menutup</div>
+  </div>
+
   <!-- MODAL 6: RATING & REVIEW POST-THERAPY -->
-  <div id="reviewModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="reviewModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
       <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto shadow-md">
         <i class="fa-solid fa-hand-holding-heart"></i>
@@ -817,7 +854,7 @@
   </div>
 
   <!-- MODAL 7: TOP UP SALDO DOMPET BERKAH DARI BANK (VIRTUAL ACCOUNT & QRIS) -->
-  <div id="topupModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="topupModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div class="flex items-center space-x-2">
@@ -927,7 +964,7 @@
   </div>
 
   <!-- MODAL 8: PROFIL PASIEN, BIODATA, KAMERA & KEAMANAN PASSWORD -->
-  <div id="patientProfileModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="patientProfileModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -1137,7 +1174,7 @@
   </div>
 
   <!-- MODAL 9: IN-APP MASKED VOICE CALL (TELEPON AMAN GOJEK STYLE) -->
-  <div id="voiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+  <div id="voiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
     <!-- Top Info -->
     <div class="flex items-center justify-between text-xs text-slate-400">
       <span class="flex items-center space-x-1.5 text-emerald-400">
@@ -1183,7 +1220,7 @@
   </div>
 
   <!-- MODAL: INCOMING VOIP CALL (PASIEN) -->
-  <div id="incomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+  <div id="incomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
     <div class="flex items-center justify-between text-xs text-slate-400">
       <span class="flex items-center space-x-1.5 text-emerald-400">
         <i class="fa-solid fa-phone-volume animate-bounce"></i>
@@ -1220,7 +1257,7 @@
   </div>
 
   <!-- FLOATING CHAT NOTIFICATION TOAST -->
-  <div id="floatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-50 transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
+  <div id="floatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-[100] transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
     <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-1" onclick="openChatFromToast()">
       <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
         <i class="fa-solid fa-comment-dots text-sm"></i>
@@ -1236,7 +1273,7 @@
   </div>
 
   <!-- MODAL 10: CUSTOMER AUTH (MASUK / DAFTAR / LUPA PASSWORD) -->
-  <div id="customerAuthModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="customerAuthModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
       <!-- Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -1368,7 +1405,7 @@
   </div>
 
   <!-- MODAL 11: ACTIVITY HISTORY & DIGITAL MEDICAL RECORD -->
-  <div id="activityHistoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="activityHistoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <!-- Header -->
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -2843,34 +2880,63 @@
           appendChatMessage(payload);
           const orderId = payload.orderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
           saveChatMessageToStorage(orderId, payload);
+
+          // 1. Beritahu pengirim bahwa pesan telah sampai/terkirim di HP penerima (Checklist 2)
+          broadcastOrderEvent('CHAT_DELIVERED', {
+            orderId: orderId,
+            messageId: payload.id,
+            deliveredTo: 'customer'
+          });
+
           const chatModal = document.getElementById('chatModal');
           if (chatModal && !chatModal.classList.contains('hidden')) {
-            // Chat modal sedang dibuka pasien -> kirim tanda baca centang dua (✓✓)
+            // Chat modal sedang dibuka pasien -> kirim tanda baca centang dua warna hijau (✓✓ dibaca lawan)
             broadcastOrderEvent('CHAT_READ_RECEIPT', {
               orderId: orderId,
+              messageId: payload.id,
               readBy: 'customer'
             });
           } else {
             // Chat modal tertutup -> bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.text || 'Mengirim pesan');
+            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
             document.getElementById('chatBadge')?.classList.remove('hidden');
           }
         }
-      } else if (event === 'CHAT_READ_RECEIPT') {
-        if (payload && payload.readBy !== 'customer') {
-          // Terapis membaca pesan pasien -> ubah centang 1 (✓) jadi centang 2 biru (✓✓)
+      } else if (event === 'CHAT_DELIVERED') {
+        if (payload && payload.deliveredTo !== 'customer') {
+          // Pesan pasien telah terkirim/masuk di HP terapis -> ubah checklist 1 jadi checklist 2 (abu-abu)
           const orderId = payload.orderId || (activeOrder ? activeOrder.id : null);
           if (orderId) {
             const msgs = getStoredChatMessages(orderId);
             let updated = false;
             msgs.forEach(m => {
-              if (m.senderRole === 'customer' && m.status !== 'read') {
+              if (m.senderRole === 'customer' && (!payload.messageId || m.id === payload.messageId) && m.status !== 'read') {
+                m.status = 'delivered';
+                updated = true;
+                const el = document.getElementById('check-' + m.id);
+                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-slate-300 text-[10px]" title="Terkirim"></i>';
+              }
+            });
+            if (updated) {
+              localStorage.setItem(STORAGE_KEY_CHAT_PREFIX + orderId, JSON.stringify(msgs));
+            }
+          }
+        }
+      } else if (event === 'CHAT_READ_RECEIPT') {
+        if (payload && payload.readBy !== 'customer') {
+          // Terapis membaca pesan pasien -> ubah centang jadi checklist 2 warna hijau (dibaca oleh lawan chatnya)
+          const orderId = payload.orderId || (activeOrder ? activeOrder.id : null);
+          if (orderId) {
+            const msgs = getStoredChatMessages(orderId);
+            let updated = false;
+            msgs.forEach(m => {
+              if (m.senderRole === 'customer') {
                 m.status = 'read';
                 updated = true;
                 const el = document.getElementById('check-' + m.id);
-                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-sky-200 text-[10px]" title="Dilihat"></i>';
+                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 text-[10px]" title="Dibaca"></i>';
               }
             });
             if (updated) {
@@ -3262,10 +3328,77 @@
       setCustomerActiveNav('home');
     }
 
+    // Photo Chat State & Compression Helper
+    let selectedChatPhotoDataUrl = null;
+
+    function compressChatImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerChatCamera() {
+      document.getElementById('chatCameraInput').click();
+    }
+
+    function triggerChatGallery() {
+      document.getElementById('chatFileInput').click();
+    }
+
+    function handleChatImagePicked(input) {
+      if (input.files && input.files[0]) {
+        compressChatImage(input.files[0], (dataUrl) => {
+          selectedChatPhotoDataUrl = dataUrl;
+          document.getElementById('chatPhotoPreviewImg').src = dataUrl;
+          document.getElementById('chatPhotoPreviewBar').classList.remove('hidden');
+          document.getElementById('chatInputText').focus();
+        });
+        input.value = '';
+      }
+    }
+
+    function cancelChatPhotoSelection() {
+      selectedChatPhotoDataUrl = null;
+      document.getElementById('chatPhotoPreviewBar').classList.add('hidden');
+      document.getElementById('chatPhotoPreviewImg').src = '';
+    }
+
+    function viewChatPhoto(dataUrl) {
+      document.getElementById('chatViewerFullImage').src = dataUrl;
+      document.getElementById('chatImageViewerModal').classList.remove('hidden');
+    }
+
+    function closeChatImageViewer() {
+      document.getElementById('chatImageViewerModal').classList.add('hidden');
+    }
+
     function sendChatMessage() {
       const input = document.getElementById('chatInputText');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !selectedChatPhotoDataUrl) return;
 
       const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
       const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
@@ -3274,34 +3407,58 @@
         orderId: orderId,
         senderName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
         senderRole: 'customer',
-        text,
+        text: text,
+        image: selectedChatPhotoDataUrl || null,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        status: 'sent'
+        status: 'sent' // Checklist 1: belum terkirim / baru dikirim pengirim
       };
       appendChatMessage(msg, true);
       saveChatMessageToStorage(orderId, msg);
       broadcastOrderEvent('CHAT_MESSAGE', msg);
       input.value = '';
+      cancelChatPhotoSelection();
     }
 
     function appendChatMessage(msg, autoScroll = true) {
       const list = document.getElementById('chatMessageList');
       if (!list) return;
       const isMe = msg.senderRole === 'customer';
+
+      let checkIconHtml = '';
+      if (isMe) {
+        if (msg.status === 'read') {
+          // Checklist 2 warna hijau (dibaca oleh lawan chatnya)
+          checkIconHtml = '<i class="fa-solid fa-check-double text-emerald-400 text-[10px]" title="Dibaca"></i>';
+        } else if (msg.status === 'delivered') {
+          // Checklist 2 terkirim (sudah sampai di perangkat lawan)
+          checkIconHtml = '<i class="fa-solid fa-check-double text-slate-300 text-[10px]" title="Terkirim"></i>';
+        } else {
+          // Checklist 1 belum terkirim (baru dikirim pengirim)
+          checkIconHtml = '<i class="fa-solid fa-check text-slate-300 text-[10px]" title="Belum Terkirim"></i>';
+        }
+      }
+
       const checkIcon = isMe ? `
         <span id="check-${msg.id}" class="inline-flex items-center ml-1">
-          ${msg.status === 'read' 
-            ? '<i class="fa-solid fa-check-double text-sky-200 text-[10px]" title="Dilihat"></i>' 
-            : '<i class="fa-solid fa-check text-emerald-200 text-[10px]" title="Terkirim"></i>'}
+          ${checkIconHtml}
         </span>
       ` : '';
+
+      const imageHtml = msg.image ? `
+        <div class="mb-1.5 overflow-hidden rounded-xl border border-white/20 cursor-pointer shadow-sm active:scale-95 transition" onclick="viewChatPhoto('${msg.image}')">
+          <img src="${msg.image}" class="w-full max-h-56 object-cover rounded-xl hover:opacity-90 transition" alt="Foto Chat">
+        </div>
+      ` : '';
+
+      const textHtml = msg.text ? `<div class="break-words text-xs leading-relaxed">${msg.text}</div>` : '';
 
       const div = document.createElement('div');
       div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
       div.innerHTML = `
-        <div class="max-w-[75%] p-2.5 rounded-2xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none shadow' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'}">
+        <div class="max-w-[80%] p-2.5 rounded-2xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none shadow' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'}">
           <div class="text-[10px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} font-semibold mb-0.5">${msg.senderName}</div>
-          <div class="break-words text-xs leading-relaxed">${msg.text}</div>
+          ${imageHtml}
+          ${textHtml}
           <div class="text-[9px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} flex items-center justify-end space-x-1 mt-1">
             <span>${msg.timestamp}</span>
             ${checkIcon}

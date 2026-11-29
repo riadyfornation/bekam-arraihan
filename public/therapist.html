@@ -169,11 +169,11 @@
         </div>
 
         <!-- Navigation Map with Live Satellite & Bright Street View Controls -->
-        <div class="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-md">
+        <div class="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-md isolate z-0">
           <div id="navMap"></div>
           
           <!-- Floating Map Mode Switcher -->
-          <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/20 shadow-xl space-x-1">
+          <div class="absolute top-2.5 right-2.5 z-10 flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/20 shadow-xl space-x-1">
             <button id="btnThStreetMode" onclick="setTherapistMapMode('street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang & Jelas">
               <i class="fa-solid fa-map"></i>
               <span>Jalan</span>
@@ -188,7 +188,7 @@
           </div>
 
           <!-- Floating ETA & Live Distance for Therapist -->
-          <div id="thLiveEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-slate-900/95 backdrop-blur-md px-3 py-2 rounded-xl border border-emerald-500/40 shadow-xl flex items-center justify-between text-white">
+          <div id="thLiveEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-10 bg-slate-900/95 backdrop-blur-md px-3 py-2 rounded-xl border border-emerald-500/40 shadow-xl flex items-center justify-between text-white">
             <div class="flex items-center space-x-2">
               <i class="fa-solid fa-motorcycle text-emerald-400"></i>
               <div>
@@ -452,7 +452,7 @@
     </nav>
 
     <!-- FULLSCREEN INCOMING ORDER PING (ICONIC GOJEK DRIVER BID SCREEN) -->
-    <div id="incomingBidOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white animate-fade-in">
+    <div id="incomingBidOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white animate-fade-in">
       
       <!-- Top Bar of Bid Screen -->
       <div class="flex items-center justify-between">
@@ -532,7 +532,7 @@
     </div>
 
     <!-- MODAL: WITHDRAW INSTANT PAYOUT -->
-    <div id="withdrawModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 text-xs">
+    <div id="withdrawModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
           <h3 class="text-sm font-bold text-white">Tarik Saldo Instan (Disbursement)</h3>
@@ -558,7 +558,7 @@
     </div>
 
     <!-- MODAL: PARTNER CHAT -->
-    <div id="partnerChatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="partnerChatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[80vh] border border-slate-800">
         <div class="p-3.5 bg-slate-850 text-white flex items-center justify-between border-b border-slate-800">
           <div class="flex items-center space-x-2">
@@ -577,17 +577,54 @@
           <div class="text-center text-[10px] text-slate-500">Panggilan dan chat ini menggunakan nomor virtual aman</div>
         </div>
 
+        <!-- Preview Foto Sebelum Dikirim (Terapis) -->
+        <div id="partnerChatPhotoPreviewBar" class="hidden px-4 py-2 bg-slate-800 border-t border-slate-750 flex items-center justify-between">
+          <div class="flex items-center space-x-2 overflow-hidden">
+            <img id="partnerChatPhotoPreviewImg" src="" class="w-12 h-12 rounded-lg object-cover border border-slate-700 shadow-sm">
+            <span class="text-[11px] text-slate-300 font-semibold truncate" id="partnerChatPhotoPreviewLabel">Foto siap dikirim...</span>
+          </div>
+          <button onclick="cancelPartnerChatPhotoSelection()" class="w-6 h-6 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xs hover:bg-slate-600 transition" title="Batal Foto">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
         <div class="p-3 bg-slate-850 border-t border-slate-800 flex items-center space-x-2">
-          <input type="text" id="partnerChatInput" placeholder="Ketik pesan ke pasien..." class="flex-1 bg-slate-800 border border-slate-750 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
-          <button onclick="sendPartnerChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs">
+          <!-- Tombol Kamera & Galeri File -->
+          <button onclick="triggerPartnerChatCamera()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0" title="Ambil Foto Kamera">
+            <i class="fa-solid fa-camera"></i>
+          </button>
+          <button onclick="triggerPartnerChatGallery()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0" title="Pilih Foto dari Galeri / File">
+            <i class="fa-solid fa-image"></i>
+          </button>
+
+          <!-- Hidden File Inputs -->
+          <input type="file" id="partnerChatFileInput" accept="image/*" class="hidden" onchange="handlePartnerChatImagePicked(this)">
+          <input type="file" id="partnerChatCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handlePartnerChatImagePicked(this)">
+
+          <input type="text" id="partnerChatInput" placeholder="Ketik pesan atau keterangan foto..." class="flex-1 bg-slate-800 border border-slate-750 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+          <button onclick="sendPartnerChatMessage()" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs shadow-md shrink-0 active:scale-95 transition">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
         </div>
       </div>
     </div>
 
+    <!-- MODAL: FULLSCREEN PHOTO VIEWER (TERAPIS) -->
+    <div id="partnerChatImageViewerModal" class="fixed inset-0 bg-black/95 z-[200] hidden flex flex-col justify-between p-4" onclick="closePartnerChatImageViewer()">
+      <div class="flex justify-between items-center text-white pb-2">
+        <span class="text-xs text-slate-300 font-semibold"><i class="fa-solid fa-image mr-1.5 text-emerald-400"></i>Foto Terlampir</span>
+        <button onclick="closePartnerChatImageViewer()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flex-1 flex items-center justify-center p-2">
+        <img id="partnerChatViewerFullImage" src="" class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl">
+      </div>
+      <div class="text-center text-[11px] text-slate-400 py-2" id="partnerChatViewerCaption">Klik di mana saja untuk menutup</div>
+    </div>
+
     <!-- MODAL: PROFIL MITRA, BIODATA, STPT DINKES & LEGALITAS PRAKTIK -->
-    <div id="therapistProfileModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="therapistProfileModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <!-- Header -->
         <div class="p-4 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
@@ -759,7 +796,7 @@
     </div>
 
     <!-- MODAL: PARTNER MASKED VOICE CALL (TELEPON AMAN PASIEN) -->
-    <div id="partnerVoiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+    <div id="partnerVoiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
       <div class="flex items-center justify-between text-xs text-slate-400">
         <span class="flex items-center space-x-1.5 text-emerald-400">
           <i class="fa-solid fa-shield-halved"></i>
@@ -798,7 +835,7 @@
     </div>
 
     <!-- MODAL: PARTNER INCOMING VOIP CALL (PANGGILAN DARI PASIEN) -->
-    <div id="partnerIncomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+    <div id="partnerIncomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
       <div class="flex items-center justify-between text-xs text-slate-400">
         <span class="flex items-center space-x-1.5 text-blue-400">
           <i class="fa-solid fa-phone-volume animate-bounce"></i>
@@ -835,7 +872,7 @@
     </div>
 
     <!-- FLOATING CHAT NOTIFICATION TOAST (TERAPIS) -->
-    <div id="partnerFloatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-50 transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
+    <div id="partnerFloatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-[100] transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
       <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-1" onclick="openPartnerChatFromToast()">
         <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
           <i class="fa-solid fa-comment-dots text-sm"></i>
@@ -851,7 +888,7 @@
     </div>
 
     <!-- MODAL: ACTION CAMERA IN-SESSION (FOTO TINDAKAN TERAPI BERLANGSUNG) -->
-    <div id="actionCameraModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex flex-col justify-between p-4 sm:p-6 text-white text-xs">
+    <div id="actionCameraModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-4 sm:p-6 text-white text-xs">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
@@ -897,7 +934,7 @@
     </div>
 
     <!-- MODAL: RESCHEDULE (ATUR JADWAL ULANG KEDATANGAN) -->
-    <div id="rescheduleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="rescheduleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
           <div class="flex items-center space-x-2">
@@ -946,7 +983,7 @@
     </div>
 
     <!-- MODAL: RATE PATIENT (ULASAN & RATING BALIK MITRA KE PASIEN) -->
-    <div id="ratePatientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="ratePatientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl text-center">
         <div class="space-y-1">
           <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mx-auto shadow-inner">
@@ -982,7 +1019,7 @@
     </div>
 
     <!-- MODAL: PATIENT HISTORY & MEDICAL RECORDS -->
-    <div id="patientHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="patientHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1040,7 +1077,7 @@
     </div>
 
     <!-- MODAL: PERFORMANCE DASHBOARD & MISSIONS -->
-    <div id="performanceModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="performanceModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1116,7 +1153,7 @@
     </div>
 
     <!-- MODAL: THERAPIST AUTH (MASUK / DAFTAR MITRA BARU / RESET SANDI) -->
-    <div id="therapistAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="therapistAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1456,33 +1493,62 @@
           appendPartnerChatMessage(payload);
           const orderId = payload.orderId || (activeBooking ? activeBooking.id : 'ORD-DEFAULT');
           saveChatMessageToStorage(orderId, payload);
+
+          // 1. Beritahu pengirim bahwa pesan telah sampai/terkirim di HP terapis (Checklist 2)
+          broadcastOrderEvent('CHAT_DELIVERED', {
+            orderId: orderId,
+            messageId: payload.id,
+            deliveredTo: 'therapist'
+          });
+
           const chatModal = document.getElementById('partnerChatModal');
           if (chatModal && !chatModal.classList.contains('hidden')) {
-            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua (✓✓)
+            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua warna hijau (✓✓ dibaca lawan)
             broadcastOrderEvent('CHAT_READ_RECEIPT', {
               orderId: orderId,
+              messageId: payload.id,
               readBy: 'therapist'
             });
           } else {
             // Chat modal belum dibuka: bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playPartnerChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.text || 'Mengirim pesan');
+            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
           }
         }
-      } else if (event === 'CHAT_READ_RECEIPT') {
-        if (payload && payload.readBy !== 'therapist') {
-          // Pasien telah membaca pesan terapis -> ubah centang 1 (✓) jadi centang 2 biru (✓✓)
+      } else if (event === 'CHAT_DELIVERED') {
+        if (payload && payload.deliveredTo !== 'therapist') {
+          // Pesan terapis telah terkirim/masuk di HP pasien -> ubah checklist 1 jadi checklist 2 (abu-abu)
           const orderId = payload.orderId || (activeBooking ? activeBooking.id : null);
           if (orderId) {
             const msgs = getStoredChatMessages(orderId);
             let updated = false;
             msgs.forEach(m => {
-              if (m.senderRole === 'therapist' && m.status !== 'read') {
+              if (m.senderRole === 'therapist' && (!payload.messageId || m.id === payload.messageId) && m.status !== 'read') {
+                m.status = 'delivered';
+                updated = true;
+                const el = document.getElementById('th-check-' + m.id);
+                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-slate-300 text-[10px]" title="Terkirim"></i>';
+              }
+            });
+            if (updated) {
+              localStorage.setItem(STORAGE_KEY_CHAT_PREFIX + orderId, JSON.stringify(msgs));
+            }
+          }
+        }
+      } else if (event === 'CHAT_READ_RECEIPT') {
+        if (payload && payload.readBy !== 'therapist') {
+          // Pasien telah membaca pesan terapis -> ubah centang jadi checklist 2 warna hijau (dibaca oleh lawan chatnya)
+          const orderId = payload.orderId || (activeBooking ? activeBooking.id : null);
+          if (orderId) {
+            const msgs = getStoredChatMessages(orderId);
+            let updated = false;
+            msgs.forEach(m => {
+              if (m.senderRole === 'therapist') {
                 m.status = 'read';
                 updated = true;
                 const el = document.getElementById('th-check-' + m.id);
-                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-sky-300 text-[10px]" title="Dilihat"></i>';
+                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 text-[10px]" title="Dibaca"></i>';
               }
             });
             if (updated) {
@@ -3000,10 +3066,77 @@
       document.getElementById('partnerChatModal').classList.add('hidden');
     }
 
+    // Photo Chat State & Compression Helper (Terapis)
+    let selectedPartnerChatPhotoDataUrl = null;
+
+    function compressPartnerChatImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerPartnerChatCamera() {
+      document.getElementById('partnerChatCameraInput').click();
+    }
+
+    function triggerPartnerChatGallery() {
+      document.getElementById('partnerChatFileInput').click();
+    }
+
+    function handlePartnerChatImagePicked(input) {
+      if (input.files && input.files[0]) {
+        compressPartnerChatImage(input.files[0], (dataUrl) => {
+          selectedPartnerChatPhotoDataUrl = dataUrl;
+          document.getElementById('partnerChatPhotoPreviewImg').src = dataUrl;
+          document.getElementById('partnerChatPhotoPreviewBar').classList.remove('hidden');
+          document.getElementById('partnerChatInput').focus();
+        });
+        input.value = '';
+      }
+    }
+
+    function cancelPartnerChatPhotoSelection() {
+      selectedPartnerChatPhotoDataUrl = null;
+      document.getElementById('partnerChatPhotoPreviewBar').classList.add('hidden');
+      document.getElementById('partnerChatPhotoPreviewImg').src = '';
+    }
+
+    function viewPartnerChatPhoto(dataUrl) {
+      document.getElementById('partnerChatViewerFullImage').src = dataUrl;
+      document.getElementById('partnerChatImageViewerModal').classList.remove('hidden');
+    }
+
+    function closePartnerChatImageViewer() {
+      document.getElementById('partnerChatImageViewerModal').classList.add('hidden');
+    }
+
     function sendPartnerChatMessage() {
       const input = document.getElementById('partnerChatInput');
       const text = input.value.trim();
-      if (!text) return;
+      if (!text && !selectedPartnerChatPhotoDataUrl) return;
 
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
       const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
@@ -3012,9 +3145,10 @@
         orderId: orderId,
         senderRole: 'therapist',
         senderName: (DEFAULT_PROFILE.name || 'Ust. Ahmad Fauzan') + ' (Terapis)',
-        text,
+        text: text,
+        image: selectedPartnerChatPhotoDataUrl || null,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        status: 'sent'
+        status: 'sent' // Checklist 1: belum terkirim / baru dikirim pengirim
       };
 
       appendPartnerChatMessage(msg);
@@ -3031,26 +3165,49 @@
       }
 
       input.value = '';
+      cancelPartnerChatPhotoSelection();
     }
 
     function appendPartnerChatMessage(msg) {
       const list = document.getElementById('partnerChatMessageList');
       if (!list) return;
       const isMe = msg.senderRole === 'therapist';
+
+      let checkIconHtml = '';
+      if (isMe) {
+        if (msg.status === 'read') {
+          // Checklist 2 warna hijau (dibaca oleh lawan chatnya)
+          checkIconHtml = '<i class="fa-solid fa-check-double text-emerald-400 text-[10px]" title="Dibaca"></i>';
+        } else if (msg.status === 'delivered') {
+          // Checklist 2 terkirim (sudah sampai di perangkat lawan)
+          checkIconHtml = '<i class="fa-solid fa-check-double text-slate-300 text-[10px]" title="Terkirim"></i>';
+        } else {
+          // Checklist 1 belum terkirim (baru dikirim pengirim)
+          checkIconHtml = '<i class="fa-solid fa-check text-slate-300 text-[10px]" title="Belum Terkirim"></i>';
+        }
+      }
+
       const checkIcon = isMe ? `
         <span id="th-check-${msg.id}" class="inline-flex items-center ml-1">
-          ${msg.status === 'read' 
-            ? '<i class="fa-solid fa-check-double text-sky-300 text-[10px]" title="Dilihat"></i>' 
-            : '<i class="fa-solid fa-check text-emerald-200 text-[10px]" title="Terkirim"></i>'}
+          ${checkIconHtml}
         </span>
       ` : '';
+
+      const imageHtml = msg.image ? `
+        <div class="mb-1.5 overflow-hidden rounded-xl border border-white/20 cursor-pointer shadow-sm active:scale-95 transition" onclick="viewPartnerChatPhoto('${msg.image}')">
+          <img src="${msg.image}" class="w-full max-h-56 object-cover rounded-xl hover:opacity-90 transition" alt="Foto Chat">
+        </div>
+      ` : '';
+
+      const textHtml = msg.text ? `<div class="break-words text-xs leading-relaxed">${msg.text}</div>` : '';
 
       const div = document.createElement('div');
       div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
       div.innerHTML = `
-        <div class="max-w-[75%] p-2 rounded-xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none shadow' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-bl-none'}">
+        <div class="max-w-[80%] p-2 rounded-xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none shadow' : 'bg-slate-800 text-slate-200 border border-slate-700 rounded-bl-none'}">
           <div class="text-[9px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} font-semibold mb-0.5">${msg.senderName}</div>
-          <div class="break-words text-xs leading-relaxed">${msg.text}</div>
+          ${imageHtml}
+          ${textHtml}
           <div class="text-[9px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} flex items-center justify-end space-x-1 mt-1">
             <span>${msg.timestamp}</span>
             ${checkIcon}

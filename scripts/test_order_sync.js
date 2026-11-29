@@ -38,13 +38,27 @@ const checks = [
   { name: 'Therapist Google Maps Navigation Route Link', file: thHtml, regex: /google\.com\/maps\/dir\/\?api=1/ },
   { name: 'Therapist Web Audio Alarm Ringtone Fallback', file: thHtml, regex: /playDriverDispatchAlarm/ },
 
-  // Chat Checkmarks (✓ checklist 1 sent & ✓✓ checklist 2 read) & Read Receipts
-  { name: 'Customer Chat Sent (✓) and Read (✓✓) Checkmark Render', file: custHtml, regex: /fa-check-double.*text-sky-200/ },
+  // Chat Checkmarks (✓ checklist 1 sent & ✓✓ checklist 2 green when read) & Read Receipts
+  { name: 'Customer Chat Checklist 2 Hijau (read by partner)', file: custHtml, regex: /fa-check-double.*text-emerald-400/ },
+  { name: 'Customer Chat Delivery Acknowledgment', file: custHtml, regex: /event === 'CHAT_DELIVERED'/ },
   { name: 'Customer Chat Read Receipt Emission', file: custHtml, regex: /broadcastOrderEvent\('CHAT_READ_RECEIPT'/ },
   { name: 'Customer Chat Read Receipt Event Handler', file: custHtml, regex: /event === 'CHAT_READ_RECEIPT'/ },
-  { name: 'Therapist Chat Sent (✓) and Read (✓✓) Checkmark Render', file: thHtml, regex: /fa-check-double.*text-sky-300/ },
+  { name: 'Therapist Chat Checklist 2 Hijau (read by partner)', file: thHtml, regex: /fa-check-double.*text-emerald-400/ },
+  { name: 'Therapist Chat Delivery Acknowledgment', file: thHtml, regex: /event === 'CHAT_DELIVERED'/ },
   { name: 'Therapist Chat Read Receipt Emission', file: thHtml, regex: /broadcastOrderEvent\('CHAT_READ_RECEIPT'/ },
   { name: 'Therapist Chat Read Receipt Event Handler', file: thHtml, regex: /event === 'CHAT_READ_RECEIPT'/ },
+
+  // Chat Photo Sending (Camera & File Gallery)
+  { name: 'Customer Chat Camera Trigger', file: custHtml, regex: /triggerChatCamera\(\)/ },
+  { name: 'Customer Chat Gallery Trigger', file: custHtml, regex: /triggerChatGallery\(\)/ },
+  { name: 'Customer Chat Image Viewer Modal', file: custHtml, regex: /id="chatImageViewerModal"/ },
+  { name: 'Therapist Chat Camera Trigger', file: thHtml, regex: /triggerPartnerChatCamera\(\)/ },
+  { name: 'Therapist Chat Gallery Trigger', file: thHtml, regex: /triggerPartnerChatGallery\(\)/ },
+  { name: 'Therapist Chat Image Viewer Modal', file: thHtml, regex: /id="partnerChatImageViewerModal"/ },
+
+  // Map Container Stacking Context Isolation
+  { name: 'Therapist Map Container Isolation', file: thHtml, regex: /isolate[\s\S]*?id="navMap"/ },
+  { name: 'Customer Tracking Map Container Isolation', file: custHtml, regex: /isolate[\s\S]*?id="trackingMap"/ },
 
   // In-App Chat Audio Chime & Floating Toast Notifications
   { name: 'Customer Web Audio Chat Chime Notification', file: custHtml, regex: /function playChatMessageChime\(\)/ },
