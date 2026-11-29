@@ -74,7 +74,20 @@ const checks = [
   { name: 'Therapist Chat In-Header VoIP Phone Button', file: thHtml, regex: /startVoiceCallFromTherapist\(\)/ },
   { name: 'Therapist Incoming VoIP Call Modal', file: thHtml, regex: /id="partnerIncomingVoipCallModal"/ },
   { name: 'Therapist VoIP Ringtone & Dial Tone Synthesizer', file: thHtml, regex: /function startPartnerDialingTone\(\)/ },
-  { name: 'Therapist VoIP Call Signaling Handlers', file: thHtml, regex: /event === 'VOICE_CALL_REQUEST'/ }
+  { name: 'Therapist VoIP Call Signaling Handlers', file: thHtml, regex: /event === 'VOICE_CALL_REQUEST'/ },
+
+  // Role Switching & Cross-Links (Without iOS Popup Blank Failures)
+  { name: 'Therapist Direct Link to Customer in Same Tab', file: thHtml, regex: /<a href="customer\.html"[^>]*title="Buka Aplikasi Pasien/ },
+  { name: 'Customer Direct Link to Therapist in Same Tab', file: custHtml, regex: /<a href="therapist\.html"[^>]*title="Buka Portal Mitra/ },
+
+  // Therapist Online/Offline Confirmation Popup & Genuine Network Disconnect
+  { name: 'Therapist Offline Confirmation Modal', file: thHtml, regex: /id="offlineConfirmModal"/ },
+  { name: 'Therapist Offline Confirmation Function', file: thHtml, regex: /function confirmGoOffline\(\)/ },
+  { name: 'Therapist Network Disconnect on Offline', file: thHtml, regex: /cloudEventSource\.close\(\)[\s\S]*?cloudEventSource = null/ },
+  { name: 'Therapist Status Online Broadcast', file: thHtml, regex: /broadcastOrderEvent\('THERAPIST_ONLINE_STATUS'/ },
+  { name: 'Therapist Standby UI Mode Offline Indicator', file: thHtml, regex: /function updateStandbyCardUI\(\)/ },
+  { name: 'Customer Therapist Online Status Listener', file: custHtml, regex: /event === 'THERAPIST_ONLINE_STATUS'/ },
+  { name: 'Customer Dynamic Arrival Status Update', file: custHtml, regex: /activeOrderTitle[\s\S]*?TERAPIS TELAH TIBA/ }
 ];
 
 let failed = 0;

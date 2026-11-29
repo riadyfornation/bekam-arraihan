@@ -86,7 +86,7 @@
 
         <!-- Big Online / Offline Toggle Switch & Role Switch -->
         <div class="flex items-center space-x-2">
-          <a href="/customer.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-[10px] font-bold flex items-center space-x-1 border border-slate-700 transition" title="Buka Aplikasi Pasien (Pesan Terapi)">
+          <a href="customer.html" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 text-[10px] font-bold flex items-center space-x-1 border border-slate-700 transition" title="Buka Aplikasi Pasien (Pesan Terapi)">
             <i class="fa-solid fa-hospital-user text-emerald-400"></i>
             <span>Pasien</span>
           </a>
@@ -115,7 +115,7 @@
     </header>
 
     <!-- Scrollable Body -->
-    <main class="flex-1 overflow-y-auto p-4 space-y-4 pb-24">
+    <main class="flex-1 overflow-y-auto p-4 space-y-4 pb-36">
 
       <!-- Driver Wallet & Instant Payout Card -->
       <div class="bg-gradient-to-br from-slate-800 to-slate-850 p-4 rounded-2xl border border-slate-750 shadow-lg space-y-3">
@@ -367,22 +367,22 @@
 
         <!-- Main Gojek Driver Radar Card -->
         <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-850 to-slate-900 border border-slate-750 text-center space-y-4 shadow-xl">
-          <!-- Concentric Radar Animation -->
-          <div class="relative w-28 h-28 mx-auto flex items-center justify-center my-1 cursor-pointer" onclick="simulateIncomingOrder()" title="Ketuk untuk tes order masuk">
-            <div class="absolute w-full h-full rounded-full border border-emerald-500/30 animate-ping" style="animation-duration: 2.5s"></div>
-            <div class="absolute w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/40"></div>
-            <div class="w-12 h-12 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 z-10 hover:scale-110 active:scale-95 transition-transform">
+          <!-- Concentric Radar Animation / Status Indicator -->
+          <div id="standbyRadarAnimContainer" class="relative w-28 h-28 mx-auto flex items-center justify-center my-1 cursor-pointer" onclick="toggleOnlineStatus()" title="Ketuk untuk ubah status online / offline">
+            <div id="radarPingRing" class="absolute w-full h-full rounded-full border border-emerald-500/30 animate-ping" style="animation-duration: 2.5s"></div>
+            <div id="radarGlowRing" class="absolute w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/40"></div>
+            <div id="radarCenterIcon" class="w-12 h-12 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 z-10 hover:scale-110 active:scale-95 transition-transform">
               <i class="fa-solid fa-satellite-dish animate-pulse"></i>
             </div>
           </div>
 
           <div>
-            <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold tracking-wide mb-1">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>GEO-MATCHING RADAR AKTIF</span>
+            <div id="radarStatusBadge" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold tracking-wide mb-1">
+              <span id="radarStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="radarStatusBadgeText">GEO-MATCHING RADAR AKTIF</span>
             </div>
-            <h3 class="text-sm font-black text-white">Mitra Siaga: Memindai Pasien Terdekat</h3>
-            <p class="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+            <h3 id="radarStatusTitle" class="text-sm font-black text-white">Mitra Siaga: Memindai Pasien Terdekat</h3>
+            <p id="radarStatusDesc" class="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
               Sistem Gojek geo-matching memindai pesanan sesuai kriteria gender syar'i dan sertifikasi STPT Anda.
             </p>
           </div>
@@ -421,7 +421,7 @@
               <span>🔔 Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
             </button>
 
-            <a href="/customer.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 active:scale-95 transition-all">
+            <a href="customer.html" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 active:scale-95 transition-all">
               <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
               <span>Buka Aplikasi Pasien (Pesan Terapi Baru)</span>
             </a>
@@ -529,6 +529,29 @@
         </button>
       </div>
 
+    </div>
+
+    <!-- MODAL: OFFLINE CONFIRMATION POPUP -->
+    <div id="offlineConfirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 text-xs">
+      <div class="bg-slate-900 border border-slate-700/80 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+        <div class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
+          <i class="fa-solid fa-power-off text-rose-400"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="text-base font-extrabold text-white">Yakin Ingin Offline?</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Saat offline, Anda akan <strong class="text-rose-400 font-bold">terputus dari jaringan order</strong> dan tidak dapat menerima panggilan atau pesanan terapi baru dari pasien di sekitar Anda.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button onclick="closeOfflineConfirmModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 font-bold text-xs border border-slate-700 transition">
+            Batal (Tetap Online)
+          </button>
+          <button onclick="confirmGoOffline()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-lg shadow-rose-900/30 transition">
+            Ya, Masuk Offline
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL: WITHDRAW INSTANT PAYOUT -->
@@ -1472,6 +1495,11 @@
     function handleRealtimeOrderEvent(event, payload) {
       console.log('[Therapist Realtime Event]', event, payload);
 
+      if (!isOnline && (event === 'NEW_ORDER_DISPATCH' || event === 'ORDER_ASSIGNED_AUTO')) {
+        console.log('[Therapist Offline] Order event ignored because therapist is offline');
+        return;
+      }
+
       if (event === 'NEW_ORDER_DISPATCH') {
         const order = payload || getSharedActiveOrder();
         if (order) showIncomingOrderBid(order);
@@ -1718,6 +1746,10 @@
     }
 
     function simulateIncomingOrder() {
+      if (!isOnline) {
+        alert('Status Mitra Anda saat ini sedang OFFLINE (Istirahat).\nAktifkan tombol ONLINE di kanan atas untuk mulai menerima dan memindai pesanan pasien.');
+        return;
+      }
       unlockAudioContext();
 
       const sampleNames = ['Bpk. Hendra Wijaya', 'Ibu Ratna Juwita', 'Bpk. Dimas Pratama', 'Ibu Nurul Aini'];
@@ -1795,6 +1827,7 @@
 
     // Cloud Edge Polling Fallback (for separate device / browser synchronization)
     async function pollCloudBookings() {
+      if (!isOnline) return;
       try {
         const res = await fetch('/api/bookings?therapistId=' + therapistId).then(r => r.json());
         if (res.success && res.data && res.data.length > 0) {
@@ -1810,12 +1843,22 @@
     setInterval(pollCloudBookings, 4000);
 
     document.addEventListener('DOMContentLoaded', () => {
+      const savedStatus = localStorage.getItem('bekam_therapist_online_status');
+      if (savedStatus !== null) {
+        isOnline = (savedStatus === 'true');
+      }
       loadTherapistProfileFromStorage();
-      connectWebSocket();
+      if (isOnline) {
+        connectWebSocket();
+      }
       fetchTherapistProfile();
       checkSharedActiveOrder();
       initRealtimeSync();
-      initCloudRealtime();
+      if (isOnline) {
+        initCloudRealtime();
+      }
+      updateOnlineToggleUI();
+      updateStandbyCardUI();
       requestRealTherapistGpsLocation(false);
     });
 
@@ -1972,22 +2015,118 @@
           document.getElementById('displayEarningWallet').innerText = `Rp ${th.wallets.earningWallet.toLocaleString('id-ID')}`;
           document.getElementById('displayCashWallet').innerText = `Rp ${th.wallets.cashWallet.toLocaleString('id-ID')}`;
           document.getElementById('metricAcceptRate').innerText = `${th.acceptanceRate}%`;
-          isOnline = th.isOnline;
+          const savedStatus = localStorage.getItem('bekam_therapist_online_status');
+          if (savedStatus !== null) {
+            isOnline = (savedStatus === 'true');
+          } else {
+            isOnline = th.isOnline;
+          }
           updateOnlineToggleUI();
+          updateStandbyCardUI();
         }
       } catch (err) {
         console.error(err);
       }
     }
 
+    function openOfflineConfirmModal() {
+      const modal = document.getElementById('offlineConfirmModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeOfflineConfirmModal() {
+      const modal = document.getElementById('offlineConfirmModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     function toggleOnlineStatus() {
-      isOnline = !isOnline;
+      if (isOnline) {
+        // Terapis sedang ONLINE, munculkan popup konfirmasi untuk masuk mode offline
+        openOfflineConfirmModal();
+      } else {
+        // Terapis sedang OFFLINE, langsung aktifkan ONLINE & sambungkan ke jaringan
+        goOnline();
+      }
+    }
+
+    function confirmGoOffline() {
+      closeOfflineConfirmModal();
+      goOffline();
+    }
+
+    function goOffline() {
+      isOnline = false;
+      localStorage.setItem('bekam_therapist_online_status', 'false');
+
+      // 1. Putuskan sambungan EventSource Cloud SSE (tidak terkoneksi dalam jaringan)
+      if (cloudEventSource) {
+        try { cloudEventSource.close(); } catch (e) {}
+        cloudEventSource = null;
+        console.log('[Therapist Network] EventSource disconnected (Mode Offline Aktif)');
+      }
+
+      // 2. Putuskan koneksi WebSocket jika terhubung
+      if (ws) {
+        try { ws.close(); } catch (e) {}
+        ws = null;
+        console.log('[Therapist Network] WebSocket closed (Mode Offline Aktif)');
+      }
+
+      // 3. Hentikan pemantauan GPS jika berjalan
+      if (gpsWatchId && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {}
+        gpsWatchId = null;
+      }
+
+      // 4. Update UI Header & Standby Card
+      updateOnlineToggleUI();
+      updateStandbyCardUI();
+
+      // 5. Broadcast status offline ke jaringan Cloud Pub/Sub & API backend
+      broadcastOrderEvent('THERAPIST_ONLINE_STATUS', {
+        therapistId,
+        therapistName: DEFAULT_PROFILE.name,
+        isOnline: false,
+        timestamp: new Date().toISOString()
+      });
+
       fetch(`/api/therapists/${therapistId}/toggle-online`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isOnline })
-      });
+        body: JSON.stringify({ isOnline: false })
+      }).catch(() => {});
+    }
+
+    function goOnline() {
+      isOnline = true;
+      localStorage.setItem('bekam_therapist_online_status', 'true');
+
+      // 1. Sambungkan kembali ke jaringan SSE Cloud Dispatch
+      initCloudRealtime();
+
+      // 2. Sambungkan kembali WebSocket
+      connectWebSocket();
+
+      // 3. Minta posisi GPS real
+      requestRealTherapistGpsLocation(false);
+
+      // 4. Update UI Header & Standby Card
       updateOnlineToggleUI();
+      updateStandbyCardUI();
+
+      // 5. Broadcast status online ke jaringan Cloud Pub/Sub & API backend
+      broadcastOrderEvent('THERAPIST_ONLINE_STATUS', {
+        therapistId,
+        therapistName: DEFAULT_PROFILE.name,
+        isOnline: true,
+        timestamp: new Date().toISOString()
+      });
+
+      fetch(`/api/therapists/${therapistId}/toggle-online`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isOnline: true })
+      }).catch(() => {});
     }
 
     function updateOnlineToggleUI() {
@@ -1996,17 +2135,58 @@
       const dot = document.getElementById('headerStatusDot');
 
       if (isOnline) {
-        btn.className = 'px-4 py-2 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-700/30 flex items-center space-x-2 transition';
-        text.innerText = 'ONLINE';
-        dot.className = 'w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900 absolute bottom-0 right-0';
+        if (btn) btn.className = 'px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-700/30 flex items-center space-x-1.5 transition';
+        if (text) text.innerText = 'ONLINE';
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900 absolute bottom-0 right-0';
       } else {
-        btn.className = 'px-4 py-2 rounded-2xl bg-slate-800 text-slate-400 font-extrabold text-xs border border-slate-700 flex items-center space-x-2 transition';
-        text.innerText = 'OFFLINE';
-        dot.className = 'w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-900 absolute bottom-0 right-0';
+        if (btn) btn.className = 'px-3.5 py-2 rounded-2xl bg-slate-800 hover:bg-slate-750 text-slate-400 font-extrabold text-xs border border-slate-700 flex items-center space-x-1.5 transition';
+        if (text) text.innerText = 'OFFLINE';
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-900 absolute bottom-0 right-0';
+      }
+    }
+
+    function updateStandbyCardUI() {
+      const pingRing = document.getElementById('radarPingRing');
+      const glowRing = document.getElementById('radarGlowRing');
+      const centerIcon = document.getElementById('radarCenterIcon');
+      const badge = document.getElementById('radarStatusBadge');
+      const badgeDot = document.getElementById('radarStatusDot');
+      const badgeText = document.getElementById('radarStatusBadgeText');
+      const title = document.getElementById('radarStatusTitle');
+      const desc = document.getElementById('radarStatusDesc');
+
+      if (isOnline) {
+        if (pingRing) pingRing.className = 'absolute w-full h-full rounded-full border border-emerald-500/30 animate-ping';
+        if (glowRing) glowRing.className = 'absolute w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/40';
+        if (centerIcon) {
+          centerIcon.className = 'w-12 h-12 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/40 z-10 hover:scale-110 active:scale-95 transition-transform';
+          centerIcon.innerHTML = '<i class="fa-solid fa-satellite-dish animate-pulse"></i>';
+        }
+        if (badge) badge.className = 'inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold tracking-wide mb-1';
+        if (badgeDot) badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (badgeText) badgeText.innerText = 'GEO-MATCHING RADAR AKTIF';
+        if (title) title.innerText = 'Mitra Siaga: Memindai Pasien Terdekat';
+        if (desc) desc.innerText = "Sistem Gojek geo-matching memindai pesanan sesuai kriteria gender syar'i dan sertifikasi STPT Anda.";
+      } else {
+        if (pingRing) pingRing.className = 'hidden';
+        if (glowRing) glowRing.className = 'absolute w-20 h-20 rounded-full bg-slate-800/60 border border-slate-700/60';
+        if (centerIcon) {
+          centerIcon.className = 'w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-700 text-slate-400 flex items-center justify-center text-xl shadow-inner z-10 hover:scale-110 active:scale-95 transition-transform';
+          centerIcon.innerHTML = '<i class="fa-solid fa-power-off text-rose-400"></i>';
+        }
+        if (badge) badge.className = 'inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-[10px] font-extrabold tracking-wide mb-1';
+        if (badgeDot) badgeDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        if (badgeText) badgeText.innerText = 'MODE OFFLINE (TIDAK TERKONEKSI)';
+        if (title) title.innerText = 'Status Mitra: Offline (Istirahat)';
+        if (desc) desc.innerText = 'Anda sedang tidak terkoneksi ke jaringan order. Ketuk tombol ONLINE di kanan atas untuk mulai menerima pesanan pasien kembali.';
       }
     }
 
     function showIncomingOrderBid(orderData) {
+      if (!isOnline) {
+        console.log('[Therapist Offline] Order bid suppressed because therapist is offline');
+        return;
+      }
       if (!orderData) return;
       currentBidOrder = orderData;
 
