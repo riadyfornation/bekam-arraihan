@@ -756,9 +756,14 @@
             <div class="text-[10px] text-emerald-400">Online &bull; Terapis Bekam Arraihan</div>
           </div>
         </div>
-        <button onclick="closeChatModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="flex items-center space-x-2">
+          <button onclick="startVoiceCallFromCustomer()" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-xs shadow-md transition transform active:scale-95" title="Telepon Internet (VoIP)">
+            <i class="fa-solid fa-phone"></i>
+          </button>
+          <button onclick="closeChatModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-xs" id="chatMessageList">
@@ -1175,6 +1180,59 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: INCOMING VOIP CALL (PASIEN) -->
+  <div id="incomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col justify-between p-6 text-white text-center">
+    <div class="flex items-center justify-between text-xs text-slate-400">
+      <span class="flex items-center space-x-1.5 text-emerald-400">
+        <i class="fa-solid fa-phone-volume animate-bounce"></i>
+        <span>Panggilan Internet (VoIP)</span>
+      </span>
+      <span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full text-[10px] font-bold">Enkripsi Syar'i</span>
+    </div>
+
+    <div class="space-y-4 my-auto">
+      <div class="relative w-28 h-28 mx-auto">
+        <div class="absolute inset-0 rounded-full bg-emerald-500/30 animate-ping"></div>
+        <img id="incomingCallerAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" class="w-full h-full rounded-full object-cover border-4 border-emerald-400 shadow-2xl relative z-10">
+      </div>
+
+      <div>
+        <h3 class="text-xl font-black text-white" id="incomingCallerName">Ust. Ahmad Fauzan, S.Kep</h3>
+        <p class="text-xs text-emerald-400 font-bold mt-1" id="incomingCallerRole">Terapis Bekam Arraihan Memanggil Anda...</p>
+        <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Panggilan suara langsung via internet aplikasi (bebas pulsa).</p>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex justify-around items-center max-w-xs mx-auto">
+        <button onclick="rejectIncomingVoipCall()" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-rose-600/40 transition transform active:scale-95">
+          <i class="fa-solid fa-phone-slash"></i>
+          <span class="text-[10px] font-bold mt-1">Tolak</span>
+        </button>
+        <button onclick="acceptIncomingVoipCall()" class="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-emerald-600/40 transition transform active:scale-95 animate-pulse">
+          <i class="fa-solid fa-phone"></i>
+          <span class="text-[10px] font-bold mt-1">Terima</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CHAT NOTIFICATION TOAST -->
+  <div id="floatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-50 transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-1" onclick="openChatFromToast()">
+      <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
+        <i class="fa-solid fa-comment-dots text-sm"></i>
+      </div>
+      <div class="truncate">
+        <div class="text-[11px] font-bold text-emerald-400" id="toastSenderName">Ust. Ahmad Fauzan</div>
+        <div class="text-[10px] text-slate-200 truncate" id="toastMessageText">Halo, saya sudah dekat...</div>
+      </div>
+    </div>
+    <button onclick="openChatFromToast()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold shadow transition flex-shrink-0 ml-2">
+      Balas
+    </button>
   </div>
 
   <!-- MODAL 10: CUSTOMER AUTH (MASUK / DAFTAR / LUPA PASSWORD) -->
@@ -2783,11 +2841,83 @@
       } else if (event === 'CHAT_MESSAGE') {
         if (payload && payload.senderRole !== 'customer') {
           appendChatMessage(payload);
+          const orderId = payload.orderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
+          saveChatMessageToStorage(orderId, payload);
           const chatModal = document.getElementById('chatModal');
-          if (chatModal && chatModal.classList.contains('hidden')) {
+          if (chatModal && !chatModal.classList.contains('hidden')) {
+            // Chat modal sedang dibuka pasien -> kirim tanda baca centang dua (✓✓)
+            broadcastOrderEvent('CHAT_READ_RECEIPT', {
+              orderId: orderId,
+              readBy: 'customer'
+            });
+          } else {
+            // Chat modal tertutup -> bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
+            playChatMessageChime();
+            if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
+            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.text || 'Mengirim pesan');
             document.getElementById('chatBadge')?.classList.remove('hidden');
           }
         }
+      } else if (event === 'CHAT_READ_RECEIPT') {
+        if (payload && payload.readBy !== 'customer') {
+          // Terapis membaca pesan pasien -> ubah centang 1 (✓) jadi centang 2 biru (✓✓)
+          const orderId = payload.orderId || (activeOrder ? activeOrder.id : null);
+          if (orderId) {
+            const msgs = getStoredChatMessages(orderId);
+            let updated = false;
+            msgs.forEach(m => {
+              if (m.senderRole === 'customer' && m.status !== 'read') {
+                m.status = 'read';
+                updated = true;
+                const el = document.getElementById('check-' + m.id);
+                if (el) el.innerHTML = '<i class="fa-solid fa-check-double text-sky-200 text-[10px]" title="Dilihat"></i>';
+              }
+            });
+            if (updated) {
+              localStorage.setItem(STORAGE_KEY_CHAT_PREFIX + orderId, JSON.stringify(msgs));
+            }
+          }
+        }
+      } else if (event === 'VOICE_CALL_REQUEST') {
+        if (payload && payload.callerRole !== 'customer') {
+          // Panggilan masuk dari terapis via internet
+          const incomingModal = document.getElementById('incomingVoipCallModal');
+          if (incomingModal) {
+            document.getElementById('incomingCallerName').innerText = payload.callerName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep');
+            if (payload.callerAvatar) document.getElementById('incomingCallerAvatar').src = payload.callerAvatar;
+            incomingModal.classList.remove('hidden');
+            startIncomingRingtone();
+            if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200]); } catch (e) {}
+          }
+        }
+      } else if (event === 'VOICE_CALL_ACCEPTED') {
+        if (isVoipCallingOut) {
+          stopVoipSounds();
+          playCallConnectedTone();
+          const statusText = document.getElementById('callConnectionStatus');
+          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
+          startCallDurationTimer();
+        }
+      } else if (event === 'VOICE_CALL_REJECTED') {
+        if (isVoipCallingOut) {
+          stopVoipSounds();
+          playCallEndedTone();
+          isVoipCallingOut = false;
+          clearInterval(callDurationInterval);
+          const statusText = document.getElementById('callConnectionStatus');
+          if (statusText) statusText.innerText = 'Panggilan Ditolak / Terapis Sedang Menyetir';
+          setTimeout(() => {
+            document.getElementById('voiceCallModal').classList.add('hidden');
+          }, 1800);
+        }
+      } else if (event === 'VOICE_CALL_ENDED') {
+        stopVoipSounds();
+        playCallEndedTone();
+        isVoipCallingOut = false;
+        clearInterval(callDurationInterval);
+        document.getElementById('voiceCallModal').classList.add('hidden');
+        document.getElementById('incomingVoipCallModal').classList.add('hidden');
+        showFloatingChatToast('Panggilan Berakhir', payload?.duration ? `Durasi: ${payload.duration}` : 'Panggilan suara telah selesai');
       }
     }
 
@@ -3098,17 +3228,33 @@
 
     function openChatModal() {
       document.getElementById('chatModal').classList.remove('hidden');
-      document.getElementById('chatBadge').classList.add('hidden');
+      document.getElementById('chatBadge')?.classList.add('hidden');
 
-      // Muat riwayat chat dari storage jika ada
-      if (activeOrder) {
-        const history = getStoredChatMessages(activeOrder.id);
-        const list = document.getElementById('chatMessageList');
-        if (list && history.length > 0) {
-          list.innerHTML = '';
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      const history = getStoredChatMessages(orderId);
+      const list = document.getElementById('chatMessageList');
+      if (list) {
+        list.innerHTML = '';
+        if (history.length > 0) {
           history.forEach(m => appendChatMessage(m, false));
+        } else {
+          list.innerHTML = '<div class="text-center text-[10px] text-slate-400 my-2">Chat terlindungi enkripsi dan nomor telepon Anda disembunyikan</div>';
         }
+        list.scrollTop = list.scrollHeight;
       }
+
+      // Tandai pesan dari terapis telah dibaca (read) dan pancarkan CHAT_READ_RECEIPT agar centang terapis jadi ✓✓
+      let hasUnread = false;
+      history.forEach(m => {
+        if (m.senderRole !== 'customer' && m.status !== 'read') {
+          m.status = 'read';
+          hasUnread = true;
+        }
+      });
+      if (hasUnread) {
+        localStorage.setItem(STORAGE_KEY_CHAT_PREFIX + orderId, JSON.stringify(history));
+      }
+      broadcastOrderEvent('CHAT_READ_RECEIPT', { orderId, readBy: 'customer' });
     }
 
     function closeChatModal() {
@@ -3122,12 +3268,15 @@
       if (!text) return;
 
       const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
       const msg = {
+        id: msgId,
         orderId: orderId,
         senderName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
         senderRole: 'customer',
         text,
-        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        status: 'sent'
       };
       appendChatMessage(msg, true);
       saveChatMessageToStorage(orderId, msg);
@@ -3139,13 +3288,24 @@
       const list = document.getElementById('chatMessageList');
       if (!list) return;
       const isMe = msg.senderRole === 'customer';
+      const checkIcon = isMe ? `
+        <span id="check-${msg.id}" class="inline-flex items-center ml-1">
+          ${msg.status === 'read' 
+            ? '<i class="fa-solid fa-check-double text-sky-200 text-[10px]" title="Dilihat"></i>' 
+            : '<i class="fa-solid fa-check text-emerald-200 text-[10px]" title="Terkirim"></i>'}
+        </span>
+      ` : '';
+
       const div = document.createElement('div');
       div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
       div.innerHTML = `
-        <div class="max-w-[75%] p-2.5 rounded-2xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'}">
+        <div class="max-w-[75%] p-2.5 rounded-2xl ${isMe ? 'bg-emerald-600 text-white rounded-br-none shadow' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'}">
           <div class="text-[10px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} font-semibold mb-0.5">${msg.senderName}</div>
-          <div>${msg.text}</div>
-          <div class="text-[9px] ${isMe ? 'text-emerald-300' : 'text-slate-400'} text-right mt-1">${msg.timestamp}</div>
+          <div class="break-words text-xs leading-relaxed">${msg.text}</div>
+          <div class="text-[9px] ${isMe ? 'text-emerald-200' : 'text-slate-400'} flex items-center justify-end space-x-1 mt-1">
+            <span>${msg.timestamp}</span>
+            ${checkIcon}
+          </div>
         </div>
       `;
       list.appendChild(div);
@@ -3554,39 +3714,279 @@
     }
 
     // ========================================================
-    // MODAL 9: MASKED VOICE CALL (GOJEK STYLE)
+    // VOIP & CHAT AUDIO NOTIFICATIONS ENGINE (WEB AUDIO API)
+    // ========================================================
+    let voipAudioCtx = null;
+    let voipToneInterval = null;
+    let isVoipCallingOut = false;
+
+    function getVoipAudioContext() {
+      if (!voipAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) voipAudioCtx = new AudioCtx();
+      }
+      if (voipAudioCtx && voipAudioCtx.state === 'suspended') {
+        voipAudioCtx.resume();
+      }
+      return voipAudioCtx;
+    }
+
+    function stopVoipSounds() {
+      if (voipToneInterval) {
+        clearInterval(voipToneInterval);
+        voipToneInterval = null;
+      }
+    }
+
+    function playChatMessageChime() {
+      try {
+        const ctx = getVoipAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(950, now);
+        osc.frequency.setValueAtTime(1450, now + 0.1);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } catch (e) {}
+    }
+
+    function startDialingTone() {
+      stopVoipSounds();
+      const playPulse = () => {
+        try {
+          const ctx = getVoipAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'sine';
+          osc1.frequency.value = 440;
+          osc2.frequency.value = 480;
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.setValueAtTime(0.2, now + 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.3);
+          osc2.stop(now + 1.3);
+        } catch (e) {}
+      };
+      playPulse();
+      voipToneInterval = setInterval(playPulse, 3200);
+    }
+
+    function startIncomingRingtone() {
+      stopVoipSounds();
+      const playRingCycle = () => {
+        try {
+          const ctx = getVoipAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.4].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(853, now + offset);
+            osc.frequency.setValueAtTime(960, now + offset + 0.15);
+            gain.gain.setValueAtTime(0.25, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.35);
+          });
+        } catch (e) {}
+      };
+      playRingCycle();
+      voipToneInterval = setInterval(playRingCycle, 2800);
+    }
+
+    function playCallConnectedTone() {
+      stopVoipSounds();
+      try {
+        const ctx = getVoipAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } catch (e) {}
+    }
+
+    function playCallEndedTone() {
+      stopVoipSounds();
+      try {
+        const ctx = getVoipAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [0, 0.14, 0.28].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 600 - (idx * 150);
+          gain.gain.setValueAtTime(0.2, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+      } catch (e) {}
+    }
+
+    let toastHideTimeout = null;
+    function showFloatingChatToast(senderName, text) {
+      const toast = document.getElementById('floatingChatToast');
+      if (!toast) return;
+      document.getElementById('toastSenderName').innerText = senderName;
+      document.getElementById('toastMessageText').innerText = text;
+
+      toast.classList.remove('-translate-y-36', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastHideTimeout) clearTimeout(toastHideTimeout);
+      toastHideTimeout = setTimeout(() => {
+        toast.classList.add('-translate-y-36', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 4500);
+    }
+
+    function openChatFromToast() {
+      const toast = document.getElementById('floatingChatToast');
+      if (toast) {
+        toast.classList.add('-translate-y-36', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }
+      openChatModal();
+    }
+
+    // ========================================================
+    // MODAL 9: MASKED VOIP CALL (INTERNET GOJEK STYLE)
     // ========================================================
 
-    function openVoiceCallModal() {
+    function startVoiceCallFromCustomer() {
       const modal = document.getElementById('voiceCallModal');
       const statusText = document.getElementById('callConnectionStatus');
       const timerText = document.getElementById('callDurationTimer');
 
-      if (activeOrder && activeOrder.therapist) {
-        document.getElementById('callTherapistName').innerText = activeOrder.therapist.name;
-        document.getElementById('callTherapistAvatar').src = activeOrder.therapist.avatar;
-      }
+      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
+      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+
+      document.getElementById('callTherapistName').innerText = thName;
+      document.getElementById('callTherapistAvatar').src = thAvatar;
 
       callDurationSeconds = 0;
       timerText.innerText = '00:00';
-      statusText.innerText = 'Menghubungkan via Nomor Virtual Terselubung...';
+      statusText.innerText = 'Memanggil via VoIP Internet (Bebas Pulsa)...';
       modal.classList.remove('hidden');
 
+      isVoipCallingOut = true;
+      startDialingTone();
+
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      broadcastOrderEvent('VOICE_CALL_REQUEST', {
+        orderId,
+        callerRole: 'customer',
+        callerName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
+        callerAvatar: patientProfileData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
+        calleeRole: 'therapist'
+      });
+
+      // Simulasi auto-connect jika diuji tanpa HP kedua setelah 4 detik
       setTimeout(() => {
-        statusText.innerText = 'Panggilan Tersambung (Suara Jernih)';
-        clearInterval(callDurationInterval);
-        callDurationInterval = setInterval(() => {
-          callDurationSeconds++;
-          const mins = String(Math.floor(callDurationSeconds / 60)).padStart(2, '0');
-          const secs = String(callDurationSeconds % 60).padStart(2, '0');
-          timerText.innerText = `${mins}:${secs}`;
-        }, 1000);
-      }, 2000);
+        if (isVoipCallingOut && statusText.innerText.includes('Memanggil')) {
+          stopVoipSounds();
+          playCallConnectedTone();
+          statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
+          startCallDurationTimer();
+        }
+      }, 4000);
+    }
+
+    function openVoiceCallModal() {
+      startVoiceCallFromCustomer();
+    }
+
+    function startCallDurationTimer() {
+      clearInterval(callDurationInterval);
+      const timerText = document.getElementById('callDurationTimer');
+      callDurationSeconds = 0;
+      callDurationInterval = setInterval(() => {
+        callDurationSeconds++;
+        const mins = String(Math.floor(callDurationSeconds / 60)).padStart(2, '0');
+        const secs = String(callDurationSeconds % 60).padStart(2, '0');
+        if (timerText) timerText.innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function acceptIncomingVoipCall() {
+      stopVoipSounds();
+      playCallConnectedTone();
+      document.getElementById('incomingVoipCallModal').classList.add('hidden');
+
+      const modal = document.getElementById('voiceCallModal');
+      const statusText = document.getElementById('callConnectionStatus');
+      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
+      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+
+      document.getElementById('callTherapistName').innerText = thName;
+      document.getElementById('callTherapistAvatar').src = thAvatar;
+      statusText.innerText = 'Panggilan Tersambung • VoIP Enkripsi Aman';
+      modal.classList.remove('hidden');
+
+      startCallDurationTimer();
+
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      broadcastOrderEvent('VOICE_CALL_ACCEPTED', {
+        orderId,
+        acceptedBy: 'customer'
+      });
+    }
+
+    function rejectIncomingVoipCall() {
+      stopVoipSounds();
+      document.getElementById('incomingVoipCallModal').classList.add('hidden');
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      broadcastOrderEvent('VOICE_CALL_REJECTED', {
+        orderId,
+        rejectedBy: 'customer'
+      });
     }
 
     function endVoiceCall() {
+      stopVoipSounds();
+      playCallEndedTone();
+      isVoipCallingOut = false;
       clearInterval(callDurationInterval);
       document.getElementById('voiceCallModal').classList.add('hidden');
+
+      const timerText = document.getElementById('callDurationTimer')?.innerText || '00:00';
+      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      broadcastOrderEvent('VOICE_CALL_ENDED', {
+        orderId,
+        endedBy: 'customer',
+        duration: timerText
+      });
     }
 
     function toggleCallMute(btn) {

@@ -26,7 +26,7 @@ const checks = [
   { name: 'Therapist arrival broadcasts event', file: thHtml, regex: /broadcastOrderEvent\('ARRIVED_AT_LOCATION'/ },
   { name: 'Therapist session broadcasts event', file: thHtml, regex: /broadcastOrderEvent\('IN_SESSION'/ },
   { name: 'Therapist settlement completes and credits wallet', file: thHtml, regex: /broadcastOrderEvent\('ORDER_COMPLETED'/ },
-  { name: 'Therapist chat sync', file: thHtml, regex: /saveChatMessageToStorage\(activeBooking\.id/ },
+  { name: 'Therapist chat sync', file: thHtml, regex: /saveChatMessageToStorage\(/ },
   
   // Realtime Cloud Dispatch & Real GPS Location Verification
   { name: 'Customer Cloud SSE Listener (initCloudRealtime)', file: custHtml, regex: /function initCloudRealtime\(\)/ },
@@ -36,7 +36,31 @@ const checks = [
   { name: 'Therapist Cloud ntfy Relay Broadcast', file: thHtml, regex: /https:\/\/ntfy\.sh\/bekam_arraihan_cloud_dispatch/ },
   { name: 'Therapist Real GPS Detection', file: thHtml, regex: /requestRealTherapistGpsLocation/ },
   { name: 'Therapist Google Maps Navigation Route Link', file: thHtml, regex: /google\.com\/maps\/dir\/\?api=1/ },
-  { name: 'Therapist Web Audio Alarm Ringtone Fallback', file: thHtml, regex: /playDriverDispatchAlarm/ }
+  { name: 'Therapist Web Audio Alarm Ringtone Fallback', file: thHtml, regex: /playDriverDispatchAlarm/ },
+
+  // Chat Checkmarks (✓ checklist 1 sent & ✓✓ checklist 2 read) & Read Receipts
+  { name: 'Customer Chat Sent (✓) and Read (✓✓) Checkmark Render', file: custHtml, regex: /fa-check-double.*text-sky-200/ },
+  { name: 'Customer Chat Read Receipt Emission', file: custHtml, regex: /broadcastOrderEvent\('CHAT_READ_RECEIPT'/ },
+  { name: 'Customer Chat Read Receipt Event Handler', file: custHtml, regex: /event === 'CHAT_READ_RECEIPT'/ },
+  { name: 'Therapist Chat Sent (✓) and Read (✓✓) Checkmark Render', file: thHtml, regex: /fa-check-double.*text-sky-300/ },
+  { name: 'Therapist Chat Read Receipt Emission', file: thHtml, regex: /broadcastOrderEvent\('CHAT_READ_RECEIPT'/ },
+  { name: 'Therapist Chat Read Receipt Event Handler', file: thHtml, regex: /event === 'CHAT_READ_RECEIPT'/ },
+
+  // In-App Chat Audio Chime & Floating Toast Notifications
+  { name: 'Customer Web Audio Chat Chime Notification', file: custHtml, regex: /function playChatMessageChime\(\)/ },
+  { name: 'Customer Floating Chat Toast Banner', file: custHtml, regex: /id="floatingChatToast"/ },
+  { name: 'Therapist Web Audio Chat Chime Notification', file: thHtml, regex: /function playPartnerChatMessageChime\(\)/ },
+  { name: 'Therapist Floating Chat Toast Banner', file: thHtml, regex: /id="partnerFloatingChatToast"/ },
+
+  // In-App Internet VoIP Call Inside Chat & Trip Modal
+  { name: 'Customer Chat In-Header VoIP Phone Button', file: custHtml, regex: /startVoiceCallFromCustomer\(\)/ },
+  { name: 'Customer Incoming VoIP Call Modal', file: custHtml, regex: /id="incomingVoipCallModal"/ },
+  { name: 'Customer VoIP Ringtone & Dial Tone Synthesizer', file: custHtml, regex: /function startDialingTone\(\)/ },
+  { name: 'Customer VoIP Call Signaling Handlers', file: custHtml, regex: /event === 'VOICE_CALL_REQUEST'/ },
+  { name: 'Therapist Chat In-Header VoIP Phone Button', file: thHtml, regex: /startVoiceCallFromTherapist\(\)/ },
+  { name: 'Therapist Incoming VoIP Call Modal', file: thHtml, regex: /id="partnerIncomingVoipCallModal"/ },
+  { name: 'Therapist VoIP Ringtone & Dial Tone Synthesizer', file: thHtml, regex: /function startPartnerDialingTone\(\)/ },
+  { name: 'Therapist VoIP Call Signaling Handlers', file: thHtml, regex: /event === 'VOICE_CALL_REQUEST'/ }
 ];
 
 let failed = 0;
