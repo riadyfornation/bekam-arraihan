@@ -76,9 +76,11 @@ const checks = [
   { name: 'Therapist VoIP Ringtone & Dial Tone Synthesizer', file: thHtml, regex: /function startPartnerDialingTone\(\)/ },
   { name: 'Therapist VoIP Call Signaling Handlers', file: thHtml, regex: /event === 'VOICE_CALL_REQUEST'/ },
 
-  // Role Switching & Cross-Links (Without iOS Popup Blank Failures)
-  { name: 'Therapist Direct Link to Customer in Same Tab', file: thHtml, regex: /<a href="customer\.html"[^>]*title="Buka Aplikasi Pasien/ },
-  { name: 'Customer Direct Link to Therapist in Same Tab', file: custHtml, regex: /<a href="therapist\.html"[^>]*title="Buka Portal Mitra/ },
+  // Patient & Therapist Detail Modals (Header Detail Triggers instead of opening separate apps)
+  { name: 'Therapist Patient Detail Modal Trigger', file: thHtml, regex: /onclick="openCurrentPatientDetailModal\(\)"/ },
+  { name: 'Therapist Patient Detail Modal Element', file: thHtml, regex: /id="currentPatientDetailModal"/ },
+  { name: 'Customer Therapist Detail Modal Trigger', file: custHtml, regex: /onclick="openTherapistDetailModal\(\)"/ },
+  { name: 'Customer Therapist Detail Modal Element', file: custHtml, regex: /id="therapistDetailModal"/ },
 
   // Therapist Online/Offline Confirmation Popup & Genuine Network Disconnect
   { name: 'Therapist Offline Confirmation Modal', file: thHtml, regex: /id="offlineConfirmModal"/ },

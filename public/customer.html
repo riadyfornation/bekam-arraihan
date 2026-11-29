@@ -119,10 +119,10 @@
         </div>
 
         <div class="flex items-center space-x-2">
-          <a href="therapist.html" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center space-x-1 border border-emerald-200 transition" title="Buka Portal Mitra Terapis">
+          <button onclick="openTherapistDetailModal()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center space-x-1 border border-emerald-200 transition" title="Lihat Profil & Legalitas Mitra Terapis">
             <i class="fa-solid fa-user-doctor text-emerald-600"></i>
             <span>Mitra</span>
-          </a>
+          </button>
           <button onclick="openSosModal()" class="w-8 h-8 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center text-xs shadow-sm hover:bg-red-100 active:scale-90 active:bg-red-200 transition-all cursor-pointer" title="SOS Emergency">
             <i class="fa-solid fa-shield-heart"></i>
           </button>
@@ -687,11 +687,11 @@
 
       <!-- Therapist Profile Card -->
       <div class="p-4 space-y-3.5 overflow-y-auto text-xs">
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50/30 transition" onclick="openTherapistDetailModal()" title="Ketuk untuk melihat detail legalitas & keahlian mitra">
           <div class="flex items-center space-x-3">
             <img id="activeTherapistAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-500">
             <div>
-              <div class="font-extrabold text-slate-900 text-sm" id="activeTherapistName">Ust. Ahmad Fauzan, S.Kep</div>
+              <div class="font-extrabold text-slate-900 text-sm hover:text-emerald-700 transition" id="activeTherapistName">Ust. Ahmad Fauzan, S.Kep</div>
               <div class="text-[11px] text-emerald-700 font-semibold" id="activeTherapistStpt">STPT/440/0129-DINKES/2023</div>
               <div class="text-[10px] text-slate-500" id="activeTherapistVehicle">Honda Vario 160 (B 4921 TKR)</div>
             </div>
@@ -699,7 +699,7 @@
 
           <div class="text-right">
             <div class="font-extrabold text-amber-500 text-sm">⭐ 4.96</div>
-            <div class="text-[10px] text-slate-400">512 Terapi</div>
+            <div class="text-[10px] text-slate-400">512 Terapi &bull; <span class="text-emerald-600 font-bold">Detail</span></div>
           </div>
         </div>
 
@@ -739,6 +739,127 @@
           <div class="text-2xl font-black mt-1 font-mono text-emerald-300" id="customerTimerText">45:00</div>
           <p class="text-[10px] text-slate-400 mt-0.5">Harap rileks dan ikuti arahan terapis bersertifikasi.</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL PROFIL & LEGALITAS MITRA TERAPIS (TAMPIL KETIKA TOMBOL MITRA DIKETUK) -->
+  <div id="therapistDetailModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      
+      <!-- Header Modal -->
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-id-card-clip text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold">Profil & Legalitas Mitra Terapis</h3>
+            <p class="text-[10px] text-slate-400">Verifikasi Resmi Dinkes & Sertifikasi Keahlian</p>
+          </div>
+        </div>
+        <button onclick="closeTherapistDetailModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="p-4 space-y-3.5 overflow-y-auto">
+        
+        <!-- Identity Card -->
+        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="relative">
+              <img id="tDetailAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-600 shadow-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 flex items-center justify-center text-[7px] text-white">✓</span>
+            </div>
+            <div>
+              <h4 class="text-sm font-black text-slate-900" id="tDetailName">Ust. Ahmad Fauzan, S.Kep., C.Ht</h4>
+              <div class="text-[10px] text-emerald-800 font-extrabold flex items-center space-x-1 mt-0.5">
+                <i class="fa-solid fa-certificate text-emerald-600"></i>
+                <span id="tDetailStpt">STPT/440/0129-DINKES/2023 (Aktif)</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5" id="tDetailOrg">Asosiasi: PBI & ARSYI Resmi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Metrics Grid: Rating, Misi Selesai, Penerimaan -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-500">Rating Mitra</div>
+            <div class="text-xs font-black text-amber-500 mt-0.5" id="tDetailRating">⭐ 4.96 / 5.0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-500">Misi Selesai</div>
+            <div class="text-xs font-black text-emerald-700 mt-0.5" id="tDetailMissions">512 Terapi</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] text-slate-500">Penerimaan Order</div>
+            <div class="text-xs font-black text-blue-600 mt-0.5" id="tDetailAccept">98.4%</div>
+          </div>
+        </div>
+
+        <!-- Keahlian & Spesialisasi -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1">
+            <i class="fa-solid fa-hand-holding-medical text-emerald-600"></i>
+            <span>Keahlian & Layanan Resmi:</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="tDetailSkills">
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">Bekam Basah (Sunnah Hijamah)</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">Ruqyah Syar'iyyah & Totok</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">Pijat Totok Alif Syaraf</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">Gurah Herbal Alami</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">Hipnoterapi Klinis</span>
+          </div>
+        </div>
+
+        <!-- Standar Higienis & SOP Sterilisasi Jarum -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-900 text-[11px] flex items-center space-x-1.5">
+            <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+            <span>Standar Sterilisasi Medis & Keamanan:</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[10px]">
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-slate-500">Jarum Medis:</span>
+              <div class="font-bold text-emerald-700">1x Pakai (Steril 100%)</div>
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <span class="text-slate-500">Bebas Penular:</span>
+              <div class="font-bold text-emerald-700">Uji RSUD Bebas HIV/Hepatitis</div>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500">
+            Kendaraan Mitra: <strong class="text-slate-800" id="tDetailVehicle">Honda Vario 160 (B 4921 TKR)</strong>
+          </div>
+        </div>
+
+        <!-- Ulasan Pasien -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wider">Testimoni Pasien:</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+            <div class="flex items-center justify-between font-bold text-slate-800">
+              <span>Bpk. Hendra W.</span>
+              <span class="text-amber-500 text-[10px]">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-[10px] italic">"Terapis sangat profesional, sopan, dan bacaan doa ruqyahnya fasih. Titik bekam pas dan badan langsung segar."</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="closeTherapistDetailModal(); openChatModal();" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md shadow-emerald-700/20 transition">
+            <i class="fa-solid fa-comment"></i>
+            <span>Chat Terapis</span>
+          </button>
+          <button onclick="closeTherapistDetailModal(); openVoiceCallModal();" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center space-x-1.5 border border-slate-200 transition">
+            <i class="fa-solid fa-phone text-emerald-600"></i>
+            <span>Panggilan Aman</span>
+          </button>
+        </div>
+
       </div>
     </div>
   </div>
@@ -3167,6 +3288,52 @@
         document.getElementById('activeTherapistVehicle').innerText = activeOrder.therapist.vehicle;
         document.getElementById('chatHeaderName').innerText = activeOrder.therapist.name;
       }
+    }
+
+    function openTherapistDetailModal() {
+      // Dynamic binding based on activeOrder or selectedNearbyTherapist or default therapist
+      let targetTh = null;
+      if (activeOrder && activeOrder.therapist) {
+        targetTh = activeOrder.therapist;
+      } else if (selectedNearbyTherapistId) {
+        targetTh = therapists.find(t => t.id === selectedNearbyTherapistId);
+      } else if (therapists && therapists.length > 0) {
+        targetTh = therapists[0];
+      }
+
+      if (targetTh) {
+        const nameEl = document.getElementById('tDetailName');
+        if (nameEl && targetTh.name) nameEl.innerText = targetTh.name;
+
+        const avatarEl = document.getElementById('tDetailAvatar');
+        if (avatarEl && targetTh.avatar) avatarEl.src = targetTh.avatar;
+
+        const stptEl = document.getElementById('tDetailStpt');
+        if (stptEl && targetTh.stptNumber) stptEl.innerText = `${targetTh.stptNumber} (Aktif & Terverifikasi)`;
+
+        const ratingEl = document.getElementById('tDetailRating');
+        if (ratingEl && targetTh.rating) ratingEl.innerText = `⭐ ${targetTh.rating} / 5.0`;
+
+        const vehicleEl = document.getElementById('tDetailVehicle');
+        if (vehicleEl && targetTh.vehicle) vehicleEl.innerText = targetTh.vehicle;
+
+        if (targetTh.skills && targetTh.skills.length > 0) {
+          const skillsContainer = document.getElementById('tDetailSkills');
+          if (skillsContainer) {
+            skillsContainer.innerHTML = targetTh.skills.map(s => {
+              const label = s.replace('srv-', '').replace(/-/g, ' ').toUpperCase();
+              return `<span class="px-2.5 py-1 rounded-xl bg-emerald-100/70 text-emerald-900 text-[10px] font-bold border border-emerald-200">${label}</span>`;
+            }).join('');
+          }
+        }
+      }
+      const modal = document.getElementById('therapistDetailModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeTherapistDetailModal() {
+      const modal = document.getElementById('therapistDetailModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function openActiveOrderModal() {
