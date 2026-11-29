@@ -26,7 +26,17 @@ const checks = [
   { name: 'Therapist arrival broadcasts event', file: thHtml, regex: /broadcastOrderEvent\('ARRIVED_AT_LOCATION'/ },
   { name: 'Therapist session broadcasts event', file: thHtml, regex: /broadcastOrderEvent\('IN_SESSION'/ },
   { name: 'Therapist settlement completes and credits wallet', file: thHtml, regex: /broadcastOrderEvent\('ORDER_COMPLETED'/ },
-  { name: 'Therapist chat sync', file: thHtml, regex: /saveChatMessageToStorage\(activeBooking\.id/ }
+  { name: 'Therapist chat sync', file: thHtml, regex: /saveChatMessageToStorage\(activeBooking\.id/ },
+  
+  // Realtime Cloud Dispatch & Real GPS Location Verification
+  { name: 'Customer Cloud SSE Listener (initCloudRealtime)', file: custHtml, regex: /function initCloudRealtime\(\)/ },
+  { name: 'Customer Cloud ntfy Relay Broadcast', file: custHtml, regex: /https:\/\/ntfy\.sh\/bekam_arraihan_cloud_dispatch/ },
+  { name: 'Customer Real Patient GPS & Reverse Geocoding', file: custHtml, regex: /requestRealPatientGpsLocation/ },
+  { name: 'Therapist Cloud SSE Listener (initCloudRealtime)', file: thHtml, regex: /function initCloudRealtime\(\)/ },
+  { name: 'Therapist Cloud ntfy Relay Broadcast', file: thHtml, regex: /https:\/\/ntfy\.sh\/bekam_arraihan_cloud_dispatch/ },
+  { name: 'Therapist Real GPS Detection', file: thHtml, regex: /requestRealTherapistGpsLocation/ },
+  { name: 'Therapist Google Maps Navigation Route Link', file: thHtml, regex: /google\.com\/maps\/dir\/\?api=1/ },
+  { name: 'Therapist Web Audio Alarm Ringtone Fallback', file: thHtml, regex: /playDriverDispatchAlarm/ }
 ];
 
 let failed = 0;
@@ -40,7 +50,7 @@ for (const c of checks) {
 }
 
 if (failed === 0) {
-  console.log('\nAll 17 Realtime Synchronization Verification Checks Passed Successfully!');
+  console.log(`\nAll ${checks.length} Realtime Synchronization Verification Checks Passed Successfully!`);
   process.exit(0);
 } else {
   console.error(`\nFailed ${failed} checks.`);

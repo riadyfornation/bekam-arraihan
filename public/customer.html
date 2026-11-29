@@ -594,9 +594,15 @@
       </div>
     </div>
 
-    <button onclick="cancelActiveOrder()" class="mt-8 px-6 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
-      Batalkan Pencarian
-    </button>
+    <div class="mt-6 flex flex-col items-center gap-2.5 w-full max-w-xs">
+      <button onclick="forceAutoAssignCurrentOrder()" class="w-full py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-xs font-semibold text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-bolt text-amber-400"></i>
+        <span>Hubungkan Otomatis Cepat (Simulasi)</span>
+      </button>
+      <button onclick="cancelActiveOrder()" class="px-6 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+        Batalkan Pencarian
+      </button>
+    </div>
   </div>
 
   <!-- MODAL 4: ACTIVE ORDER & LIVE GPS TRACKING -->
@@ -1626,6 +1632,10 @@
       // 5. Cek & pulihkan order aktif jika ada (tidak hilang saat refresh/pindah tab)
       checkOngoingActiveOrder();
       initRealtimeSync();
+      initCloudRealtime();
+
+      // 6. Deteksi GPS Real Pasien Otomatis
+      requestRealPatientGpsLocation(false);
     });
 
     // Haversine Formula: Jarak lurus GPS dalam KM
@@ -1988,6 +1998,67 @@
         pickerMarker.setLatLng([numLat, numLng]);
       }
       renderPickerTherapistPins();
+    }
+
+    async function requestRealPatientGpsLocation(promptUser = false) {
+      if (!navigator.geolocation) {
+        if (promptUser) alert('Peramban Anda tidak mendukung deteksi lokasi GPS.');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          console.log('[GPS Real Pasien Terdeteksi]', lat, lng);
+
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`, {
+              headers: { 'Accept-Language': 'id' }
+            });
+            if (res.ok) {
+              const geo = await res.json();
+              const addr = geo.address || {};
+              const road = addr.road || addr.pedestrian || addr.suburb || 'Lokasi Pasien';
+              const district = addr.suburb || addr.city_district || addr.county || '';
+              const city = addr.city || addr.town || addr.municipality || 'Jakarta';
+              const fullAddr = geo.display_name;
+
+              userLocation = {
+                lat,
+                lng,
+                title: `${road}, ${city}`,
+                subtitle: district ? `${district}, ${city}` : city,
+                fullAddress: fullAddr,
+                isRealGps: true
+              };
+
+              const headerElem = document.getElementById('currentAddressHeader');
+              if (headerElem) headerElem.innerText = userLocation.title;
+
+              const inDetail = document.getElementById('inputAddressDetail');
+              if (inDetail && (!inDetail.value || inDetail.value.includes('Kemang Raya'))) {
+                inDetail.value = fullAddr;
+              }
+
+              updateTherapistsDistances();
+              if (promptUser) alert(`Alhamdulillah! Lokasi GPS Real Anda berhasil terdeteksi:\n${userLocation.title}\n(${userLocation.fullAddress})`);
+            }
+          } catch (e) {
+            userLocation.lat = lat;
+            userLocation.lng = lng;
+            userLocation.isRealGps = true;
+            updateTherapistsDistances();
+          }
+        },
+        (err) => {
+          console.warn('[GPS Patient Notice]', err.message);
+          if (promptUser) {
+            alert('Akses GPS belum diizinkan. Silakan izinkan lokasi di peramban Anda agar terapis bisa menemukan alamat Anda secara akurat.');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
     }
 
     function getCurrentGpsLocation() {
@@ -2418,6 +2489,15 @@
         } catch (e) {}
       }
 
+      // Cloud Pub/Sub relay (Instant cross-device & cross-cellular sync via ntfy.sh)
+      try {
+        fetch('https://ntfy.sh/bekam_arraihan_cloud_dispatch', {
+          method: 'POST',
+          headers: { 'Title': 'Bekam Dispatch Event', 'Priority': 'high' },
+          body: JSON.stringify({ event, payload, timestamp: Date.now(), senderRole: 'customer' })
+        }).catch(() => {});
+      } catch (e) {}
+
       // Edge API sync (Cloudflare Pages Functions)
       if (event === 'NEW_ORDER_DISPATCH' || event === 'ORDER_ASSIGNED_AUTO') {
         try {
@@ -2427,6 +2507,39 @@
             body: JSON.stringify(payload)
           }).catch(() => {});
         } catch (e) {}
+      }
+    }
+
+    let cloudEventSource = null;
+    function initCloudRealtime() {
+      if (typeof EventSource === 'undefined') return;
+      try {
+        if (cloudEventSource) {
+          try { cloudEventSource.close(); } catch (e) {}
+        }
+        cloudEventSource = new EventSource('https://ntfy.sh/bekam_arraihan_cloud_dispatch/sse');
+        cloudEventSource.onmessage = (e) => {
+          try {
+            const raw = JSON.parse(e.data);
+            let msgObj = null;
+            if (raw.message) {
+              try { msgObj = JSON.parse(raw.message); } catch (err) { msgObj = raw; }
+            } else if (raw.event) {
+              msgObj = raw;
+            }
+            if (msgObj && msgObj.event && msgObj.senderRole !== 'customer') {
+              console.log('[Cloud Realtime SSE received on Patient]', msgObj.event, msgObj.payload);
+              handleRealtimeOrderEvent(msgObj.event, msgObj.payload);
+            }
+          } catch (err) {
+            console.warn('[SSE Parse Error on Patient]', err);
+          }
+        };
+        cloudEventSource.onerror = () => {
+          console.warn('[SSE Patient EventSource reconnecting...]');
+        };
+      } catch (e) {
+        console.warn('initCloudRealtime error:', e);
       }
     }
 
@@ -2621,7 +2734,7 @@
       // 2. Broadcast ke mitra terapis (BroadcastChannel + Storage event + Edge API)
       broadcastOrderEvent('NEW_ORDER_DISPATCH', newOrder);
 
-      // 3. Fallback Auto-match dalam 3.5 detik bila terapis belum membuka portal
+      // 3. Fallback Auto-match dalam 45 detik bila terapis belum merespon
       if (dispatchTimeoutId) clearTimeout(dispatchTimeoutId);
       dispatchTimeoutId = setTimeout(() => {
         const currentStored = getSharedActiveOrder();
@@ -2634,7 +2747,18 @@
           updateOngoingOrderUI();
           openActiveOrderModal();
         }
-      }, 3500);
+      }, 45000);
+    }
+
+    function forceAutoAssignCurrentOrder() {
+      if (!activeOrder) return;
+      if (dispatchTimeoutId) clearTimeout(dispatchTimeoutId);
+      activeOrder.status = 'THERAPIST_ASSIGNED';
+      saveSharedActiveOrder(activeOrder);
+      broadcastOrderEvent('ORDER_ASSIGNED_AUTO', activeOrder);
+      document.getElementById('radarDispatchModal').classList.add('hidden');
+      updateOngoingOrderUI();
+      openActiveOrderModal();
     }
 
     function cancelActiveOrder() {

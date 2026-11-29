@@ -999,6 +999,7 @@
       initMap();
       connectWebSocket();
       fetchInitialData();
+      initCloudRealtime();
     });
 
     function initMap() {
@@ -1078,17 +1079,36 @@
     async function fetchInitialData() {
       try {
         const [resServices, resRegions, resTherapists, resOrders] = await Promise.all([
-          fetch('/api/services').then(r => r.json()),
-          fetch('/api/regions').then(r => r.json()),
-          fetch('/api/therapists').then(r => r.json()),
-          fetch('/api/bookings').then(r => r.json())
+          fetch('/api/services').then(r => r.json()).catch(() => ({ success: false })),
+          fetch('/api/regions').then(r => r.json()).catch(() => ({ success: false })),
+          fetch('/api/therapists').then(r => r.json()).catch(() => ({ success: false })),
+          fetch('/api/bookings').then(r => r.json()).catch(() => ({ success: false }))
         ]);
 
-        if (resServices.success) allServices = resServices.data;
-        if (resRegions.success) allRegions = resRegions.data;
-        if (resTherapists.success) allTherapists = resTherapists.data;
-        if (resOrders.success) allOrders = resOrders.data;
+        if (resServices && resServices.success && resServices.data && resServices.data.length > 0) {
+          allServices = resServices.data;
+        } else if (!allServices || allServices.length === 0) {
+          allServices = [...FALLBACK_SERVICES];
+        }
 
+        if (resRegions && resRegions.success && resRegions.data && resRegions.data.length > 0) {
+          allRegions = resRegions.data;
+        } else if (!allRegions || allRegions.length === 0) {
+          allRegions = [...FALLBACK_REGIONS];
+        }
+
+        if (resTherapists && resTherapists.success && resTherapists.data && resTherapists.data.length > 0) {
+          allTherapists = resTherapists.data;
+        } else if (!allTherapists || allTherapists.length === 0) {
+          allTherapists = [...FALLBACK_THERAPISTS];
+        }
+
+        if (resOrders && resOrders.success && resOrders.data && resOrders.data.length > 0) {
+          allOrders = resOrders.data;
+        }
+      } catch (err) {
+        console.warn('Network fetch error, utilizing fallback datasets:', err);
+      } finally {
         document.getElementById('statServicesCount').innerText = allServices.length;
         document.getElementById('statTherapistsOnline').innerText = allTherapists.filter(t => t.isOnline).length;
         document.getElementById('metricOnlineTherapists').innerText = allTherapists.filter(t => t.isOnline).length;
@@ -1101,8 +1121,46 @@
         renderOrdersTable();
 
         addActivityLog('Sistem Enterprise Bekam Arraihan siap beroperasi.');
-      } catch (err) {
-        console.error('Fetch error:', err);
+      }
+    }
+
+    function initCloudRealtime() {
+      if (typeof EventSource === 'undefined') return;
+      try {
+        const sse = new EventSource('https://ntfy.sh/bekam_arraihan_cloud_dispatch/sse');
+        sse.onmessage = (e) => {
+          try {
+            const raw = JSON.parse(e.data);
+            let msgObj = null;
+            if (raw.message) {
+              try { msgObj = JSON.parse(raw.message); } catch (err) { msgObj = raw; }
+            } else if (raw.event) {
+              msgObj = raw;
+            }
+            if (msgObj && msgObj.event) {
+              console.log('[Admin Cloud Event]', msgObj.event, msgObj.payload);
+              handleAdminCloudEvent(msgObj.event, msgObj.payload);
+            }
+          } catch (err) {}
+        };
+      } catch (e) {}
+    }
+
+    function handleAdminCloudEvent(event, payload) {
+      if (event === 'NEW_ORDER_DISPATCH' && payload) {
+        const idx = allOrders.findIndex(o => o.id === payload.id);
+        if (idx >= 0) allOrders[idx] = payload;
+        else allOrders.unshift(payload);
+        renderOrdersTable();
+        document.getElementById('metricActiveOrders').innerText = allOrders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
+        addActivityLog(`Order Baru Diterima: #${payload.id} (${payload.patientName || 'Pasien'})`);
+      } else if ((event === 'ORDER_ACCEPTED' || event === 'ORDER_STATUS_UPDATE' || event === 'ORDER_COMPLETED' || event === 'ORDER_CANCELLED') && payload) {
+        const idx = allOrders.findIndex(o => o.id === payload.id);
+        if (idx >= 0) {
+          allOrders[idx] = { ...allOrders[idx], ...payload };
+          renderOrdersTable();
+          addActivityLog(`Status Order #${payload.id} terupdate: ${payload.status}`);
+        }
       }
     }
 

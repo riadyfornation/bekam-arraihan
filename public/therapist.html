@@ -189,6 +189,18 @@
               </button>
             </div>
           </div>
+
+          <!-- Quick Route Navigation & Direct Phone Call -->
+          <div class="flex items-center gap-2 pt-1 border-t border-slate-800">
+            <a id="btnGoogleMapsNav" href="#" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition">
+              <i class="fa-solid fa-map-location-dot"></i>
+              <span>Buka Google Maps Navigasi</span>
+            </a>
+            <a id="btnDirectPhoneCall" href="tel:" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
+              <i class="fa-solid fa-phone"></i>
+              <span>Hubungi</span>
+            </a>
+          </div>
         </div>
 
         <!-- Dynamic Action Buttons based on State Machine -->
@@ -1205,6 +1217,15 @@
         } catch (e) {}
       }
 
+      // Cloud Pub/Sub relay (Instant cross-device & cross-cellular sync via ntfy.sh)
+      try {
+        fetch('https://ntfy.sh/bekam_arraihan_cloud_dispatch', {
+          method: 'POST',
+          headers: { 'Title': 'Bekam Dispatch Event', 'Priority': 'high' },
+          body: JSON.stringify({ event, payload, timestamp: Date.now(), senderRole: 'therapist' })
+        }).catch(() => {});
+      } catch (e) {}
+
       // Edge API sync (Cloudflare Pages Functions)
       if (activeBooking && (event === 'ORDER_ACCEPTED' || event === 'ORDER_STATUS_UPDATE' || event === 'ORDER_COMPLETED')) {
         try {
@@ -1215,6 +1236,71 @@
           }).catch(() => {});
         } catch (e) {}
       }
+    }
+
+    let cloudEventSource = null;
+    function initCloudRealtime() {
+      if (typeof EventSource === 'undefined') return;
+      try {
+        if (cloudEventSource) {
+          try { cloudEventSource.close(); } catch (e) {}
+        }
+        cloudEventSource = new EventSource('https://ntfy.sh/bekam_arraihan_cloud_dispatch/sse');
+        cloudEventSource.onmessage = (e) => {
+          try {
+            const raw = JSON.parse(e.data);
+            let msgObj = null;
+            if (raw.message) {
+              try { msgObj = JSON.parse(raw.message); } catch (err) { msgObj = raw; }
+            } else if (raw.event) {
+              msgObj = raw;
+            }
+            if (msgObj && msgObj.event && msgObj.senderRole !== 'therapist') {
+              console.log('[Cloud Realtime SSE received on Therapist]', msgObj.event, msgObj.payload);
+              handleRealtimeOrderEvent(msgObj.event, msgObj.payload);
+            }
+          } catch (err) {
+            console.warn('[SSE Parse Error on Therapist]', err);
+          }
+        };
+        cloudEventSource.onerror = () => {
+          console.warn('[SSE Therapist EventSource reconnecting...]');
+        };
+      } catch (e) {
+        console.warn('initCloudRealtime error on Therapist:', e);
+      }
+    }
+
+    let therapistLocation = {
+      lat: -6.2625,
+      lng: 106.8120,
+      isRealGps: false
+    };
+
+    function requestRealTherapistGpsLocation(promptUser = false) {
+      if (!navigator.geolocation) {
+        if (promptUser) alert('Peramban Anda tidak mendukung deteksi lokasi GPS.');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          therapistLocation.lat = pos.coords.latitude;
+          therapistLocation.lng = pos.coords.longitude;
+          therapistLocation.isRealGps = true;
+          console.log('[GPS Real Terapis Terdeteksi]', therapistLocation.lat, therapistLocation.lng);
+          if (promptUser) {
+            alert(`Alhamdulillah! Lokasi GPS Terapis terdeteksi:\nKoordinat: ${therapistLocation.lat.toFixed(5)}, ${therapistLocation.lng.toFixed(5)}`);
+          }
+        },
+        (err) => {
+          console.warn('[GPS Therapist Notice]', err.message);
+          if (promptUser) {
+            alert('Akses GPS belum diizinkan. Silakan aktifkan izin lokasi di peramban.');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
     }
 
     function getStoredChatMessages(orderId) {
@@ -1297,6 +1383,58 @@
       } else {
         toggleBtn.className = 'w-11 h-6 rounded-full bg-slate-700 p-0.5 transition-colors duration-200 ease-in-out cursor-pointer flex items-center justify-start';
         toggleDot.className = 'w-5 h-5 rounded-full bg-slate-400 shadow-md transform transition-transform';
+      }
+    }
+
+    function playDriverDispatchAlarm() {
+      const audio = document.getElementById('orderAlarmAudio');
+      let played = false;
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().then(() => { played = true; }).catch(e => {
+          console.log('Native audio restricted, playing Web Audio chime:', e);
+          playWebAudioChime();
+        });
+      }
+      setTimeout(() => {
+        if (!played) playWebAudioChime();
+      }, 300);
+    }
+
+    function playWebAudioChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        
+        // Two-tone alert chime (880Hz -> 1320Hz)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, now);
+        osc1.frequency.setValueAtTime(1320, now + 0.15);
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.5);
+
+        // Repeat tone after 0.55s
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(880, now + 0.55);
+        osc2.frequency.setValueAtTime(1320, now + 0.70);
+        gain2.gain.setValueAtTime(0.3, now + 0.55);
+        gain2.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.55);
+        osc2.stop(now + 1.1);
+      } catch (e) {
+        console.warn('Web Audio chime error:', e);
       }
     }
 
@@ -1447,6 +1585,8 @@
       fetchTherapistProfile();
       checkSharedActiveOrder();
       initRealtimeSync();
+      initCloudRealtime();
+      requestRealTherapistGpsLocation(false);
     });
 
     function connectWebSocket() {
@@ -1640,12 +1780,8 @@
       if (!orderData) return;
       currentBidOrder = orderData;
 
-      // Play Gojek Driver sound alert
-      const audio = document.getElementById('orderAlarmAudio');
-      if (audio) {
-        audio.currentTime = 0;
-        audio.play().catch(e => console.log('Audio autoplay prevented:', e));
-      }
+      // Play Gojek Driver sound alert (with Web Audio chime fallback)
+      playDriverDispatchAlarm();
 
       const earnings = orderData.netEarnings || Math.round((orderData.paidAmount || (orderData.pricing ? orderData.pricing.total : 143000)) * 0.85);
       document.getElementById('bidNetEarnings').innerText = `Rp ${earnings.toLocaleString('id-ID')}`;
@@ -1788,6 +1924,18 @@
       const pLng = (pLoc.lng !== undefined) ? pLoc.lng : 106.8106;
       initNavMap(pLat, pLng);
 
+      const thLat = therapistLocation.lat || -6.2625;
+      const thLng = therapistLocation.lng || 106.8120;
+
+      const navBtn = document.getElementById('btnGoogleMapsNav');
+      if (navBtn) {
+        navBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${thLat},${thLng}&destination=${pLat},${pLng}`;
+      }
+      const callBtn = document.getElementById('btnDirectPhoneCall');
+      if (callBtn) {
+        callBtn.href = `tel:${order.patientPhone || '+628123456789'}`;
+      }
+
       // Trigger automatic movement simulation toward patient for live demo
       if (ws && ws.readyState === WebSocket.OPEN) {
         try {
@@ -1805,8 +1953,8 @@
 
     function initNavMap(destLat, destLng) {
       setTimeout(() => {
-        const startLat = -6.2625;
-        const startLng = 106.8120;
+        const startLat = therapistLocation.lat || -6.2625;
+        const startLng = therapistLocation.lng || 106.8120;
 
         if (!navMapInstance) {
           navMapInstance = L.map('navMap').setView([destLat, destLng], 14);
