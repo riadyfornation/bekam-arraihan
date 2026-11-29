@@ -4446,11 +4446,18 @@
       selectService(s);
     }
 
-    // Register Service Worker for PWA (Installable on mobile)
+    // Service Worker Auto-Cleanup to resolve Safari/WebKit redirection errors
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration:', err));
-      });
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const reg of registrations) {
+          reg.unregister();
+        }
+      }).catch(() => {});
+      if ('caches' in window) {
+        caches.keys().then((keys) => {
+          keys.forEach(k => caches.delete(k));
+        }).catch(() => {});
+      }
     }
   </script>
 </body>
