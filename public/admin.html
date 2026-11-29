@@ -198,6 +198,17 @@
                 <span>Peta Geospasial Mitra Terapis & Pasien</span>
               </h3>
               <div class="flex items-center space-x-3 text-xs">
+                <!-- Mode Switcher -->
+                <div class="flex items-center bg-slate-950/80 p-0.5 rounded-xl border border-slate-700 space-x-1">
+                  <button id="btnAdminStreetMode" onclick="setAdminMapMode('street')" class="px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
+                    <i class="fa-solid fa-map"></i>
+                    <span>Jalan</span>
+                  </button>
+                  <button id="btnAdminSatelliteMode" onclick="setAdminMapMode('satellite')" class="px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-400 hover:text-white" title="Mode Satelit Real">
+                    <i class="fa-solid fa-satellite"></i>
+                    <span>Satelit Real</span>
+                  </button>
+                </div>
                 <span class="flex items-center space-x-1.5 text-emerald-400">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                   <span>Terapis Online</span>
@@ -1002,13 +1013,44 @@
       initCloudRealtime();
     });
 
+    let adminMapTileLayer = null;
+    let adminMapMode = localStorage.getItem('bekam_map_mode') || 'street';
+
     function initMap() {
       // Default centered on Jakarta Selatan
-      mapInstance = L.map('adminMap').setView([-6.2615, 106.8106], 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2', {
-        attribution: '&copy; CartoDB &copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(mapInstance);
+      mapInstance = L.map('adminMap', {
+        zoomControl: false
+      }).setView([-6.2615, 106.8106], 13);
+      L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+
+      setAdminMapMode(adminMapMode);
+    }
+
+    function setAdminMapMode(mode) {
+      adminMapMode = mode;
+      localStorage.setItem('bekam_map_mode', mode);
+
+      const btnStreet = document.getElementById('btnAdminStreetMode');
+      const btnSat = document.getElementById('btnAdminSatelliteMode');
+
+      if (btnStreet && btnSat) {
+        if (mode === 'satellite') {
+          btnSat.className = 'px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+          btnStreet.className = 'px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-400 hover:text-white';
+        } else {
+          btnStreet.className = 'px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+          btnSat.className = 'px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-400 hover:text-white';
+        }
+      }
+
+      if (mapInstance) {
+        if (adminMapTileLayer) mapInstance.removeLayer(adminMapTileLayer);
+        const url = (mode === 'satellite')
+          ? 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}'
+          : 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}';
+        const attr = (mode === 'satellite') ? '&copy; Google Earth / Satelit' : '&copy; Google Maps';
+        adminMapTileLayer = L.tileLayer(url, { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: attr }).addTo(mapInstance);
+      }
     }
 
     function connectWebSocket() {

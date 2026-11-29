@@ -314,6 +314,19 @@
       <!-- Map Viewport -->
       <div class="relative w-full" style="height: 280px;">
         <div id="locationPickerMap" class="w-full h-full"></div>
+        
+        <!-- Floating Map Mode Switcher -->
+        <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
+          <button id="btnPickerStreetMode" onclick="setCustomerMapMode('picker', 'street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
+            <i class="fa-solid fa-map"></i>
+            <span>Jalan</span>
+          </button>
+          <button id="btnPickerSatelliteMode" onclick="setCustomerMapMode('picker', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelit Real (Foto Udara Nyata)">
+            <i class="fa-solid fa-satellite"></i>
+            <span>Satelit Real</span>
+          </button>
+        </div>
+
         <div class="absolute bottom-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-700 border border-slate-200 shadow-sm flex items-center space-x-1.5">
           <i class="fa-solid fa-hand-pointer text-emerald-600"></i>
           <span>Geser pin / ketuk peta untuk memindahkan</span>
@@ -485,7 +498,20 @@
         <!-- Leaflet Map Pinpoint -->
         <div>
           <label class="block text-slate-800 font-bold mb-1">Titik Lokasi Pasien (GPS):</label>
-          <div id="pickupMap" class="mb-2"></div>
+          <div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm mb-2">
+            <div id="pickupMap"></div>
+            <!-- Floating Map Mode Switcher -->
+            <div class="absolute top-2 right-2 z-[500] flex items-center bg-white/95 backdrop-blur-md p-0.5 rounded-lg border border-slate-200 shadow-md space-x-1">
+              <button id="btnPickupStreetMode" onclick="setCustomerMapMode('pickup', 'street')" class="px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
+                <i class="fa-solid fa-map"></i>
+                <span>Jalan</span>
+              </button>
+              <button id="btnPickupSatelliteMode" onclick="setCustomerMapMode('pickup', 'satellite')" class="px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900" title="Mode Satelit Real">
+                <i class="fa-solid fa-satellite"></i>
+                <span>Satelit Real</span>
+              </button>
+            </div>
+          </div>
           <input type="text" id="inputAddressDetail" value="Jl. Kemang Raya No. 18, RT 02 / RW 05, Mampang Prapatan, Jakarta Selatan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 mb-1.5 font-medium">
           <input type="text" id="inputLandmarkDetail" placeholder="Patokan Alamat (Contoh: Pagar abu-abu, seberang masjid)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500">
         </div>
@@ -620,7 +646,23 @@
       </div>
 
       <!-- Leaflet Live Tracking Map -->
-      <div id="trackingMap"></div>
+      <div class="relative w-full overflow-hidden">
+        <div id="trackingMap"></div>
+        <!-- Floating Map Mode Switcher -->
+        <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-xl space-x-1">
+          <button id="btnTrackingStreetMode" onclick="setCustomerMapMode('tracking', 'street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang">
+            <i class="fa-solid fa-map"></i>
+            <span>Jalan</span>
+          </button>
+          <button id="btnTrackingSatelliteMode" onclick="setCustomerMapMode('tracking', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelit Real">
+            <i class="fa-solid fa-satellite"></i>
+            <span>Satelit Real</span>
+          </button>
+          <button onclick="centerTrackingMap()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-emerald-600 hover:bg-slate-200 transition" title="Pusatkan Peta">
+            <i class="fa-solid fa-crosshairs text-xs"></i>
+          </button>
+        </div>
+      </div>
 
       <!-- Therapist Profile Card -->
       <div class="p-4 space-y-3.5 overflow-y-auto text-xs">
@@ -1544,9 +1586,83 @@
       }
     ];
 
-    // CARTO Basemaps Configuration (Voyager Style)
-    const CARTO_KEY = 'cb1_5him_1_b11adbe4e69aadcb532592e2';
-    const CARTO_TILE_URL = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`;
+    // Google Maps & Satellite Basemaps Configuration (Terang & Realistis)
+    const MAP_TILES = {
+      street: {
+        url: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+        options: {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '&copy; Google Maps'
+        }
+      },
+      satellite: {
+        url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+        options: {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '&copy; Google Earth / Satelit'
+        }
+      }
+    };
+    let customerMapMode = localStorage.getItem('bekam_map_mode') || 'street';
+    let pickerTileLayer = null;
+    let pickupTileLayer = null;
+    let trackingTileLayer = null;
+    let customerRouteLine = null;
+
+    function getMapTileConfig(mode) {
+      return MAP_TILES[mode] || MAP_TILES.street;
+    }
+
+    function setCustomerMapMode(mapType, mode) {
+      customerMapMode = mode;
+      localStorage.setItem('bekam_map_mode', mode);
+
+      const updateBtn = (idStreet, idSat) => {
+        const btnStreet = document.getElementById(idStreet);
+        const btnSat = document.getElementById(idSat);
+        if (btnStreet && btnSat) {
+          if (mode === 'satellite') {
+            btnSat.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+            btnStreet.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+          } else {
+            btnStreet.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+            btnSat.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+          }
+        }
+      };
+
+      updateBtn('btnPickerStreetMode', 'btnPickerSatelliteMode');
+      updateBtn('btnPickupStreetMode', 'btnPickupSatelliteMode');
+      updateBtn('btnTrackingStreetMode', 'btnTrackingSatelliteMode');
+
+      const cfg = getMapTileConfig(mode);
+
+      if (locationPickerMapInstance) {
+        if (pickerTileLayer) locationPickerMapInstance.removeLayer(pickerTileLayer);
+        pickerTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(locationPickerMapInstance);
+      }
+      if (pickupMapInstance) {
+        if (pickupTileLayer) pickupMapInstance.removeLayer(pickupTileLayer);
+        pickupTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(pickupMapInstance);
+      }
+      if (trackingMapInstance) {
+        if (trackingTileLayer) trackingMapInstance.removeLayer(trackingTileLayer);
+        trackingTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(trackingMapInstance);
+      }
+    }
+
+    function centerTrackingMap() {
+      if (!trackingMapInstance) return;
+      if (therapistMarker && activeOrder && activeOrder.patientLocation) {
+        const pLoc = activeOrder.patientLocation;
+        const group = L.featureGroup([therapistMarker, L.marker([pLoc.lat, pLoc.lng])]);
+        trackingMapInstance.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 17 });
+      } else if (activeOrder && activeOrder.patientLocation) {
+        trackingMapInstance.setView([activeOrder.patientLocation.lat, activeOrder.patientLocation.lng], 16);
+      }
+    }
 
     // State Store
     let services = [...DEFAULT_SERVICES];
@@ -1794,11 +1910,14 @@
 
     function initLocationPickerMap() {
       if (!locationPickerMapInstance) {
-        locationPickerMapInstance = L.map('locationPickerMap').setView([tempPickerLocation.lat, tempPickerLocation.lng], 15);
-        L.tileLayer(CARTO_TILE_URL, {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
-        }).addTo(locationPickerMapInstance);
+        locationPickerMapInstance = L.map('locationPickerMap', {
+          zoomControl: false
+        }).setView([tempPickerLocation.lat, tempPickerLocation.lng], 15);
+
+        L.control.zoom({ position: 'bottomright' }).addTo(locationPickerMapInstance);
+
+        const cfg = getMapTileConfig(customerMapMode);
+        pickerTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(locationPickerMapInstance);
 
         const patientIcon = L.divIcon({
           html: `
@@ -2333,8 +2452,14 @@
 
       setTimeout(() => {
         if (!pickupMapInstance) {
-          pickupMapInstance = L.map('pickupMap').setView([userLocation.lat, userLocation.lng], 15);
-          L.tileLayer(CARTO_TILE_URL, { maxZoom: 19 }).addTo(pickupMapInstance);
+          pickupMapInstance = L.map('pickupMap', {
+            zoomControl: false
+          }).setView([userLocation.lat, userLocation.lng], 15);
+
+          L.control.zoom({ position: 'bottomright' }).addTo(pickupMapInstance);
+
+          const cfg = getMapTileConfig(customerMapMode);
+          pickupTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(pickupMapInstance);
 
           const patientIcon = L.divIcon({
             html: `
@@ -2810,35 +2935,75 @@
       const pLat = activeOrder.patientLocation.lat;
       const pLng = activeOrder.patientLocation.lng;
 
+      const patientPinIcon = L.divIcon({
+        html: `
+          <div class="relative flex flex-col items-center">
+            <div class="w-8 h-8 rounded-full bg-rose-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs font-bold">
+              <i class="fa-solid fa-house-chimney-medical"></i>
+            </div>
+            <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-white text-[9px] font-bold border border-rose-500/40 shadow mt-0.5 whitespace-nowrap">
+              Rumah Anda
+            </div>
+          </div>
+        `,
+        className: '',
+        iconSize: [36, 46],
+        iconAnchor: [18, 40]
+      });
+
       if (!trackingMapInstance) {
-        trackingMapInstance = L.map('trackingMap').setView([pLat, pLng], 14);
-        L.tileLayer(CARTO_TILE_URL).addTo(trackingMapInstance);
-        L.marker([pLat, pLng]).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
+        trackingMapInstance = L.map('trackingMap', {
+          zoomControl: false
+        }).setView([pLat, pLng], 15);
+
+        L.control.zoom({ position: 'bottomright' }).addTo(trackingMapInstance);
+
+        const cfg = getMapTileConfig(customerMapMode);
+        trackingTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(trackingMapInstance);
+        L.marker([pLat, pLng], { icon: patientPinIcon }).addTo(trackingMapInstance).bindPopup('Rumah Anda (Titik Terapi)');
       } else {
         trackingMapInstance.invalidateSize();
       }
 
-      if (activeOrder.therapist && activeOrder.therapist.lat && activeOrder.therapist.lng) {
-        updateTherapistMapMarker(activeOrder.therapist.lat, activeOrder.therapist.lng);
-      } else {
-        updateTherapistMapMarker(-6.2625, 106.8120);
-      }
+      const thLat = (activeOrder.therapist && activeOrder.therapist.lat) ? activeOrder.therapist.lat : -6.2625;
+      const thLng = (activeOrder.therapist && activeOrder.therapist.lng) ? activeOrder.therapist.lng : 106.8120;
+      updateTherapistMapMarker(thLat, thLng);
+
+      // Visual route line
+      if (customerRouteLine) trackingMapInstance.removeLayer(customerRouteLine);
+      customerRouteLine = L.polyline([[thLat, thLng], [pLat, pLng]], {
+        color: '#00AA13',
+        weight: 4,
+        opacity: 0.9,
+        dashArray: '8, 8'
+      }).addTo(trackingMapInstance);
+
+      setCustomerMapMode('tracking', customerMapMode);
     }
 
     function updateTherapistMapMarker(lat, lng) {
       if (!trackingMapInstance) return;
 
       const iconHtml = `
-        <div class="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs">
-          <i class="fa-solid fa-motorcycle"></i>
+        <div class="relative flex flex-col items-center">
+          <div class="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white shadow-xl flex items-center justify-center text-white text-xs font-bold ring-4 ring-emerald-500/30">
+            <i class="fa-solid fa-motorcycle"></i>
+          </div>
+          <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-emerald-400 text-[9px] font-bold border border-emerald-500/40 shadow mt-0.5 whitespace-nowrap">
+            Terapis
+          </div>
         </div>
       `;
-      const customIcon = L.divIcon({ html: iconHtml, iconSize: [36, 36], iconAnchor: [18, 18] });
+      const customIcon = L.divIcon({ html: iconHtml, iconSize: [36, 46], iconAnchor: [18, 40] });
 
       if (!therapistMarker) {
         therapistMarker = L.marker([lat, lng], { icon: customIcon }).addTo(trackingMapInstance);
       } else {
         therapistMarker.setLatLng([lat, lng]);
+      }
+
+      if (customerRouteLine && activeOrder && activeOrder.patientLocation) {
+        customerRouteLine.setLatLngs([[lat, lng], [activeOrder.patientLocation.lat, activeOrder.patientLocation.lng]]);
       }
     }
 

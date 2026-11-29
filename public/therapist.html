@@ -168,8 +168,25 @@
           <span class="text-xs font-bold text-slate-300" id="tripOrderPrice">Rp 143.000</span>
         </div>
 
-        <!-- Navigation Map -->
-        <div id="navMap"></div>
+        <!-- Navigation Map with Live Satellite & Bright Street View Controls -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-md">
+          <div id="navMap"></div>
+          
+          <!-- Floating Map Mode Switcher -->
+          <div class="absolute top-2.5 right-2.5 z-[500] flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-white/20 shadow-xl space-x-1">
+            <button id="btnThStreetMode" onclick="setTherapistMapMode('street')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm" title="Mode Jalanan Terang & Jelas">
+              <i class="fa-solid fa-map"></i>
+              <span>Jalan</span>
+            </button>
+            <button id="btnThSatelliteMode" onclick="setTherapistMapMode('satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-300 hover:text-white hover:bg-slate-800" title="Mode Satelit Nyata (Foto Udara Real)">
+              <i class="fa-solid fa-satellite"></i>
+              <span>Satelit Real</span>
+            </button>
+            <button onclick="centerTherapistMap()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 text-emerald-400 hover:bg-slate-700 transition" title="Pusatkan Peta Rute">
+              <i class="fa-solid fa-crosshairs text-xs"></i>
+            </button>
+          </div>
+        </div>
 
         <!-- Patient Info -->
         <div class="p-3 rounded-xl bg-slate-900 border border-slate-700/80 space-y-2">
@@ -1951,20 +1968,140 @@
       }
     }
 
+    let currentMapTileLayer = null;
+    let currentMapMode = localStorage.getItem('bekam_map_mode') || 'street';
+    let navRouteLine = null;
+
+    function getMapTileConfig(mode) {
+      if (mode === 'satellite') {
+        return {
+          url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+          options: {
+            maxZoom: 20,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+            attribution: '&copy; Google Earth / Satelit'
+          }
+        };
+      }
+      // Mode Jalan Terang & Jelas (Google Maps Roads / High Visibility)
+      return {
+        url: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+        options: {
+          maxZoom: 20,
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          attribution: '&copy; Google Maps'
+        }
+      };
+    }
+
+    function setTherapistMapMode(mode) {
+      currentMapMode = mode;
+      localStorage.setItem('bekam_map_mode', mode);
+
+      const btnStreet = document.getElementById('btnThStreetMode');
+      const btnSat = document.getElementById('btnThSatelliteMode');
+
+      if (btnStreet && btnSat) {
+        if (mode === 'satellite') {
+          btnSat.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+          btnStreet.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-300 hover:text-white hover:bg-slate-800';
+        } else {
+          btnStreet.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+          btnSat.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-300 hover:text-white hover:bg-slate-800';
+        }
+      }
+
+      if (navMapInstance) {
+        if (currentMapTileLayer) {
+          navMapInstance.removeLayer(currentMapTileLayer);
+        }
+        const cfg = getMapTileConfig(mode);
+        currentMapTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(navMapInstance);
+      }
+    }
+
+    function centerTherapistMap() {
+      if (!navMapInstance) return;
+      if (thNavMarker && patientNavMarker) {
+        const group = L.featureGroup([thNavMarker, patientNavMarker]);
+        navMapInstance.fitBounds(group.getBounds(), { padding: [45, 45], maxZoom: 17 });
+      } else if (patientNavMarker) {
+        navMapInstance.setView(patientNavMarker.getLatLng(), 16);
+      }
+    }
+
     function initNavMap(destLat, destLng) {
       setTimeout(() => {
         const startLat = therapistLocation.lat || -6.2625;
         const startLng = therapistLocation.lng || 106.8120;
 
-        if (!navMapInstance) {
-          navMapInstance = L.map('navMap').setView([destLat, destLng], 14);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5him_1_b11adbe4e69aadcb532592e2').addTo(navMapInstance);
+        const patientPinIcon = L.divIcon({
+          html: `
+            <div class="relative flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-rose-600 border-2 border-white shadow-2xl flex items-center justify-center text-white text-xs font-bold animate-pulse">
+                <i class="fa-solid fa-house-chimney-medical"></i>
+              </div>
+              <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-white text-[9px] font-bold border border-rose-500/40 shadow mt-0.5 whitespace-nowrap">
+                Rumah Pasien
+              </div>
+            </div>
+          `,
+          className: '',
+          iconSize: [40, 50],
+          iconAnchor: [20, 42]
+        });
 
-          patientNavMarker = L.marker([destLat, destLng]).addTo(navMapInstance).bindPopup('Rumah Pasien');
-          thNavMarker = L.marker([startLat, startLng]).addTo(navMapInstance).bindPopup('Posisi Anda');
+        const therapistPinIcon = L.divIcon({
+          html: `
+            <div class="relative flex flex-col items-center">
+              <div class="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white shadow-2xl flex items-center justify-center text-white text-xs font-bold ring-4 ring-emerald-500/30">
+                <i class="fa-solid fa-motorcycle"></i>
+              </div>
+              <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-emerald-400 text-[9px] font-bold border border-emerald-500/40 shadow mt-0.5 whitespace-nowrap">
+                Posisi Anda
+              </div>
+            </div>
+          `,
+          className: '',
+          iconSize: [40, 50],
+          iconAnchor: [20, 42]
+        });
+
+        if (!navMapInstance) {
+          navMapInstance = L.map('navMap', {
+            zoomControl: false
+          }).setView([destLat, destLng], 15);
+
+          L.control.zoom({ position: 'bottomright' }).addTo(navMapInstance);
+
+          const cfg = getMapTileConfig(currentMapMode);
+          currentMapTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(navMapInstance);
+
+          patientNavMarker = L.marker([destLat, destLng], { icon: patientPinIcon }).addTo(navMapInstance)
+            .bindPopup(`<div class="p-1 text-slate-800 text-xs font-bold"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>Rumah Pasien (Titik Terapi)</div>`);
+            
+          thNavMarker = L.marker([startLat, startLng], { icon: therapistPinIcon }).addTo(navMapInstance)
+            .bindPopup(`<div class="p-1 text-slate-800 text-xs font-bold"><i class="fa-solid fa-motorcycle text-emerald-600 mr-1"></i>Posisi Mitra Terapis</div>`);
+
+          if (navRouteLine) navMapInstance.removeLayer(navRouteLine);
+          navRouteLine = L.polyline([[startLat, startLng], [destLat, destLng]], {
+            color: '#00AA13',
+            weight: 4,
+            opacity: 0.9,
+            dashArray: '8, 8',
+            lineJoin: 'round'
+          }).addTo(navMapInstance);
+
+          centerTherapistMap();
         } else {
           navMapInstance.invalidateSize();
+          if (patientNavMarker) patientNavMarker.setLatLng([destLat, destLng]);
+          if (thNavMarker) thNavMarker.setLatLng([startLat, startLng]);
+          if (navRouteLine) navRouteLine.setLatLngs([[startLat, startLng], [destLat, destLng]]);
+          centerTherapistMap();
         }
+
+        setTherapistMapMode(currentMapMode);
       }, 200);
     }
 
