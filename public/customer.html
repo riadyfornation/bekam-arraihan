@@ -321,9 +321,9 @@
             <i class="fa-solid fa-map"></i>
             <span>Jalan</span>
           </button>
-          <button id="btnPickerSatelliteMode" onclick="setCustomerMapMode('picker', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelit Real (Foto Udara Nyata)">
+          <button id="btnPickerSatelliteMode" onclick="setCustomerMapMode('picker', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelite">
             <i class="fa-solid fa-satellite"></i>
-            <span>Satelit Real</span>
+            <span>Satelite</span>
           </button>
         </div>
 
@@ -506,9 +506,9 @@
                 <i class="fa-solid fa-map"></i>
                 <span>Jalan</span>
               </button>
-              <button id="btnPickupSatelliteMode" onclick="setCustomerMapMode('pickup', 'satellite')" class="px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900" title="Mode Satelit Real">
+              <button id="btnPickupSatelliteMode" onclick="setCustomerMapMode('pickup', 'satellite')" class="px-2 py-0.5 text-[10px] font-bold rounded-md transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900" title="Mode Satelite">
                 <i class="fa-solid fa-satellite"></i>
-                <span>Satelit Real</span>
+                <span>Satelite</span>
               </button>
             </div>
           </div>
@@ -654,13 +654,34 @@
             <i class="fa-solid fa-map"></i>
             <span>Jalan</span>
           </button>
-          <button id="btnTrackingSatelliteMode" onclick="setCustomerMapMode('tracking', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelit Real">
+          <button id="btnTrackingSatelliteMode" onclick="setCustomerMapMode('tracking', 'satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100" title="Mode Satelite">
             <i class="fa-solid fa-satellite"></i>
-            <span>Satelit Real</span>
+            <span>Satelite</span>
           </button>
           <button onclick="centerTrackingMap()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-emerald-600 hover:bg-slate-200 transition" title="Pusatkan Peta">
             <i class="fa-solid fa-crosshairs text-xs"></i>
           </button>
+        </div>
+
+        <!-- Live Floating ETA & Distance Banner (Gojek / Grab Style) -->
+        <div id="liveTrackingEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-slate-900/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-emerald-500/40 shadow-2xl flex items-center justify-between text-white">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-full bg-emerald-600/30 border border-emerald-500/50 flex items-center justify-center text-emerald-400 text-sm animate-pulse">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Estimasi Tiba</div>
+              <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <span id="liveEtaMinutesText">~7 Menit</span>
+                <span class="text-emerald-400 font-bold">•</span>
+                <span class="text-emerald-400 font-bold" id="liveRemainingDistanceText">1.8 km lagi</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[9px] text-slate-400">Kecepatan Rata-rata</div>
+            <div class="text-[11px] font-bold text-slate-200">25 km/jam</div>
+          </div>
         </div>
       </div>
 
@@ -2722,6 +2743,11 @@
           updateOngoingOrderUI();
           openActiveOrderModal();
         }
+      } else if (event === 'THERAPIST_LOCATION_UPDATE' && payload) {
+        if (patientTrackingSimulator) clearInterval(patientTrackingSimulator);
+        if (payload.lat && payload.lng) {
+          updateTherapistMapMarker(payload.lat, payload.lng, payload.distanceKm, payload.etaMinutes);
+        }
       } else if (event === 'ARRIVED_AT_LOCATION' || (event === 'ORDER_STATUS_UPDATE' && payload?.status === 'ARRIVED_AT_LOCATION')) {
         if (activeOrder) {
           activeOrder.status = 'ARRIVED_AT_LOCATION';
@@ -2965,8 +2991,15 @@
         trackingMapInstance.invalidateSize();
       }
 
-      const thLat = (activeOrder.therapist && activeOrder.therapist.lat) ? activeOrder.therapist.lat : -6.2625;
-      const thLng = (activeOrder.therapist && activeOrder.therapist.lng) ? activeOrder.therapist.lng : 106.8120;
+      let thLat = (activeOrder.therapist && activeOrder.therapist.lat) ? activeOrder.therapist.lat : (pLat + 0.012);
+      let thLng = (activeOrder.therapist && activeOrder.therapist.lng) ? activeOrder.therapist.lng : (pLng - 0.008);
+
+      // If therapist coordinates are too close (< 0.2 km), offset so the incoming route is clearly visible
+      if (calculateDistanceKm(thLat, thLng, pLat, pLng) < 0.2) {
+        thLat = pLat + 0.012;
+        thLng = pLng - 0.008;
+      }
+
       updateTherapistMapMarker(thLat, thLng);
 
       // Visual route line
@@ -2979,10 +3012,45 @@
       }).addTo(trackingMapInstance);
 
       setCustomerMapMode('tracking', customerMapMode);
+
+      // Start fallback smooth progress simulation if testing locally
+      startPatientTrackingSimulation(thLat, thLng, pLat, pLng);
     }
 
-    function updateTherapistMapMarker(lat, lng) {
+    let patientTrackingSimulator = null;
+    function startPatientTrackingSimulation(startLat, startLng, destLat, destLng) {
+      if (patientTrackingSimulator) clearInterval(patientTrackingSimulator);
+      let step = 0;
+      const totalSteps = 12;
+      patientTrackingSimulator = setInterval(() => {
+        if (!activeOrder || activeOrder.status !== 'THERAPIST_ASSIGNED') {
+          clearInterval(patientTrackingSimulator);
+          return;
+        }
+        if (step < totalSteps) {
+          step++;
+          const ratio = step / totalSteps;
+          const jitterLat = Math.sin(ratio * Math.PI) * 0.0006;
+          const jitterLng = Math.sin(ratio * Math.PI * 2) * 0.0004;
+          const curLat = startLat + (destLat - startLat) * ratio + jitterLat;
+          const curLng = startLng + (destLng - startLng) * ratio + jitterLng;
+          const remDist = calculateDistanceKm(curLat, curLng, destLat, destLng);
+          const remEta = Math.max(1, Math.round((remDist / 25) * 60 + 1));
+          updateTherapistMapMarker(curLat, curLng, remDist.toFixed(1), remEta);
+        } else {
+          clearInterval(patientTrackingSimulator);
+        }
+      }, 3500);
+    }
+
+    function updateTherapistMapMarker(lat, lng, distKm = null, etaMin = null) {
       if (!trackingMapInstance) return;
+
+      const pLat = (activeOrder && activeOrder.patientLocation) ? activeOrder.patientLocation.lat : userLocation.lat;
+      const pLng = (activeOrder && activeOrder.patientLocation) ? activeOrder.patientLocation.lng : userLocation.lng;
+
+      const distance = distKm !== null ? parseFloat(distKm) : calculateDistanceKm(lat, lng, pLat, pLng);
+      const eta = etaMin !== null ? parseInt(etaMin, 10) : Math.max(1, Math.round((distance / 25) * 60 + 1));
 
       const iconHtml = `
         <div class="relative flex flex-col items-center">
@@ -2990,7 +3058,7 @@
             <i class="fa-solid fa-motorcycle"></i>
           </div>
           <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-emerald-400 text-[9px] font-bold border border-emerald-500/40 shadow mt-0.5 whitespace-nowrap">
-            Terapis
+            Terapis (~${eta} mnt)
           </div>
         </div>
       `;
@@ -2999,11 +3067,32 @@
       if (!therapistMarker) {
         therapistMarker = L.marker([lat, lng], { icon: customIcon }).addTo(trackingMapInstance);
       } else {
+        therapistMarker.setIcon(customIcon);
         therapistMarker.setLatLng([lat, lng]);
       }
 
-      if (customerRouteLine && activeOrder && activeOrder.patientLocation) {
-        customerRouteLine.setLatLngs([[lat, lng], [activeOrder.patientLocation.lat, activeOrder.patientLocation.lng]]);
+      if (customerRouteLine) {
+        customerRouteLine.setLatLngs([[lat, lng], [pLat, pLng]]);
+      }
+
+      // Update Live ETA & Remaining Distance text
+      const etaEl = document.getElementById('liveEtaMinutesText');
+      if (etaEl) etaEl.innerText = `~${eta} Menit`;
+
+      const distEl = document.getElementById('liveRemainingDistanceText');
+      if (distEl) distEl.innerText = `${distance.toFixed(1)} km lagi`;
+
+      const widgetStatus = document.getElementById('widgetOrderStatus');
+      if (widgetStatus && activeOrder && activeOrder.status === 'THERAPIST_ASSIGNED') {
+        widgetStatus.innerText = `Terapis Menuju Lokasi (${distance.toFixed(1)} km • ~${eta} mnt)`;
+      }
+
+      if (activeOrder) {
+        if (!activeOrder.therapist) activeOrder.therapist = {};
+        activeOrder.therapist.lat = lat;
+        activeOrder.therapist.lng = lng;
+        activeOrder.distanceKm = distance.toFixed(1) + ' KM';
+        activeOrder.etaMinutes = eta;
       }
     }
 

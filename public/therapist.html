@@ -178,13 +178,27 @@
               <i class="fa-solid fa-map"></i>
               <span>Jalan</span>
             </button>
-            <button id="btnThSatelliteMode" onclick="setTherapistMapMode('satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-300 hover:text-white hover:bg-slate-800" title="Mode Satelit Nyata (Foto Udara Real)">
+            <button id="btnThSatelliteMode" onclick="setTherapistMapMode('satellite')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 text-slate-300 hover:text-white hover:bg-slate-800" title="Mode Satelite">
               <i class="fa-solid fa-satellite"></i>
-              <span>Satelit Real</span>
+              <span>Satelite</span>
             </button>
             <button onclick="centerTherapistMap()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 text-emerald-400 hover:bg-slate-700 transition" title="Pusatkan Peta Rute">
               <i class="fa-solid fa-crosshairs text-xs"></i>
             </button>
+          </div>
+
+          <!-- Floating ETA & Live Distance for Therapist -->
+          <div id="thLiveEtaBadge" class="absolute bottom-2.5 left-2.5 right-2.5 z-[500] bg-slate-900/95 backdrop-blur-md px-3 py-2 rounded-xl border border-emerald-500/40 shadow-xl flex items-center justify-between text-white">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-motorcycle text-emerald-400"></i>
+              <div>
+                <div class="text-[10px] text-slate-400 font-semibold uppercase">Menuju Rumah Pasien</div>
+                <div class="text-xs font-extrabold text-emerald-400">
+                  <span id="thRemainingDistText">1.8 km</span> • <span id="thRemainingEtaText">~7 Menit</span>
+                </div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600/30 text-blue-300 border border-blue-500/30">GPS Aktif</span>
           </div>
         </div>
 
@@ -1953,19 +1967,120 @@
         callBtn.href = `tel:${order.patientPhone || '+628123456789'}`;
       }
 
-      // Trigger automatic movement simulation toward patient for live demo
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        try {
-          ws.send(JSON.stringify({
-            event: 'simulate_movement',
-            payload: {
-              orderId: order.id,
-              therapistId,
-              steps: 8
-            }
-          }));
-        } catch (e) {}
+      // Start live trip movement, GPS tracking & accurate ETA countdown
+      startLiveTripNavigation(pLat, pLng, order.id);
+    }
+
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return parseFloat((R * c).toFixed(2));
+    }
+
+    let liveTripInterval = null;
+    let gpsWatchId = null;
+
+    function startLiveTripNavigation(pLat, pLng, orderId) {
+      if (liveTripInterval) clearInterval(liveTripInterval);
+      if (gpsWatchId && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
+
+      let startLat = therapistLocation.lat || -6.2625;
+      let startLng = therapistLocation.lng || 106.8120;
+
+      // If coordinates are too close or identical (testing in same room), offset ~1.6 km so journey is visible
+      const initialDist = calculateDistanceKm(startLat, startLng, pLat, pLng);
+      if (initialDist < 0.2) {
+        startLat = pLat + 0.012;
+        startLng = pLng - 0.008;
+        therapistLocation.lat = startLat;
+        therapistLocation.lng = startLng;
       }
+
+      // Generate 12 realistic waypoints with road turn curves
+      const totalSteps = 12;
+      const waypoints = [];
+      for (let i = 0; i <= totalSteps; i++) {
+        const ratio = i / totalSteps;
+        const jitterLat = Math.sin(ratio * Math.PI) * 0.0006;
+        const jitterLng = Math.sin(ratio * Math.PI * 2) * 0.0004;
+        waypoints.push({
+          lat: startLat + (pLat - startLat) * ratio + jitterLat,
+          lng: startLng + (pLng - startLng) * ratio + jitterLng
+        });
+      }
+
+      let currentStep = 0;
+
+      const updateTripProgress = (currentLat, currentLng) => {
+        therapistLocation.lat = currentLat;
+        therapistLocation.lng = currentLng;
+
+        const remKm = calculateDistanceKm(currentLat, currentLng, pLat, pLng);
+        const remEta = Math.max(1, Math.round((remKm / 25) * 60 + 1));
+
+        // Update Therapist UI
+        const distEl = document.getElementById('thRemainingDistText');
+        if (distEl) distEl.innerText = `${remKm.toFixed(1)} km`;
+        const etaEl = document.getElementById('thRemainingEtaText');
+        if (etaEl) etaEl.innerText = `~${remEta} Menit`;
+
+        if (thNavMarker) thNavMarker.setLatLng([currentLat, currentLng]);
+        if (navRouteLine) navRouteLine.setLatLngs([[currentLat, currentLng], [pLat, pLng]]);
+
+        const navBtn = document.getElementById('btnGoogleMapsNav');
+        if (navBtn) {
+          navBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${currentLat},${currentLng}&destination=${pLat},${pLng}`;
+        }
+
+        // Broadcast to Cloud Pub/Sub so Patient sees it in real-time
+        broadcastOrderEvent('THERAPIST_LOCATION_UPDATE', {
+          orderId,
+          therapistId,
+          lat: currentLat,
+          lng: currentLng,
+          distanceKm: remKm.toFixed(1),
+          etaMinutes: remEta
+        });
+
+        if (remKm <= 0.05) {
+          if (liveTripInterval) clearInterval(liveTripInterval);
+          document.getElementById('tripStatusBadge').innerText = 'TERAPIS TIBA DI RUMAH PASIEN';
+        }
+      };
+
+      // Watch physical GPS if on the road
+      if (navigator.geolocation) {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const rLat = pos.coords.latitude;
+            const rLng = pos.coords.longitude;
+            const moved = calculateDistanceKm(therapistLocation.lat, therapistLocation.lng, rLat, rLng);
+            if (moved > 0.005) {
+              updateTripProgress(rLat, rLng);
+            }
+          },
+          (err) => console.warn('[GPS Watch]', err.message),
+          { enableHighAccuracy: true, maximumAge: 5000 }
+        );
+      }
+
+      // Smooth progression timer (moves every 3.5s)
+      updateTripProgress(waypoints[0].lat, waypoints[0].lng);
+      liveTripInterval = setInterval(() => {
+        if (currentStep < totalSteps) {
+          currentStep++;
+          const pt = waypoints[currentStep];
+          updateTripProgress(pt.lat, pt.lng);
+        } else {
+          clearInterval(liveTripInterval);
+        }
+      }, 3500);
     }
 
     let currentMapTileLayer = null;
@@ -2106,6 +2221,8 @@
     }
 
     function handleArrivedAtLocation() {
+      if (liveTripInterval) clearInterval(liveTripInterval);
+      if (gpsWatchId && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
       document.getElementById('btnArrivedLocation').classList.add('hidden');
       document.getElementById('preScreeningSopCard').classList.remove('hidden');
       document.getElementById('tripStatusBadge').innerText = 'TIBA DI LOKASI PASIEN';
