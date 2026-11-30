@@ -122,7 +122,21 @@ const checks = [
   { name: 'Customer Leaflet Attribution Hidden in CSS', file: custHtml, regex: /\.leaflet-control-attribution[\s\S]*?display:\s*none\s*!important/ },
   { name: 'Therapist Leaflet Attribution Hidden in CSS', file: thHtml, regex: /\.leaflet-control-attribution[\s\S]*?display:\s*none\s*!important/ },
   { name: 'Customer Pickup Map Attribution Control Disabled', file: custHtml, regex: /pickupMapInstance = L\.map[\s\S]*?attributionControl:\s*false/ },
-  { name: 'Therapist Nav Map Attribution Control Disabled', file: thHtml, regex: /navMapInstance = L\.map[\s\S]*?attributionControl:\s*false/ }
+  { name: 'Therapist Nav Map Attribution Control Disabled', file: thHtml, regex: /navMapInstance = L\.map[\s\S]*?attributionControl:\s*false/ },
+
+  // Enterprise WebRTC VoIP Audio HD & Answered-Only Timer Progression
+  { name: 'Customer VoIP Remote Audio Element', file: custHtml, regex: /<audio id="voipRemoteAudio" autoplay playsinline/ },
+  { name: 'Therapist VoIP Remote Audio Element', file: thHtml, regex: /<audio id="partnerVoipRemoteAudio" autoplay playsinline/ },
+  { name: 'Customer Initial Dialing State (Sedang Memanggil & --:--)', file: custHtml, regex: /id="callConnectionStatus">Sedang Memanggil[\s\S]*?id="callDurationTimer">--:--/ },
+  { name: 'Therapist Initial Dialing State (Sedang Memanggil & --:--)', file: thHtml, regex: /id="partnerCallStatusText">Sedang Memanggil[\s\S]*?id="partnerCallDuration">--:--/ },
+  { name: 'Customer WebRTC PeerConnection STUN Configuration', file: custHtml, regex: /const VOIP_RTC_CONFIG = \{[\s\S]*?stun:stun\.l\.google\.com:19302/ },
+  { name: 'Therapist WebRTC PeerConnection STUN Configuration', file: thHtml, regex: /const PARTNER_VOIP_RTC_CONFIG = \{[\s\S]*?stun:stun\.l\.google\.com:19302/ },
+  { name: 'Customer WebRTC ICE Candidate & SDP Negotiation', file: custHtml, regex: /event === 'VOICE_CALL_ICE_CANDIDATE'[\s\S]*?RTCSessionDescription/ },
+  { name: 'Therapist WebRTC ICE Candidate & SDP Negotiation', file: thHtml, regex: /event === 'VOICE_CALL_ICE_CANDIDATE'[\s\S]*?RTCSessionDescription/ },
+  { name: 'Customer Timer Starts ONLY Upon VOICE_CALL_ACCEPTED or Acceptance', file: custHtml, regex: /event === 'VOICE_CALL_ACCEPTED'[\s\S]*?startCallDurationTimer\(\)/ },
+  { name: 'Therapist Timer Starts ONLY Upon VOICE_CALL_ACCEPTED or Acceptance', file: thHtml, regex: /event === 'VOICE_CALL_ACCEPTED'[\s\S]*?startPartnerCallTimer\(\)/ },
+  { name: 'Customer Fake 4-Second Auto-Connect Timeout Removed', file: custHtml, regex: /^(?!.*(isVoipCallingOut && statusText\.innerText\.includes\('Menghubungkan'\))).*$/s },
+  { name: 'Therapist Fake 4-Second Auto-Connect Timeout Removed', file: thHtml, regex: /^(?!.*(isPartnerCallingOut && statusText\.innerText\.includes\('Memanggil'\))).*$/s }
 ];
 
 let failed = 0;

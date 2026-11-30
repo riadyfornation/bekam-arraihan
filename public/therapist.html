@@ -969,11 +969,14 @@
 
         <div>
           <h3 class="text-lg font-black text-white" id="partnerCallPatientName">Bpk. Rahmat Hidayat</h3>
-          <p class="text-xs text-emerald-400 font-semibold" id="partnerCallStatusText">Menghubungkan Pasien...</p>
-          <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Nomor HP pribadi pasien dan terapis disembunyikan.</p>
+          <p class="text-xs text-emerald-400 font-semibold" id="partnerCallStatusText">Sedang Memanggil...</p>
+          <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="partnerCallStatusSubtext">Menghubungkan ke pasien via VoIP Internet...</p>
         </div>
 
-        <div class="text-2xl font-mono font-bold text-slate-200" id="partnerCallDuration">00:00</div>
+        <div class="text-2xl font-mono font-bold text-slate-200" id="partnerCallDuration">--:--</div>
+
+        <!-- Real Remote WebRTC Audio Stream Playback Element -->
+        <audio id="partnerVoipRemoteAudio" autoplay playsinline class="hidden"></audio>
 
         <!-- Real-Time Voice Waveform Spectrum Visualizer -->
         <div class="space-y-1">
@@ -1714,6 +1717,8 @@
       } else if (event === 'VOICE_CALL_REQUEST') {
         if (payload && payload.callerRole !== 'therapist') {
           // Panggilan masuk dari pasien via internet
+          partnerCachedIncomingOffer = payload.sdpOffer || null;
+          partnerCachedOrderId = payload.orderId || null;
           const incomingModal = document.getElementById('partnerIncomingVoipCallModal');
           if (incomingModal) {
             document.getElementById('partnerIncomingCallerName').innerText = payload.callerName || (activeBooking ? activeBooking.patientName : 'Bpk. Rahmat Hidayat (Pasien)');
@@ -1725,32 +1730,71 @@
         }
       } else if (event === 'VOICE_CALL_ACCEPTED') {
         if (isPartnerCallingOut) {
+          if (partnerCallWaitTimeout) {
+            clearTimeout(partnerCallWaitTimeout);
+            partnerCallWaitTimeout = null;
+          }
           stopPartnerVoipSounds();
           playPartnerCallConnectedTone();
           const statusText = document.getElementById('partnerCallStatusText');
-          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
+          const subtext = document.getElementById('partnerCallStatusSubtext');
+          if (statusText) statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
+          if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
+
+          // WebRTC setRemoteDescription on caller
+          if (payload && payload.sdpAnswer && partnerPeerConnection) {
+            partnerPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).then(() => {
+              while (partnerQueuedIceCandidates.length > 0) {
+                const cand = partnerQueuedIceCandidates.shift();
+                partnerPeerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+              }
+            }).catch(err => console.warn('[Therapist WebRTC setRemoteDescription Error]', err));
+          }
+
+          // WAKTU BARU BERJALAN SAAT PANGGILAN DIANGKAT!
           startPartnerCallTimer();
+        }
+      } else if (event === 'VOICE_CALL_ICE_CANDIDATE') {
+        if (payload && payload.senderRole !== 'therapist' && payload.candidate) {
+          if (partnerPeerConnection && partnerPeerConnection.remoteDescription && partnerPeerConnection.remoteDescription.type) {
+            partnerPeerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(console.warn);
+          } else {
+            partnerQueuedIceCandidates.push(payload.candidate);
+          }
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
         if (isPartnerCallingOut) {
+          if (partnerCallWaitTimeout) {
+            clearTimeout(partnerCallWaitTimeout);
+            partnerCallWaitTimeout = null;
+          }
           stopPartnerVoipSounds();
           playPartnerCallEndedTone();
           isPartnerCallingOut = false;
           clearInterval(partnerCallTimerInterval);
+          cleanupPartnerVoipPeerConnection();
           const statusText = document.getElementById('partnerCallStatusText');
+          const subtext = document.getElementById('partnerCallStatusSubtext');
           if (statusText) statusText.innerText = 'Panggilan Ditolak oleh Pasien';
+          if (subtext) subtext.innerText = 'Pasien tidak dapat menerima panggilan saat ini.';
           setTimeout(() => {
             document.getElementById('partnerVoiceCallModal').classList.add('hidden');
-          }, 1800);
+          }, 2000);
         }
       } else if (event === 'VOICE_CALL_ENDED') {
         stopPartnerVoipSounds();
         playPartnerCallEndedTone();
         isPartnerCallingOut = false;
         clearInterval(partnerCallTimerInterval);
+        if (partnerCallWaitTimeout) {
+          clearTimeout(partnerCallWaitTimeout);
+          partnerCallWaitTimeout = null;
+        }
+        cleanupPartnerVoipPeerConnection();
+        releaseRealPartnerMicrophone();
         document.getElementById('partnerVoiceCallModal').classList.add('hidden');
         document.getElementById('partnerIncomingVoipCallModal').classList.add('hidden');
-        showPartnerFloatingChatToast('Panggilan Berakhir', payload?.duration ? `Durasi: ${payload.duration}` : 'Panggilan suara telah selesai');
+        showPartnerFloatingChatToast('Panggilan Berakhir', payload?.duration ? ('Durasi: ' + payload.duration) : 'Panggilan suara telah selesai');
       }
     }
 
@@ -3276,12 +3320,87 @@
     // ========================================================
     // ENTERPRISE WEBRTC VOIP CALL ENGINE (INTERNET ASLI DENGAN MIC)
     // ========================================================
+    const PARTNER_VOIP_RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
+      ]
+    };
+
+    let partnerPeerConnection = null;
     let partnerCallTimerInterval = null;
     let partnerCallSeconds = 0;
     let partnerVoipMediaStream = null;
     let partnerVoipAnalyser = null;
     let partnerVoipAnimFrameId = null;
     let isPartnerCallMuted = false;
+    let partnerCallWaitTimeout = null;
+    let partnerQueuedIceCandidates = [];
+    let partnerCachedIncomingOffer = null;
+    let partnerCachedOrderId = null;
+
+    function cleanupPartnerVoipPeerConnection() {
+      if (partnerCallWaitTimeout) {
+        clearTimeout(partnerCallWaitTimeout);
+        partnerCallWaitTimeout = null;
+      }
+      if (partnerPeerConnection) {
+        try {
+          partnerPeerConnection.ontrack = null;
+          partnerPeerConnection.onicecandidate = null;
+          partnerPeerConnection.close();
+        } catch (e) {}
+        partnerPeerConnection = null;
+      }
+      partnerQueuedIceCandidates = [];
+      partnerCachedIncomingOffer = null;
+      const remoteAudio = document.getElementById('partnerVoipRemoteAudio');
+      if (remoteAudio) {
+        remoteAudio.srcObject = null;
+      }
+    }
+
+    function createPartnerPeerConnection(orderId) {
+      cleanupPartnerVoipPeerConnection();
+      try {
+        partnerPeerConnection = new RTCPeerConnection(PARTNER_VOIP_RTC_CONFIG);
+
+        partnerPeerConnection.ontrack = (event) => {
+          console.log('[Therapist VoIP WebRTC] Remote audio stream received:', event.streams);
+          const remoteAudio = document.getElementById('partnerVoipRemoteAudio');
+          if (remoteAudio && event.streams && event.streams[0]) {
+            remoteAudio.srcObject = event.streams[0];
+            remoteAudio.play().catch(e => console.warn('[Remote Audio Play on Therapist]', e));
+          }
+        };
+
+        partnerPeerConnection.onicecandidate = (event) => {
+          if (event.candidate) {
+            broadcastOrderEvent('VOICE_CALL_ICE_CANDIDATE', {
+              orderId,
+              senderRole: 'therapist',
+              candidate: event.candidate.toJSON ? event.candidate.toJSON() : {
+                candidate: event.candidate.candidate,
+                sdpMid: event.candidate.sdpMid,
+                sdpMLineIndex: event.candidate.sdpMLineIndex
+              }
+            });
+          }
+        };
+
+        if (partnerVoipMediaStream) {
+          partnerVoipMediaStream.getAudioTracks().forEach(track => {
+            partnerPeerConnection.addTrack(track, partnerVoipMediaStream);
+          });
+        }
+
+        return partnerPeerConnection;
+      } catch (err) {
+        console.error('[Therapist VoIP WebRTC Init Error]', err);
+        return null;
+      }
+    }
 
     async function acquireRealPartnerMicrophone() {
       try {
@@ -3525,38 +3644,67 @@
       const modal = document.getElementById('partnerVoiceCallModal');
       const statusText = document.getElementById('partnerCallStatusText');
       const durationElem = document.getElementById('partnerCallDuration');
+      const subtext = document.getElementById('partnerCallStatusSubtext');
 
       const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat';
       document.getElementById('partnerCallPatientName').innerText = patientName;
 
-      modal.classList.remove('hidden');
-      statusText.innerText = 'Memanggil Pasien via VoIP Internet (Bebas Pulsa)...';
-      durationElem.innerText = '00:00';
+      // Status Sedang Memanggil dan waktu BELUM jalan (--:--)
+      clearInterval(partnerCallTimerInterval);
       partnerCallSeconds = 0;
+      durationElem.innerText = '--:--';
+      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>Sedang Memanggil<span class="animate-pulse">...</span></span>';
+      if (subtext) subtext.innerText = 'Menghubungkan ke pasien via VoIP Internet...';
+      modal.classList.remove('hidden');
 
       isPartnerCallingOut = true;
       startPartnerDialingTone();
 
+      // Ambil mikrofon asli mitra terapis via WebRTC
       await acquireRealPartnerMicrophone();
 
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
+      partnerCachedOrderId = orderId;
+
+      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer
+      let sdpOffer = null;
+      const pc = createPartnerPeerConnection(orderId);
+      if (pc) {
+        try {
+          const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: false });
+          await pc.setLocalDescription(offer);
+          sdpOffer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
+            type: pc.localDescription.type,
+            sdp: pc.localDescription.sdp
+          };
+        } catch (e) {
+          console.warn('[Therapist WebRTC createOffer Error]', e);
+        }
+      }
+
       broadcastOrderEvent('VOICE_CALL_REQUEST', {
         orderId,
         callerRole: 'therapist',
         callerName: (DEFAULT_PROFILE.name || 'Ust. Ahmad Fauzan') + ' (Terapis)',
         callerAvatar: DEFAULT_PROFILE.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-        calleeRole: 'customer'
+        calleeRole: 'customer',
+        sdpOffer
       });
 
-      // Simulasi auto-connect jika diuji tanpa HP kedua setelah 4 detik
-      setTimeout(() => {
-        if (isPartnerCallingOut && statusText.innerText.includes('Memanggil')) {
+      // Timeout panggilan 35 detik jika tidak diangkat
+      if (partnerCallWaitTimeout) clearTimeout(partnerCallWaitTimeout);
+      partnerCallWaitTimeout = setTimeout(() => {
+        if (isPartnerCallingOut && durationElem.innerText === '--:--') {
           stopPartnerVoipSounds();
-          playPartnerCallConnectedTone();
-          statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
-          startPartnerCallTimer();
+          playPartnerCallEndedTone();
+          isPartnerCallingOut = false;
+          statusText.innerText = 'Tidak Ada Jawaban';
+          if (subtext) subtext.innerText = 'Pasien belum mengangkat panggilan.';
+          setTimeout(() => {
+            endPartnerVoiceCall();
+          }, 2500);
         }
-      }, 4000);
+      }, 35000);
     }
 
     function openPartnerVoiceCallModal() {
@@ -3567,11 +3715,12 @@
       clearInterval(partnerCallTimerInterval);
       const durationElem = document.getElementById('partnerCallDuration');
       partnerCallSeconds = 0;
+      if (durationElem) durationElem.innerText = '00:00';
       partnerCallTimerInterval = setInterval(() => {
         partnerCallSeconds++;
         const mins = String(Math.floor(partnerCallSeconds / 60)).padStart(2, '0');
         const secs = String(partnerCallSeconds % 60).padStart(2, '0');
-        if (durationElem) durationElem.innerText = `${mins}:${secs}`;
+        if (durationElem) durationElem.innerText = (mins + ':' + secs);
       }, 1000);
     }
 
@@ -3582,19 +3731,48 @@
 
       const modal = document.getElementById('partnerVoiceCallModal');
       const statusText = document.getElementById('partnerCallStatusText');
+      const durationElem = document.getElementById('partnerCallDuration');
+      const subtext = document.getElementById('partnerCallStatusSubtext');
       const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat';
       document.getElementById('partnerCallPatientName').innerText = patientName;
 
-      statusText.innerText = 'Panggilan Tersambung • VoIP Enkripsi Aman';
+      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
+      if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
       modal.classList.remove('hidden');
 
+      // Ambil mikrofon asli saat mengangkat panggilan
       await acquireRealPartnerMicrophone();
+
+      // WAKTU BARU MULAI BERJALAN SAAT SUDAH DIANGKAT
       startPartnerCallTimer();
 
-      const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
+      const orderId = partnerCachedOrderId || (activeBooking ? activeBooking.id : 'ORD-DEFAULT');
+
+      // WebRTC Answer
+      let sdpAnswer = null;
+      const pc = createPartnerPeerConnection(orderId);
+      if (pc && partnerCachedIncomingOffer) {
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(partnerCachedIncomingOffer));
+          while (partnerQueuedIceCandidates.length > 0) {
+            const cand = partnerQueuedIceCandidates.shift();
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+          }
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          sdpAnswer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
+            type: pc.localDescription.type,
+            sdp: pc.localDescription.sdp
+          };
+        } catch (err) {
+          console.warn('[Therapist WebRTC Answer Error]', err);
+        }
+      }
+
       broadcastOrderEvent('VOICE_CALL_ACCEPTED', {
         orderId,
-        acceptedBy: 'therapist'
+        acceptedBy: 'therapist',
+        sdpAnswer
       });
 
       saveTherapistCallLog({
@@ -3611,7 +3789,7 @@
     function rejectPartnerIncomingVoipCall() {
       stopPartnerVoipSounds();
       document.getElementById('partnerIncomingVoipCallModal').classList.add('hidden');
-      const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
+      const orderId = partnerCachedOrderId || (activeBooking ? activeBooking.id : 'ORD-DEFAULT');
       broadcastOrderEvent('VOICE_CALL_REJECTED', {
         orderId,
         rejectedBy: 'therapist'
@@ -3634,15 +3812,21 @@
       releaseRealPartnerMicrophone();
       isPartnerCallingOut = false;
       clearInterval(partnerCallTimerInterval);
+      if (partnerCallWaitTimeout) {
+        clearTimeout(partnerCallWaitTimeout);
+        partnerCallWaitTimeout = null;
+      }
+      cleanupPartnerVoipPeerConnection();
       document.getElementById('partnerVoiceCallModal').classList.add('hidden');
 
       const durationElem = document.getElementById('partnerCallDuration');
-      const durationText = durationElem ? durationElem.innerText : '00:00';
-      const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
+      const timerText = durationElem ? durationElem.innerText : '--:--';
+      const finalDuration = timerText === '--:--' ? '00:00' : timerText;
+      const orderId = partnerCachedOrderId || (activeBooking ? activeBooking.id : 'ORD-DEFAULT');
       broadcastOrderEvent('VOICE_CALL_ENDED', {
         orderId,
         endedBy: 'therapist',
-        duration: durationText
+        duration: finalDuration
       });
 
       saveTherapistCallLog({

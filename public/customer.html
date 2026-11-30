@@ -1365,11 +1365,14 @@
 
       <div>
         <h3 class="text-lg font-black text-white" id="callTherapistName">Ust. Ahmad Fauzan, S.Kep</h3>
-        <p class="text-xs text-emerald-400 font-semibold" id="callConnectionStatus">Menghubungkan via Nomor Terselubung...</p>
-        <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Nomor HP asli pasien dan terapis disembunyikan demi privasi syar'i.</p>
+        <p class="text-xs text-emerald-400 font-semibold" id="callConnectionStatus">Sedang Memanggil...</p>
+        <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="callStatusSubtext">Menghubungkan ke terapis via VoIP Internet...</p>
       </div>
 
-      <div class="text-2xl font-mono font-bold text-slate-200" id="callDurationTimer">00:00</div>
+      <div class="text-2xl font-mono font-bold text-slate-200" id="callDurationTimer">--:--</div>
+
+      <!-- Real Remote WebRTC Audio Stream Playback Element -->
+      <audio id="voipRemoteAudio" autoplay playsinline class="hidden"></audio>
 
       <!-- Real-Time Voice Waveform Spectrum Visualizer -->
       <div class="space-y-1">
@@ -3144,6 +3147,8 @@
       } else if (event === 'VOICE_CALL_REQUEST') {
         if (payload && payload.callerRole !== 'customer') {
           // Panggilan masuk dari terapis via internet
+          cachedIncomingOffer = payload.sdpOffer || null;
+          cachedCallOrderId = payload.orderId || null;
           const incomingModal = document.getElementById('incomingVoipCallModal');
           if (incomingModal) {
             document.getElementById('incomingCallerName').innerText = payload.callerName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep');
@@ -3155,32 +3160,71 @@
         }
       } else if (event === 'VOICE_CALL_ACCEPTED') {
         if (isVoipCallingOut) {
+          if (voipCallWaitTimeout) {
+            clearTimeout(voipCallWaitTimeout);
+            voipCallWaitTimeout = null;
+          }
           stopVoipSounds();
           playCallConnectedTone();
           const statusText = document.getElementById('callConnectionStatus');
-          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
+          const subtext = document.getElementById('callStatusSubtext');
+          if (statusText) statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
+          if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
+
+          // WebRTC setRemoteDescription on caller
+          if (payload && payload.sdpAnswer && voipPeerConnection) {
+            voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).then(() => {
+              while (voipQueuedIceCandidates.length > 0) {
+                const cand = voipQueuedIceCandidates.shift();
+                voipPeerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+              }
+            }).catch(err => console.warn('[Caller WebRTC setRemoteDescription Error]', err));
+          }
+
+          // WAKTU BARU BERJALAN SAAT PANGGILAN DIANGKAT!
           startCallDurationTimer();
+        }
+      } else if (event === 'VOICE_CALL_ICE_CANDIDATE') {
+        if (payload && payload.senderRole !== 'customer' && payload.candidate) {
+          if (voipPeerConnection && voipPeerConnection.remoteDescription && voipPeerConnection.remoteDescription.type) {
+            voipPeerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(console.warn);
+          } else {
+            voipQueuedIceCandidates.push(payload.candidate);
+          }
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
         if (isVoipCallingOut) {
+          if (voipCallWaitTimeout) {
+            clearTimeout(voipCallWaitTimeout);
+            voipCallWaitTimeout = null;
+          }
           stopVoipSounds();
           playCallEndedTone();
           isVoipCallingOut = false;
           clearInterval(callDurationInterval);
+          cleanupVoipPeerConnection();
           const statusText = document.getElementById('callConnectionStatus');
-          if (statusText) statusText.innerText = 'Panggilan Ditolak / Terapis Sedang Menyetir';
+          const subtext = document.getElementById('callStatusSubtext');
+          if (statusText) statusText.innerText = 'Panggilan Ditolak';
+          if (subtext) subtext.innerText = 'Terapis sedang di perjalanan atau tidak dapat menerima panggilan.';
           setTimeout(() => {
             document.getElementById('voiceCallModal').classList.add('hidden');
-          }, 1800);
+          }, 2000);
         }
       } else if (event === 'VOICE_CALL_ENDED') {
         stopVoipSounds();
         playCallEndedTone();
         isVoipCallingOut = false;
         clearInterval(callDurationInterval);
+        if (voipCallWaitTimeout) {
+          clearTimeout(voipCallWaitTimeout);
+          voipCallWaitTimeout = null;
+        }
+        cleanupVoipPeerConnection();
+        releaseRealMicrophone();
         document.getElementById('voiceCallModal').classList.add('hidden');
         document.getElementById('incomingVoipCallModal').classList.add('hidden');
-        showFloatingChatToast('Panggilan Berakhir', payload?.duration ? `Durasi: ${payload.duration}` : 'Panggilan suara telah selesai');
+        showFloatingChatToast('Panggilan Berakhir', payload?.duration ? ('Durasi: ' + payload.duration) : 'Panggilan suara telah selesai');
       }
     }
 
@@ -4317,9 +4361,84 @@
     // ========================================================
     // MODAL 9: ENTERPRISE VOIP CALL ENGINE (WEBRTC & REAL MIC)
     // ========================================================
+    const VOIP_RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
+      ]
+    };
+
+    let voipPeerConnection = null;
     let voipMediaStream = null;
     let voipAnalyser = null;
     let voipAnimFrameId = null;
+    let voipCallWaitTimeout = null;
+    let voipQueuedIceCandidates = [];
+    let cachedIncomingOffer = null;
+    let cachedCallOrderId = null;
+
+    function cleanupVoipPeerConnection() {
+      if (voipCallWaitTimeout) {
+        clearTimeout(voipCallWaitTimeout);
+        voipCallWaitTimeout = null;
+      }
+      if (voipPeerConnection) {
+        try {
+          voipPeerConnection.ontrack = null;
+          voipPeerConnection.onicecandidate = null;
+          voipPeerConnection.close();
+        } catch (e) {}
+        voipPeerConnection = null;
+      }
+      voipQueuedIceCandidates = [];
+      cachedIncomingOffer = null;
+      const remoteAudio = document.getElementById('voipRemoteAudio');
+      if (remoteAudio) {
+        remoteAudio.srcObject = null;
+      }
+    }
+
+    function createVoipPeerConnection(role, orderId) {
+      cleanupVoipPeerConnection();
+      try {
+        voipPeerConnection = new RTCPeerConnection(VOIP_RTC_CONFIG);
+
+        voipPeerConnection.ontrack = (event) => {
+          console.log('[Customer VoIP WebRTC] Remote audio stream received:', event.streams);
+          const remoteAudio = document.getElementById('voipRemoteAudio');
+          if (remoteAudio && event.streams && event.streams[0]) {
+            remoteAudio.srcObject = event.streams[0];
+            remoteAudio.play().catch(e => console.warn('[Remote Audio Play on Customer]', e));
+          }
+        };
+
+        voipPeerConnection.onicecandidate = (event) => {
+          if (event.candidate) {
+            broadcastOrderEvent('VOICE_CALL_ICE_CANDIDATE', {
+              orderId,
+              senderRole: 'customer',
+              candidate: event.candidate.toJSON ? event.candidate.toJSON() : {
+                candidate: event.candidate.candidate,
+                sdpMid: event.candidate.sdpMid,
+                sdpMLineIndex: event.candidate.sdpMLineIndex
+              }
+            });
+          }
+        };
+
+        if (voipMediaStream) {
+          voipMediaStream.getAudioTracks().forEach(track => {
+            voipPeerConnection.addTrack(track, voipMediaStream);
+          });
+        }
+
+        return voipPeerConnection;
+      } catch (err) {
+        console.error('[Customer VoIP WebRTC Init Error]', err);
+        return null;
+      }
+    }
 
     async function acquireRealMicrophone() {
       try {
@@ -4415,6 +4534,7 @@
       const modal = document.getElementById('voiceCallModal');
       const statusText = document.getElementById('callConnectionStatus');
       const timerText = document.getElementById('callDurationTimer');
+      const subtext = document.getElementById('callStatusSubtext');
 
       const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
       const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
@@ -4422,9 +4542,12 @@
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
 
+      // Status Sedang Memanggil dan waktu BELUM jalan (--:--)
+      clearInterval(callDurationInterval);
       callDurationSeconds = 0;
-      timerText.innerText = '00:00';
-      statusText.innerText = 'Menghubungkan ke jaringan VoIP Internet...';
+      timerText.innerText = '--:--';
+      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>Sedang Memanggil<span class="animate-pulse">...</span></span>';
+      if (subtext) subtext.innerText = 'Menghubungkan ke terapis via VoIP Internet...';
       modal.classList.remove('hidden');
 
       isVoipCallingOut = true;
@@ -4434,23 +4557,47 @@
       await acquireRealMicrophone();
 
       const orderId = activeOrder ? activeOrder.id : 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      cachedCallOrderId = orderId;
+
+      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer
+      let sdpOffer = null;
+      const pc = createVoipPeerConnection('customer', orderId);
+      if (pc) {
+        try {
+          const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: false });
+          await pc.setLocalDescription(offer);
+          sdpOffer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
+            type: pc.localDescription.type,
+            sdp: pc.localDescription.sdp
+          };
+        } catch (e) {
+          console.warn('[Customer WebRTC createOffer Error]', e);
+        }
+      }
+
       broadcastOrderEvent('VOICE_CALL_REQUEST', {
         orderId,
         callerRole: 'customer',
         callerName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
         callerAvatar: patientProfileData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
-        calleeRole: 'therapist'
+        calleeRole: 'therapist',
+        sdpOffer
       });
 
-      // Simulasi auto-connect jika diuji tanpa HP kedua setelah 4 detik
-      setTimeout(() => {
-        if (isVoipCallingOut && statusText.innerText.includes('Menghubungkan')) {
+      // Timeout panggilan 35 detik jika tidak diangkat
+      if (voipCallWaitTimeout) clearTimeout(voipCallWaitTimeout);
+      voipCallWaitTimeout = setTimeout(() => {
+        if (isVoipCallingOut && timerText.innerText === '--:--') {
           stopVoipSounds();
-          playCallConnectedTone();
-          statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet HD';
-          startCallDurationTimer();
+          playCallEndedTone();
+          isVoipCallingOut = false;
+          statusText.innerText = 'Tidak Ada Jawaban';
+          if (subtext) subtext.innerText = 'Terapis sedang di jalan / belum mengangkat.';
+          setTimeout(() => {
+            endVoiceCall();
+          }, 2500);
         }
-      }, 4000);
+      }, 35000);
     }
 
     function openVoiceCallModal() {
@@ -4461,11 +4608,12 @@
       clearInterval(callDurationInterval);
       const timerText = document.getElementById('callDurationTimer');
       callDurationSeconds = 0;
+      if (timerText) timerText.innerText = '00:00';
       callDurationInterval = setInterval(() => {
         callDurationSeconds++;
         const mins = String(Math.floor(callDurationSeconds / 60)).padStart(2, '0');
         const secs = String(callDurationSeconds % 60).padStart(2, '0');
-        if (timerText) timerText.innerText = `${mins}:${secs}`;
+        if (timerText) timerText.innerText = (mins + ':' + secs);
       }, 1000);
     }
 
@@ -4476,23 +4624,50 @@
 
       const modal = document.getElementById('voiceCallModal');
       const statusText = document.getElementById('callConnectionStatus');
+      const timerText = document.getElementById('callDurationTimer');
+      const subtext = document.getElementById('callStatusSubtext');
       const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
       const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
 
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
-      statusText.innerText = 'Panggilan Tersambung • VoIP Audio HD 48kHz';
+      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
+      if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
       modal.classList.remove('hidden');
 
       // Ambil mikrofon asli saat mengangkat panggilan
       await acquireRealMicrophone();
 
+      // WAKTU BARU MULAI BERJALAN SAAT SUDAH DIANGKAT
       startCallDurationTimer();
 
-      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
+
+      // WebRTC Answer
+      let sdpAnswer = null;
+      const pc = createVoipPeerConnection('customer', orderId);
+      if (pc && cachedIncomingOffer) {
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(cachedIncomingOffer));
+          while (voipQueuedIceCandidates.length > 0) {
+            const cand = voipQueuedIceCandidates.shift();
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+          }
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          sdpAnswer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
+            type: pc.localDescription.type,
+            sdp: pc.localDescription.sdp
+          };
+        } catch (err) {
+          console.warn('[Customer WebRTC Answer Error]', err);
+        }
+      }
+
       broadcastOrderEvent('VOICE_CALL_ACCEPTED', {
         orderId,
-        acceptedBy: 'customer'
+        acceptedBy: 'customer',
+        sdpAnswer
       });
 
       if (typeof saveCustomerCallLog === 'function') {
@@ -4511,7 +4686,7 @@
     function rejectIncomingVoipCall() {
       stopVoipSounds();
       document.getElementById('incomingVoipCallModal').classList.add('hidden');
-      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
       broadcastOrderEvent('VOICE_CALL_REJECTED', {
         orderId,
         rejectedBy: 'customer'
@@ -4536,14 +4711,20 @@
       releaseRealMicrophone();
       isVoipCallingOut = false;
       clearInterval(callDurationInterval);
+      if (voipCallWaitTimeout) {
+        clearTimeout(voipCallWaitTimeout);
+        voipCallWaitTimeout = null;
+      }
+      cleanupVoipPeerConnection();
       document.getElementById('voiceCallModal').classList.add('hidden');
 
-      const timerText = document.getElementById('callDurationTimer')?.innerText || '00:00';
-      const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
+      const timerText = document.getElementById('callDurationTimer')?.innerText || '--:--';
+      const finalDuration = timerText === '--:--' ? '00:00' : timerText;
+      const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
       broadcastOrderEvent('VOICE_CALL_ENDED', {
         orderId,
         endedBy: 'customer',
-        duration: timerText
+        duration: finalDuration
       });
 
       if (typeof saveCustomerCallLog === 'function') {
