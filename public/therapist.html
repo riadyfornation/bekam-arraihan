@@ -54,6 +54,19 @@
       background-color: rgba(0, 170, 19, 0.15) !important;
       box-shadow: 0 0 0 2px rgba(0, 170, 19, 0.25) !important;
     }
+    /* Hide Leaflet watermark, attribution bar, and Ukrainian flag link */
+    .leaflet-control-attribution,
+    .leaflet-control-attribution a,
+    .leaflet-control-attribution svg {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      height: 0 !important;
+      width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
   </style>
 </head>
 <body class="flex justify-center min-h-screen bg-slate-950 sm:py-6">
@@ -79,7 +92,7 @@
             <div class="flex items-center space-x-1.5 text-[10px] text-slate-400">
               <span class="text-emerald-400 font-semibold" id="headerStpt">STPT DINKES Resmi</span>
               <span>&bull;</span>
-              <span class="text-amber-400">â­ 4.96</span>
+              <span class="text-amber-400 flex items-center"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>4.96</span>
             </div>
           </div>
         </div>
@@ -105,7 +118,7 @@
         </div>
         <div class="bg-slate-800/60 p-2 rounded-xl">
           <div class="text-[10px] text-slate-400">Rating Mitra</div>
-          <div class="font-extrabold text-amber-400 text-xs mt-0.5">â­ 4.96</div>
+          <div class="font-extrabold text-amber-400 text-xs mt-0.5 flex items-center justify-center" id="metricMitraRating"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>5.0</div>
         </div>
         <div class="bg-slate-800/60 p-2 rounded-xl">
           <div class="text-[10px] text-slate-400">Order Hari Ini</div>
@@ -194,7 +207,7 @@
               <div>
                 <div class="text-[10px] text-slate-400 font-semibold uppercase">Menuju Rumah Pasien</div>
                 <div class="text-xs font-extrabold text-emerald-400">
-                  <span id="thRemainingDistText">1.8 km</span> â€¢ <span id="thRemainingEtaText">~7 Menit</span>
+                  <span id="thRemainingDistText">1.8 km</span> • <span id="thRemainingEtaText">~7 Menit</span>
                 </div>
               </div>
             </div>
@@ -208,7 +221,7 @@
             <div class="cursor-pointer flex-1 mr-2" onclick="openCurrentPatientDetailModal()" title="Ketuk untuk melihat profil lengkap pasien">
               <div class="flex items-center space-x-1.5">
                 <div class="font-bold text-white text-xs hover:text-emerald-400 transition" id="tripPatientName">Bpk. Rahmat Hidayat</div>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Detail &bull; â­ 5.0</span>
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center">Detail &bull; <i class="fa-solid fa-star text-amber-400 mr-0.5 text-[8px]"></i>5.0</span>
               </div>
               <div class="text-[11px] text-emerald-400 font-medium" id="tripServiceName">Bekam Basah (Hijamah Damawiyyah)</div>
               <div class="text-[10px] text-slate-400 mt-0.5" id="tripPatientAddress">Jl. Kemang Raya No. 18, Jakarta Selatan</div>
@@ -397,7 +410,7 @@
                 <i class="fa-solid fa-fire-flame-curved"></i>
                 <span>Area Permintaan Ramai:</span>
               </div>
-              <span class="text-[10px] text-emerald-400 font-bold">Tinggi ðŸ”¥</span>
+              <span class="text-[10px] text-emerald-400 font-bold">Tinggi <i class="fa-solid fa-fire text-amber-400 ml-1"></i></span>
             </div>
             <p class="text-[10px] text-slate-400 leading-tight">
               Kemang Raya, Mampang, Cilandak, dan Bangka (Estimasi order masuk: 2 - 5 menit).
@@ -421,7 +434,7 @@
           <div class="space-y-2 pt-1">
             <button onclick="simulateIncomingOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/25 flex items-center justify-center space-x-2 active:scale-95 transition-all">
               <i class="fa-solid fa-bell text-sm animate-bounce"></i>
-              <span>ðŸ”” Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
+              <span><i class="fa-solid fa-bell text-emerald-400 mr-1"></i> Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
             </button>
 
             <a href="customer.html" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 active:scale-95 transition-all">
@@ -596,7 +609,7 @@
                   <i class="fa-solid fa-award"></i>
                   <span>Pelanggan Setia & Prioritas</span>
                 </div>
-                <div class="text-[10px] text-slate-400 mt-0.5 font-mono" id="pDetailPhone">+62812 â€¢â€¢â€¢â€¢ 7890 (Virtual Terlindungi)</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono" id="pDetailPhone">+62812 •••• 7890 (Virtual Terlindungi)</div>
               </div>
             </div>
           </div>
@@ -605,7 +618,7 @@
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-750">
               <div class="text-[10px] text-slate-400">Rating Pasien</div>
-              <div class="text-xs font-black text-amber-400 mt-0.5" id="pDetailRating">â­ 5.0 / 5.0</div>
+              <div class="text-xs font-black text-amber-400 mt-0.5 flex items-center justify-center" id="pDetailRating"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>5.0 / 5.0</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-750">
               <div class="text-[10px] text-slate-400">Frekuensi Pesan</div>
@@ -967,7 +980,7 @@
           <canvas id="partnerVoipVisualizerCanvas" width="300" height="50" class="w-full max-w-[280px] h-12 mx-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-inner"></canvas>
           <div class="flex items-center justify-center space-x-1.5 text-[10px] text-slate-400">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Mikrofon Aktif â€¢ VoIP Audio HD 48kHz</span>
+            <span>Mikrofon Aktif • VoIP Audio HD 48kHz</span>
           </div>
         </div>
       </div>
@@ -1230,7 +1243,7 @@
           <div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
               <div class="text-[10px] text-slate-400">Rating Bintang</div>
-              <div class="text-lg font-black text-amber-400 mt-0.5">4.98 <span class="text-xs">â˜…</span></div>
+              <div class="text-lg font-black text-amber-400 mt-0.5">4.98 <i class="fa-solid fa-star text-amber-400 text-xs"></i></div>
               <div class="text-[9px] text-slate-500 mt-0.5">148 Ulasan</div>
             </div>
             <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
@@ -1645,7 +1658,7 @@
 
           const chatModal = document.getElementById('partnerChatModal');
           if (chatModal && !chatModal.classList.contains('hidden')) {
-            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua warna hijau (âœ“âœ“ dibaca lawan)
+            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua warna hijau (✓✓ dibaca lawan)
             broadcastOrderEvent('CHAT_READ_RECEIPT', {
               orderId: orderId,
               messageId: payload.id,
@@ -1655,7 +1668,7 @@
             // Chat modal belum dibuka: bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playPartnerChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.image ? 'ðŸ“· [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
+            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
           }
         }
       } else if (event === 'CHAT_DELIVERED') {
@@ -1715,7 +1728,7 @@
           stopPartnerVoipSounds();
           playPartnerCallConnectedTone();
           const statusText = document.getElementById('partnerCallStatusText');
-          if (statusText) statusText.innerText = 'Panggilan Tersambung â€¢ Suara Jernih via Internet';
+          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
           startPartnerCallTimer();
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
@@ -2186,7 +2199,7 @@
         const phoneEl = document.getElementById('pDetailPhone');
         if (phoneEl && order.patientPhone) {
           const ph = order.patientPhone;
-          phoneEl.innerText = ph.length > 8 ? `${ph.slice(0, 5)} â€¢â€¢â€¢â€¢ ${ph.slice(-4)} (Virtual Terlindungi)` : ph;
+          phoneEl.innerText = ph.length > 8 ? `${ph.slice(0, 5)} •••• ${ph.slice(-4)} (Virtual Terlindungi)` : ph;
         }
       }
       const modal = document.getElementById('currentPatientDetailModal');
@@ -2732,7 +2745,8 @@
 
         if (!navMapInstance) {
           navMapInstance = L.map('navMap', {
-            zoomControl: false
+            zoomControl: false,
+            attributionControl: false
           }).setView([destLat, destLng], 15);
 
           L.control.zoom({ position: 'bottomright' }).addTo(navMapInstance);
@@ -3685,7 +3699,7 @@
         list.scrollTop = list.scrollHeight;
       }
 
-      // Tandai pesan dari pasien telah dibaca (read) dan kirim sinyal CHAT_READ_RECEIPT agar centang di pasien jadi âœ“âœ“
+      // Tandai pesan dari pasien telah dibaca (read) dan kirim sinyal CHAT_READ_RECEIPT agar centang di pasien jadi ✓✓
       let hasUnread = false;
       history.forEach(m => {
         if (m.senderRole !== 'therapist' && m.status !== 'read') {

@@ -82,6 +82,19 @@
       border-color: #cbd5e1 !important;
       background-color: #f8fafc !important;
     }
+    /* Hide Leaflet watermark, attribution bar, and Ukrainian flag link */
+    .leaflet-control-attribution,
+    .leaflet-control-attribution a,
+    .leaflet-control-attribution svg {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      height: 0 !important;
+      width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-0 sm:py-6 sm:px-4">
@@ -370,7 +383,7 @@
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div class="flex items-center space-x-2.5">
-          <span class="text-2xl" id="modalSrvEmoji">ðŸ©¸</span>
+          <span class="text-2xl" id="modalSrvEmoji"><i class="fa-solid fa-droplet text-red-500"></i></span>
           <div>
             <h3 class="text-sm font-bold text-slate-900" id="modalSrvTitle">Terapi Bekam (Hijamah)</h3>
             <span class="text-[10px] text-emerald-700 font-semibold" id="modalSrvBadge">Layanan Terpopuler</span>
@@ -673,7 +686,7 @@
               <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Estimasi Tiba</div>
               <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
                 <span id="liveEtaMinutesText">~7 Menit</span>
-                <span class="text-emerald-400 font-bold">â€¢</span>
+                <span class="text-emerald-400 font-bold">•</span>
                 <span class="text-emerald-400 font-bold" id="liveRemainingDistanceText">1.8 km lagi</span>
               </div>
             </div>
@@ -698,7 +711,7 @@
           </div>
 
           <div class="text-right">
-            <div class="font-extrabold text-amber-500 text-sm">â­ 4.96</div>
+            <div class="font-extrabold text-amber-500 text-sm flex items-center justify-end"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>4.96</div>
             <div class="text-[10px] text-slate-400">512 Terapi &bull; <span class="text-emerald-600 font-bold">Detail</span></div>
           </div>
         </div>
@@ -771,7 +784,7 @@
           <div class="flex items-center space-x-3">
             <div class="relative">
               <img id="tDetailAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-600 shadow-md">
-              <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 flex items-center justify-center text-[7px] text-white">âœ“</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0 flex items-center justify-center text-[7px] text-white">✓</span>
             </div>
             <div>
               <h4 class="text-sm font-black text-slate-900" id="tDetailName">Ust. Ahmad Fauzan, S.Kep., C.Ht</h4>
@@ -788,7 +801,7 @@
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-[10px] text-slate-500">Rating Mitra</div>
-            <div class="text-xs font-black text-amber-500 mt-0.5" id="tDetailRating">â­ 4.96 / 5.0</div>
+            <div class="text-xs font-black text-amber-500 mt-0.5 flex items-center justify-center" id="tDetailRating"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>4.96 / 5.0</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-[10px] text-slate-500">Misi Selesai</div>
@@ -842,7 +855,7 @@
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
             <div class="flex items-center justify-between font-bold text-slate-800">
               <span>Bpk. Hendra W.</span>
-              <span class="text-amber-500 text-[10px]">â­â­â­â­â­</span>
+              <span class="text-amber-400 text-[10px]"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
             </div>
             <p class="text-[10px] italic">"Terapis sangat profesional, sopan, dan bacaan doa ruqyahnya fasih. Titik bekam pas dan badan langsung segar."</p>
           </div>
@@ -960,10 +973,10 @@
 
       <!-- Quick Feedback Tags -->
       <div class="flex flex-wrap gap-1.5 justify-center">
-        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">âœ¨ Sangat Bersih & Steril</button>
-        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">ðŸ¤ Ramah & Sesuai Syar'i</button>
-        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">â±ï¸ Datang Tepat Waktu</button>
-        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all">ðŸ’† Keluhan Sakit Mereda</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all"><i class="fa-solid fa-sparkles text-amber-400 mr-1"></i>Sangat Bersih & Steril</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all"><i class="fa-solid fa-handshake text-emerald-500 mr-1"></i>Ramah & Sesuai Syar'i</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all"><i class="fa-solid fa-clock text-blue-500 mr-1"></i>Datang Tepat Waktu</button>
+        <button type="button" onclick="toggleCustomerReviewTag(this)" class="tag-review px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold hover:border-slate-300 active:scale-95 transition-all"><i class="fa-solid fa-heart-pulse text-rose-500 mr-1"></i>Keluhan Sakit Mereda</button>
       </div>
 
       <textarea id="reviewComment" rows="2" placeholder="Tuliskan pengalaman atau manfaat yang dirasakan setelah terapi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 outline-none focus:border-emerald-500"></textarea>
@@ -1363,7 +1376,7 @@
         <canvas id="voipVisualizerCanvas" width="300" height="50" class="w-full max-w-[280px] h-12 mx-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-inner"></canvas>
         <div class="flex items-center justify-center space-x-1.5 text-[10px] text-slate-400">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Mikrofon Aktif â€¢ VoIP Audio HD 48kHz</span>
+          <span>Mikrofon Aktif • VoIP Audio HD 48kHz</span>
         </div>
       </div>
     </div>
@@ -1678,7 +1691,7 @@
         name: "Terapi Bekam (Hijamah)",
         slug: "terapi-bekam",
         category: "Terapi Fisik & Sunnah",
-        icon: "ðŸ©¸",
+        icon: '<i class="fa-solid fa-droplet text-red-500 text-2xl"></i>',
         badge: "Layanan Terpopuler",
         description: "Metode pengeluaran darah kotor (stasis darah) beroksigen rendah dari kapiler bawah kulit menggunakan kop vakum steril bersertifikasi PBI (Perkumpulan Bekam Indonesia).",
         contraindications: [
@@ -1702,7 +1715,7 @@
         name: "Terapi Ruqyah Syar'iyyah",
         slug: "terapi-ruqyah",
         category: "Terapi Spiritual & Mental",
-        icon: "ðŸ“–",
+        icon: '<i class="fa-solid fa-book-quran text-emerald-600 text-2xl"></i>',
         badge: "Syar'i & Bersanad",
         description: "Terapi pembacaan ayat-ayat suci Al-Qur'an dan doa perlindungan ma'tsur sesuai Sunnah Rasulullah SAW oleh praktisi bersertifikasi ARSYI.",
         contraindications: ["Bukan pengganti tindakan medis darurat fisik", "Tidak melayani ritual non-syar'i"],
@@ -1720,7 +1733,7 @@
         name: "Pijat Totok Alif",
         slug: "pijat-totok-alif",
         category: "Terapi Tulang Belakang & Saraf",
-        icon: "âš¡",
+        icon: '<i class="fa-solid fa-bolt text-amber-500 text-2xl"></i>',
         badge: "Spesialis Saraf & Tulang",
         description: "Terapi manipulasi titik meridian dan ruas tulang belakang (vertebrae) dengan tekanan jari khusus untuk melancarkan sirkulasi dan meredakan saraf terjepit.",
         contraindications: ["Fraktur/patah tulang belakang akut (< 3 bulan)", "Luka terbuka di punggung"],
@@ -1738,7 +1751,7 @@
         name: "Terapi Gurah Alami",
         slug: "terapi-gurah",
         category: "Terapi Pernafasan & Indera",
-        icon: "ðŸŒ¿",
+        icon: '<i class="fa-solid fa-leaf text-emerald-500 text-2xl"></i>',
         badge: "Pembersihan Lendir Alami",
         description: "Metode tradisional pembersihan lendir dan toksin dari rongga hidung, tenggorokan, dan pita suara menggunakan tetesan ramuan herbal akar srigunggu khas Imogiri.",
         contraindications: ["Polip hidung stadium lanjut", "Pasca operasi THT < 6 bulan"],
@@ -1755,7 +1768,7 @@
         name: "Terapi Lintah (Hirudoterapi)",
         slug: "terapi-lintah",
         category: "Terapi Enzim & Sirkulasi",
-        icon: "ðŸ›",
+        icon: '<i class="fa-solid fa-shield-virus text-teal-600 text-2xl"></i>',
         badge: "Enzim Hirudin Alami",
         description: "Pemanfaatan lintah medis steril (Hirudo Medicinalis) yang menghasilkan enzim hirudin untuk melarutkan gumpalan darah dan meregenerasi jaringan mikro.",
         contraindications: ["Penderita anemia akut (Hb < 10 g/dL)", "Pasien pasca kemoterapi aktif"],
@@ -1772,7 +1785,7 @@
         name: "Hipnoterapi Klinis & Relaksasi",
         slug: "hipnoterapi",
         category: "Terapi Pikiran Bawah Sadar",
-        icon: "ðŸ§ ",
+        icon: '<i class="fa-solid fa-brain text-purple-500 text-2xl"></i>',
         badge: "Psikologis & Emosional",
         description: "Bimbingan memasuki gelombang otak theta/alfa untuk merestrukturisasi program pikiran bawah sadar, mengatasi trauma, fobia, kecemasan, dan adiksi.",
         contraindications: ["Skizofrenia aktif dengan halusinasi berat", "Di bawah pengaruh zat adiktif"],
@@ -2149,7 +2162,7 @@
             </div>
           </div>
           <div class="text-right">
-            <div class="text-xs font-bold text-amber-500">â­ ${t.rating}</div>
+            <div class="text-xs font-bold text-amber-500 flex items-center"><i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>${t.rating}</div>
             <div class="text-[11px] font-extrabold ${thOnline ? 'text-emerald-700' : 'text-slate-400'}">${t.distanceKm || '1.2'} km</div>
             <div class="text-[9px] text-slate-400">${thOnline ? `~${t.etaMinutes || '10'} Menit` : 'Istirahat'}</div>
           </div>
@@ -2192,7 +2205,8 @@
     function initLocationPickerMap() {
       if (!locationPickerMapInstance) {
         locationPickerMapInstance = L.map('locationPickerMap', {
-          zoomControl: false
+            zoomControl: false,
+            attributionControl: false
         }).setView([tempPickerLocation.lat, tempPickerLocation.lng], 15);
 
         L.control.zoom({ position: 'bottomright' }).addTo(locationPickerMapInstance);
@@ -2515,7 +2529,7 @@
 
       selectedSubService = selectedService.subServices && selectedService.subServices.length > 0 ? selectedService.subServices[0] : null;
 
-      document.getElementById('modalSrvEmoji').innerText = selectedService.icon;
+      document.getElementById('modalSrvEmoji').innerHTML = selectedService.icon;
       document.getElementById('modalSrvTitle').innerText = selectedService.name;
       document.getElementById('modalSrvBadge').innerText = selectedService.badge || 'Layanan Bersertifikat';
       document.getElementById('modalSrvDesc').innerText = selectedService.description;
@@ -2734,7 +2748,8 @@
       setTimeout(() => {
         if (!pickupMapInstance) {
           pickupMapInstance = L.map('pickupMap', {
-            zoomControl: false
+            zoomControl: false,
+            attributionControl: false
           }).setView([userLocation.lat, userLocation.lng], 15);
 
           L.control.zoom({ position: 'bottomright' }).addTo(pickupMapInstance);
@@ -3072,7 +3087,7 @@
 
           const chatModal = document.getElementById('chatModal');
           if (chatModal && !chatModal.classList.contains('hidden')) {
-            // Chat modal sedang dibuka pasien -> kirim tanda baca centang dua warna hijau (âœ“âœ“ dibaca lawan)
+            // Chat modal sedang dibuka pasien -> kirim tanda baca centang dua warna hijau (✓✓ dibaca lawan)
             broadcastOrderEvent('CHAT_READ_RECEIPT', {
               orderId: orderId,
               messageId: payload.id,
@@ -3082,7 +3097,7 @@
             // Chat modal tertutup -> bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.image ? 'ðŸ“· [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
+            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
             document.getElementById('chatBadge')?.classList.remove('hidden');
           }
         }
@@ -3143,7 +3158,7 @@
           stopVoipSounds();
           playCallConnectedTone();
           const statusText = document.getElementById('callConnectionStatus');
-          if (statusText) statusText.innerText = 'Panggilan Tersambung â€¢ Suara Jernih via Internet';
+          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
           startCallDurationTimer();
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
@@ -3345,7 +3360,7 @@
         if (stptEl && targetTh.stptNumber) stptEl.innerText = `${targetTh.stptNumber} (Aktif & Terverifikasi)`;
 
         const ratingEl = document.getElementById('tDetailRating');
-        if (ratingEl && targetTh.rating) ratingEl.innerText = `â­ ${targetTh.rating} / 5.0`;
+        if (ratingEl && targetTh.rating) ratingEl.innerHTML = `<i class="fa-solid fa-star text-amber-400 mr-1 text-xs"></i>${targetTh.rating} / 5.0`;
 
         const vehicleEl = document.getElementById('tDetailVehicle');
         if (vehicleEl && targetTh.vehicle) vehicleEl.innerText = targetTh.vehicle;
@@ -3407,7 +3422,8 @@
 
       if (!trackingMapInstance) {
         trackingMapInstance = L.map('trackingMap', {
-          zoomControl: false
+            zoomControl: false,
+            attributionControl: false
         }).setView([pLat, pLng], 15);
 
         L.control.zoom({ position: 'bottomright' }).addTo(trackingMapInstance);
@@ -3539,7 +3555,7 @@
         } else if (activeOrder.status === 'IN_SESSION') {
           widgetStatus.innerText = 'SESI TERAPI BERLANGSUNG';
         } else if (activeOrder.status === 'THERAPIST_ASSIGNED') {
-          widgetStatus.innerText = `Terapis Menuju Lokasi (${distance.toFixed(1)} km â€¢ ~${eta} mnt)`;
+          widgetStatus.innerText = `Terapis Menuju Lokasi (${distance.toFixed(1)} km • ~${eta} mnt)`;
         }
       }
 
@@ -3569,7 +3585,7 @@
         list.scrollTop = list.scrollHeight;
       }
 
-      // Tandai pesan dari terapis telah dibaca (read) dan pancarkan CHAT_READ_RECEIPT agar centang terapis jadi âœ“âœ“
+      // Tandai pesan dari terapis telah dibaca (read) dan pancarkan CHAT_READ_RECEIPT agar centang terapis jadi ✓✓
       let hasUnread = false;
       history.forEach(m => {
         if (m.senderRole !== 'customer' && m.status !== 'read') {
@@ -4431,7 +4447,7 @@
         if (isVoipCallingOut && statusText.innerText.includes('Menghubungkan')) {
           stopVoipSounds();
           playCallConnectedTone();
-          statusText.innerText = 'Panggilan Tersambung â€¢ Suara Jernih via Internet HD';
+          statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet HD';
           startCallDurationTimer();
         }
       }, 4000);
@@ -4465,7 +4481,7 @@
 
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
-      statusText.innerText = 'Panggilan Tersambung â€¢ VoIP Audio HD 48kHz';
+      statusText.innerText = 'Panggilan Tersambung • VoIP Audio HD 48kHz';
       modal.classList.remove('hidden');
 
       // Ambil mikrofon asli saat mengangkat panggilan
@@ -4833,7 +4849,7 @@
             status: 'Selesai',
             date: '24 Nov 2026, 09:30 WIB',
             avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-            rating: 'â˜…â˜…â˜…â˜…â˜… (5.0)',
+            rating: '★★★★★ (5.0)',
             method: 'Dompet Berkah'
           },
           {
@@ -4844,7 +4860,7 @@
             status: 'Selesai',
             date: '12 Nov 2026, 14:15 WIB',
             avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-            rating: 'â˜…â˜…â˜…â˜…â˜… (5.0)',
+            rating: '★★★★★ (5.0)',
             method: 'QRIS Berkah'
           }
         ];
@@ -4880,7 +4896,7 @@
 
         div.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-mono text-slate-400">#${o.id || o.orderId} â€¢ ${date}</span>
+            <span class="text-[10px] font-mono text-slate-400">#${o.id || o.orderId} • ${date}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${o.status === 'COMPLETED' || o.status === 'Selesai' ? 'Selesai' : 'Sedang Diproses'}</span>
           </div>
           <div class="flex items-center space-x-3">
@@ -4891,7 +4907,7 @@
             </div>
             <div class="text-right">
               <div class="font-bold text-emerald-700 text-xs">Rp ${price.toLocaleString('id-ID')}</div>
-              <div class="text-[10px] text-amber-500">â˜…â˜…â˜…â˜…â˜… (5.0)</div>
+              <div class="text-[10px] text-amber-500">★★★★★ (5.0)</div>
             </div>
           </div>
           <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">

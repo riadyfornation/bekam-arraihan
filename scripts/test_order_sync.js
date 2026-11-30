@@ -110,7 +110,19 @@ const checks = [
   { name: 'Therapist Demo Mitra Mode Switcher', file: thHtml, regex: /function loginDemoTherapist\(\)/ },
 
   // Service Worker Safari Redirection Fix & Cache Auto-Purge
-  { name: 'Service Worker Self-Unregister on Activate', file: fs.readFileSync('public/sw.js', 'utf8'), regex: /self\.registration\.unregister\(\)/ }
+  { name: 'Service Worker Self-Unregister on Activate', file: fs.readFileSync('public/sw.js', 'utf8'), regex: /self\.registration\.unregister\(\)/ },
+
+  // Clean FontAwesome Icons & Zero Mojibake in UI
+  { name: 'Customer Services FontAwesome Icons (Bekam & Ruqyah)', file: custHtml, regex: /fa-droplet text-red-500[\s\S]*?fa-book-quran text-emerald-600/ },
+  { name: 'Customer Services FontAwesome Icons (Totok & Gurah)', file: custHtml, regex: /fa-bolt text-amber-500[\s\S]*?fa-leaf text-emerald-500/ },
+  { name: 'Zero Mojibake Encoding Artifacts in Customer HTML', file: custHtml, regex: /^(?!.*(ðŸ|â­ |â  |âš¡|â˜…)).*$/s },
+  { name: 'Zero Mojibake Encoding Artifacts in Therapist HTML', file: thHtml, regex: /^(?!.*(ðŸ|â­ |â  |âš¡|â˜…)).*$/s },
+
+  // Leaflet Watermark and Attribution Removal
+  { name: 'Customer Leaflet Attribution Hidden in CSS', file: custHtml, regex: /\.leaflet-control-attribution[\s\S]*?display:\s*none\s*!important/ },
+  { name: 'Therapist Leaflet Attribution Hidden in CSS', file: thHtml, regex: /\.leaflet-control-attribution[\s\S]*?display:\s*none\s*!important/ },
+  { name: 'Customer Pickup Map Attribution Control Disabled', file: custHtml, regex: /pickupMapInstance = L\.map[\s\S]*?attributionControl:\s*false/ },
+  { name: 'Therapist Nav Map Attribution Control Disabled', file: thHtml, regex: /navMapInstance = L\.map[\s\S]*?attributionControl:\s*false/ }
 ];
 
 let failed = 0;
