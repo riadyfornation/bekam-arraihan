@@ -89,7 +89,28 @@ const checks = [
   { name: 'Therapist Status Online Broadcast', file: thHtml, regex: /broadcastOrderEvent\('THERAPIST_ONLINE_STATUS'/ },
   { name: 'Therapist Standby UI Mode Offline Indicator', file: thHtml, regex: /function updateStandbyCardUI\(\)/ },
   { name: 'Customer Therapist Online Status Listener', file: custHtml, regex: /event === 'THERAPIST_ONLINE_STATUS'/ },
-  { name: 'Customer Dynamic Arrival Status Update', file: custHtml, regex: /activeOrderTitle[\s\S]*?TERAPIS TELAH TIBA/ }
+  { name: 'Customer Dynamic Arrival Status Update', file: custHtml, regex: /activeOrderTitle[\s\S]*?TERAPIS TELAH TIBA/ },
+
+  // Modal Z-Index Elevation against Map Bleed-through
+  { name: 'Therapist Modals Elevated Z-Index (z-[9999])', file: thHtml, regex: /id="therapistProfileModal"[^>]*z-\[9999\]/ },
+  { name: 'Customer Modals Elevated Z-Index (z-[9999])', file: custHtml, regex: /id="patientProfileModal"[^>]*z-\[9999\]/ },
+
+  // Enterprise Web VoIP Real Microphone & Waveform Visualizer
+  { name: 'Customer Real Hardware Microphone Acquisition', file: custHtml, regex: /async function acquireRealMicrophone\(\)/ },
+  { name: 'Customer Real-Time Waveform Visualizer', file: custHtml, regex: /function setupAudioVisualizer\(stream, canvasId\)/ },
+  { name: 'Customer VoIP Mute Hardware Track Control', file: custHtml, regex: /track\.enabled = !isCallMuted/ },
+  { name: 'Therapist Real Hardware Microphone Acquisition', file: thHtml, regex: /async function acquireRealPartnerMicrophone\(\)/ },
+  { name: 'Therapist Real-Time Waveform Visualizer', file: thHtml, regex: /function setupPartnerAudioVisualizer\(stream, canvasId\)/ },
+  { name: 'Therapist VoIP Mute Hardware Track Control', file: thHtml, regex: /track\.enabled = !isPartnerCallMuted/ },
+
+  // SaaS Clean-Slate Account Registration & Demo Account Mode
+  { name: 'Customer Clean-Slate Register (Rp 0 Wallet & Empty History)', file: custHtml, regex: /customerWalletBalance = 0[\s\S]*?bekam_orders_[\s\S]*?bekam_calls_/ },
+  { name: 'Customer Demo Patient Mode Switcher', file: custHtml, regex: /function loginDemoPatient\(\)/ },
+  { name: 'Therapist Clean-Slate Register (Rp 0 Earning & Empty History)', file: thHtml, regex: /earningWallet: 0, cashWallet: 0[\s\S]*?bekam_th_orders_[\s\S]*?bekam_th_calls_/ },
+  { name: 'Therapist Demo Mitra Mode Switcher', file: thHtml, regex: /function loginDemoTherapist\(\)/ },
+
+  // Service Worker Safari Redirection Fix & Cache Auto-Purge
+  { name: 'Service Worker Self-Unregister on Activate', file: fs.readFileSync('public/sw.js', 'utf8'), regex: /self\.registration\.unregister\(\)/ }
 ];
 
 let failed = 0;

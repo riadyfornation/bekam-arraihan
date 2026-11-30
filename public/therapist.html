@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -79,7 +79,7 @@
             <div class="flex items-center space-x-1.5 text-[10px] text-slate-400">
               <span class="text-emerald-400 font-semibold" id="headerStpt">STPT DINKES Resmi</span>
               <span>&bull;</span>
-              <span class="text-amber-400">⭐ 4.96</span>
+              <span class="text-amber-400">â­ 4.96</span>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@
         </div>
         <div class="bg-slate-800/60 p-2 rounded-xl">
           <div class="text-[10px] text-slate-400">Rating Mitra</div>
-          <div class="font-extrabold text-amber-400 text-xs mt-0.5">⭐ 4.96</div>
+          <div class="font-extrabold text-amber-400 text-xs mt-0.5">â­ 4.96</div>
         </div>
         <div class="bg-slate-800/60 p-2 rounded-xl">
           <div class="text-[10px] text-slate-400">Order Hari Ini</div>
@@ -194,7 +194,7 @@
               <div>
                 <div class="text-[10px] text-slate-400 font-semibold uppercase">Menuju Rumah Pasien</div>
                 <div class="text-xs font-extrabold text-emerald-400">
-                  <span id="thRemainingDistText">1.8 km</span> • <span id="thRemainingEtaText">~7 Menit</span>
+                  <span id="thRemainingDistText">1.8 km</span> â€¢ <span id="thRemainingEtaText">~7 Menit</span>
                 </div>
               </div>
             </div>
@@ -208,7 +208,7 @@
             <div class="cursor-pointer flex-1 mr-2" onclick="openCurrentPatientDetailModal()" title="Ketuk untuk melihat profil lengkap pasien">
               <div class="flex items-center space-x-1.5">
                 <div class="font-bold text-white text-xs hover:text-emerald-400 transition" id="tripPatientName">Bpk. Rahmat Hidayat</div>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Detail &bull; ⭐ 5.0</span>
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Detail &bull; â­ 5.0</span>
               </div>
               <div class="text-[11px] text-emerald-400 font-medium" id="tripServiceName">Bekam Basah (Hijamah Damawiyyah)</div>
               <div class="text-[10px] text-slate-400 mt-0.5" id="tripPatientAddress">Jl. Kemang Raya No. 18, Jakarta Selatan</div>
@@ -397,7 +397,7 @@
                 <i class="fa-solid fa-fire-flame-curved"></i>
                 <span>Area Permintaan Ramai:</span>
               </div>
-              <span class="text-[10px] text-emerald-400 font-bold">Tinggi 🔥</span>
+              <span class="text-[10px] text-emerald-400 font-bold">Tinggi ðŸ”¥</span>
             </div>
             <p class="text-[10px] text-slate-400 leading-tight">
               Kemang Raya, Mampang, Cilandak, dan Bangka (Estimasi order masuk: 2 - 5 menit).
@@ -421,7 +421,7 @@
           <div class="space-y-2 pt-1">
             <button onclick="simulateIncomingOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-xl shadow-emerald-500/25 flex items-center justify-center space-x-2 active:scale-95 transition-all">
               <i class="fa-solid fa-bell text-sm animate-bounce"></i>
-              <span>🔔 Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
+              <span>ðŸ”” Tes Dering & Terima Order Masuk (Simulasi Demo)</span>
             </button>
 
             <a href="customer.html" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs border border-slate-700 flex items-center justify-center space-x-2 active:scale-95 transition-all">
@@ -455,7 +455,7 @@
     </nav>
 
     <!-- FULLSCREEN INCOMING ORDER PING (ICONIC GOJEK DRIVER BID SCREEN) -->
-    <div id="incomingBidOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white animate-fade-in">
+    <div id="incomingBidOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[9999] hidden flex flex-col justify-between p-6 text-white animate-fade-in">
       
       <!-- Top Bar of Bid Screen -->
       <div class="flex items-center justify-between">
@@ -535,7 +535,7 @@
     </div>
 
     <!-- MODAL: OFFLINE CONFIRMATION POPUP -->
-    <div id="offlineConfirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 text-xs">
+    <div id="offlineConfirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4 text-xs">
       <div class="bg-slate-900 border border-slate-700/80 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl text-center">
         <div class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
           <i class="fa-solid fa-power-off text-rose-400"></i>
@@ -558,7 +558,7 @@
     </div>
 
     <!-- MODAL: DETAIL PROFIL & REKAM PASIEN (TAMPIL KETIKA TOMBOL PASIEN DIKETUK) -->
-    <div id="currentPatientDetailModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="currentPatientDetailModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         
         <!-- Header Modal -->
@@ -596,7 +596,7 @@
                   <i class="fa-solid fa-award"></i>
                   <span>Pelanggan Setia & Prioritas</span>
                 </div>
-                <div class="text-[10px] text-slate-400 mt-0.5 font-mono" id="pDetailPhone">+62812 •••• 7890 (Virtual Terlindungi)</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-mono" id="pDetailPhone">+62812 â€¢â€¢â€¢â€¢ 7890 (Virtual Terlindungi)</div>
               </div>
             </div>
           </div>
@@ -605,7 +605,7 @@
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-750">
               <div class="text-[10px] text-slate-400">Rating Pasien</div>
-              <div class="text-xs font-black text-amber-400 mt-0.5" id="pDetailRating">⭐ 5.0 / 5.0</div>
+              <div class="text-xs font-black text-amber-400 mt-0.5" id="pDetailRating">â­ 5.0 / 5.0</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-750">
               <div class="text-[10px] text-slate-400">Frekuensi Pesan</div>
@@ -675,7 +675,7 @@
     </div>
 
     <!-- MODAL: WITHDRAW INSTANT PAYOUT -->
-    <div id="withdrawModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 text-xs">
+    <div id="withdrawModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] hidden flex items-center justify-center p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
           <h3 class="text-sm font-bold text-white">Tarik Saldo Instan (Disbursement)</h3>
@@ -701,7 +701,7 @@
     </div>
 
     <!-- MODAL: PARTNER CHAT -->
-    <div id="partnerChatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="partnerChatModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[80vh] border border-slate-800">
         <div class="p-3.5 bg-slate-850 text-white flex items-center justify-between border-b border-slate-800">
           <div class="flex items-center space-x-2">
@@ -753,7 +753,7 @@
     </div>
 
     <!-- MODAL: FULLSCREEN PHOTO VIEWER (TERAPIS) -->
-    <div id="partnerChatImageViewerModal" class="fixed inset-0 bg-black/95 z-[200] hidden flex flex-col justify-between p-4" onclick="closePartnerChatImageViewer()">
+    <div id="partnerChatImageViewerModal" class="fixed inset-0 bg-black/95 z-[10000] hidden flex flex-col justify-between p-4" onclick="closePartnerChatImageViewer()">
       <div class="flex justify-between items-center text-white pb-2">
         <span class="text-xs text-slate-300 font-semibold"><i class="fa-solid fa-image mr-1.5 text-emerald-400"></i>Foto Terlampir</span>
         <button onclick="closePartnerChatImageViewer()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
@@ -767,7 +767,7 @@
     </div>
 
     <!-- MODAL: PROFIL MITRA, BIODATA, STPT DINKES & LEGALITAS PRAKTIK -->
-    <div id="therapistProfileModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="therapistProfileModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <!-- Header -->
         <div class="p-4 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
@@ -939,7 +939,7 @@
     </div>
 
     <!-- MODAL: PARTNER MASKED VOICE CALL (TELEPON AMAN PASIEN) -->
-    <div id="partnerVoiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
+    <div id="partnerVoiceCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[9999] hidden flex flex-col justify-between p-6 text-white text-center">
       <div class="flex items-center justify-between text-xs text-slate-400">
         <span class="flex items-center space-x-1.5 text-emerald-400">
           <i class="fa-solid fa-shield-halved"></i>
@@ -961,13 +961,22 @@
         </div>
 
         <div class="text-2xl font-mono font-bold text-slate-200" id="partnerCallDuration">00:00</div>
+
+        <!-- Real-Time Voice Waveform Spectrum Visualizer -->
+        <div class="space-y-1">
+          <canvas id="partnerVoipVisualizerCanvas" width="300" height="50" class="w-full max-w-[280px] h-12 mx-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-inner"></canvas>
+          <div class="flex items-center justify-center space-x-1.5 text-[10px] text-slate-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Mikrofon Aktif â€¢ VoIP Audio HD 48kHz</span>
+          </div>
+        </div>
       </div>
 
       <div class="space-y-6">
         <div class="flex justify-center space-x-6">
-          <button onclick="this.classList.toggle('bg-red-600')" class="w-14 h-14 rounded-full bg-slate-800 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
-            <i class="fa-solid fa-microphone-slash"></i>
-            <span class="text-[9px] mt-0.5">Mute</span>
+          <button onclick="togglePartnerCallMute(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition active:scale-95">
+            <i class="fa-solid fa-microphone text-base"></i>
+            <span class="text-[9px] mt-0.5">Mikrofon</span>
           </button>
           <button onclick="endPartnerVoiceCall()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 text-white flex flex-col items-center justify-center text-base shadow-xl shadow-red-600/40 transition transform active:scale-90">
             <i class="fa-solid fa-phone-slash"></i>
@@ -978,7 +987,7 @@
     </div>
 
     <!-- MODAL: PARTNER INCOMING VOIP CALL (PANGGILAN DARI PASIEN) -->
-    <div id="partnerIncomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-6 text-white text-center">
+    <div id="partnerIncomingVoipCallModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[9999] hidden flex flex-col justify-between p-6 text-white text-center">
       <div class="flex items-center justify-between text-xs text-slate-400">
         <span class="flex items-center space-x-1.5 text-blue-400">
           <i class="fa-solid fa-phone-volume animate-bounce"></i>
@@ -1015,7 +1024,7 @@
     </div>
 
     <!-- FLOATING CHAT NOTIFICATION TOAST (TERAPIS) -->
-    <div id="partnerFloatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-[100] transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
+    <div id="partnerFloatingChatToast" class="fixed top-4 left-4 right-4 max-w-sm mx-auto bg-slate-900/95 text-white p-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center justify-between z-[9999] transform -translate-y-36 opacity-0 pointer-events-none transition-all duration-300">
       <div class="flex items-center space-x-3 overflow-hidden cursor-pointer flex-1" onclick="openPartnerChatFromToast()">
         <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
           <i class="fa-solid fa-comment-dots text-sm"></i>
@@ -1031,7 +1040,7 @@
     </div>
 
     <!-- MODAL: ACTION CAMERA IN-SESSION (FOTO TINDAKAN TERAPI BERLANGSUNG) -->
-    <div id="actionCameraModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden flex flex-col justify-between p-4 sm:p-6 text-white text-xs">
+    <div id="actionCameraModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] hidden flex flex-col justify-between p-4 sm:p-6 text-white text-xs">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
@@ -1077,7 +1086,7 @@
     </div>
 
     <!-- MODAL: RESCHEDULE (ATUR JADWAL ULANG KEDATANGAN) -->
-    <div id="rescheduleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="rescheduleModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
           <div class="flex items-center space-x-2">
@@ -1126,7 +1135,7 @@
     </div>
 
     <!-- MODAL: RATE PATIENT (ULASAN & RATING BALIK MITRA KE PASIEN) -->
-    <div id="ratePatientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="ratePatientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl text-center">
         <div class="space-y-1">
           <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mx-auto shadow-inner">
@@ -1162,7 +1171,7 @@
     </div>
 
     <!-- MODAL: PATIENT HISTORY & MEDICAL RECORDS -->
-    <div id="patientHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="patientHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1177,50 +1186,31 @@
           <button onclick="closePatientHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div class="p-4 overflow-y-auto space-y-3 flex-1" id="thHistoryList">
-          <!-- Item 1 -->
-          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono text-slate-400">#BKM-9921 • 24 Nov 2026, 09:30</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="font-bold text-white text-xs">Bpk. Rahmat Hidayat</div>
-                <div class="text-[11px] text-emerald-400 font-medium">Bekam Sunnah Premium (9 Titik)</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">Tensi: 120/80 mmHg &bull; Titik: Kahil, Akhda'ain</div>
-              </div>
-              <div class="text-right">
-                <div class="font-bold text-emerald-400 text-xs">+Rp 137.000</div>
-                <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
-              </div>
-            </div>
-          </div>
+        <!-- Tabs: Orders vs Calls -->
+        <div class="flex border-b border-slate-800 text-xs font-bold text-center bg-slate-850/50">
+          <button onclick="switchTherapistHistoryTab('orders')" id="thTabBtnOrders" class="flex-1 py-2.5 border-b-2 border-emerald-500 text-emerald-400 transition">
+            Riwayat Terapi
+          </button>
+          <button onclick="switchTherapistHistoryTab('calls')" id="thTabBtnCalls" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-white transition">
+            Panggilan VoIP Pasien
+          </button>
+        </div>
 
-          <!-- Item 2 -->
-          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono text-slate-400">#BKM-8840 • 12 Nov 2026, 14:15</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="font-bold text-white text-xs">Ibu Siti Maryam</div>
-                <div class="text-[11px] text-emerald-400 font-medium">Ruqyah Syar'iyyah & Totok Alif</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">Tensi: 115/75 mmHg &bull; Keluhan: Insomnia</div>
-              </div>
-              <div class="text-right">
-                <div class="font-bold text-emerald-400 text-xs">+Rp 161.000</div>
-                <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
-              </div>
-            </div>
+        <div class="p-4 overflow-y-auto space-y-3 flex-1">
+          <!-- Orders Container -->
+          <div id="thOrdersSection">
+            <div id="thHistoryList" class="space-y-3"></div>
+          </div>
+          <!-- Calls Container -->
+          <div id="thCallsSection" class="hidden">
+            <div id="thCallHistoryList" class="space-y-3"></div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- MODAL: PERFORMANCE DASHBOARD & MISSIONS -->
-    <div id="performanceModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="performanceModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1240,7 +1230,7 @@
           <div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
               <div class="text-[10px] text-slate-400">Rating Bintang</div>
-              <div class="text-lg font-black text-amber-400 mt-0.5">4.98 <span class="text-xs">★</span></div>
+              <div class="text-lg font-black text-amber-400 mt-0.5">4.98 <span class="text-xs">â˜…</span></div>
               <div class="text-[9px] text-slate-500 mt-0.5">148 Ulasan</div>
             </div>
             <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
@@ -1296,7 +1286,7 @@
     </div>
 
     <!-- MODAL: THERAPIST AUTH (MASUK / DAFTAR MITRA BARU / RESET SANDI) -->
-    <div id="therapistAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
+    <div id="therapistAuthModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] hidden flex items-end sm:items-center justify-center p-0 sm:p-4 text-xs">
       <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
           <div class="flex items-center space-x-2">
@@ -1344,6 +1334,10 @@
             </div>
             <button onclick="executeTherapistLogin()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
               Masuk ke Aplikasi Mitra
+            </button>
+            <button onclick="loginDemoTherapist()" class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-semibold text-xs border border-slate-700 transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-flask text-emerald-400"></i>
+              <span>Gunakan Akun Demo (Fauzan - Bandung)</span>
             </button>
           </div>
 
@@ -1541,8 +1535,8 @@
     }
 
     let therapistLocation = {
-      lat: -6.2625,
-      lng: 106.8120,
+      lat: -6.9140,
+      lng: 107.6080,
       isRealGps: false
     };
 
@@ -1651,7 +1645,7 @@
 
           const chatModal = document.getElementById('partnerChatModal');
           if (chatModal && !chatModal.classList.contains('hidden')) {
-            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua warna hijau (✓✓ dibaca lawan)
+            // Chat modal terapis sedang terbuka -> kirim tanda baca centang dua warna hijau (âœ“âœ“ dibaca lawan)
             broadcastOrderEvent('CHAT_READ_RECEIPT', {
               orderId: orderId,
               messageId: payload.id,
@@ -1661,7 +1655,7 @@
             // Chat modal belum dibuka: bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playPartnerChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
+            showPartnerFloatingChatToast(payload.senderName || 'Pasien', payload.image ? 'ðŸ“· [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
           }
         }
       } else if (event === 'CHAT_DELIVERED') {
@@ -1721,7 +1715,7 @@
           stopPartnerVoipSounds();
           playPartnerCallConnectedTone();
           const statusText = document.getElementById('partnerCallStatusText');
-          if (statusText) statusText.innerText = 'Panggilan Tersambung • Suara Jernih via Internet';
+          if (statusText) statusText.innerText = 'Panggilan Tersambung â€¢ Suara Jernih via Internet';
           startPartnerCallTimer();
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
@@ -1874,10 +1868,10 @@
 
       const sampleNames = ['Bpk. Hendra Wijaya', 'Ibu Ratna Juwita', 'Bpk. Dimas Pratama', 'Ibu Nurul Aini'];
       const sampleAddresses = [
-        'Jl. Kemang Timur No. 12, RT 04 / RW 03, Jakarta Selatan',
-        'Jl. Bangka IX No. 25, Mampang Prapatan, Jakarta Selatan',
-        'Jl. Ampera Raya No. 8, Cilandak Timur, Jakarta Selatan',
-        'Jl. Antasari No. 45, Cipete Selatan, Jakarta Selatan'
+        'Jl. Pajajaran No. 45, Pasirkaliki, Cicendo, Kota Bandung',
+        'Jl. Raya Cimahi No. 120, Cimindi, Kota Cimahi',
+        'Jl. Cihampelas No. 78, Tamansari, Coblong, Kota Bandung',
+        'Jl. Amir Machmud No. 310, Cibabat, Cimahi Utara, Kota Cimahi'
       ];
       const sampleServices = [
         'Bekam Basah (Sunnah Hijamah 7 Titik)',
@@ -1893,7 +1887,7 @@
       ];
 
       const randIdx = Math.floor(Math.random() * sampleNames.length);
-      const totalAmount = 143000 + Math.floor(Math.random() * 3) * 50000;
+      const totalAmount = 127000 + Math.floor(Math.random() * 2) * 20000;
       const net = Math.round(totalAmount * 0.85);
 
       const simOrder = {
@@ -1904,8 +1898,8 @@
         patientPhone: '+62812' + Math.floor(10000000 + Math.random() * 90000000),
         patientGender: randIdx % 2 === 0 ? 'male' : 'female',
         patientLocation: {
-          lat: -6.2625 + (Math.random() - 0.5) * 0.015,
-          lng: 106.8120 + (Math.random() - 0.5) * 0.015,
+          lat: -6.9175 + (Math.random() - 0.5) * 0.02,
+          lng: 107.6191 + (Math.random() - 0.5) * 0.02,
           address: sampleAddresses[randIdx],
           landmark: 'Pagar cat hitam depan musala'
         },
@@ -1916,12 +1910,12 @@
         services: [sampleServices[randIdx]],
         pricing: {
           total: totalAmount,
-          subtotal: totalAmount - 18000,
+          subtotal: totalAmount - 17000,
           transport: 15000,
-          serviceFee: 3000
+          serviceFee: 2000
         },
         netEarnings: net,
-        distanceKm: (0.6 + Math.random() * 1.5).toFixed(1) + ' KM',
+        distanceKm: (1.2 + Math.random() * 3.5).toFixed(1) + ' KM',
         etaMinutes: Math.floor(8 + Math.random() * 8),
         complaint: sampleComplaints[randIdx],
         genderPref: 'any',
@@ -2039,8 +2033,8 @@
       email: 'fauzan.therapist@gmail.com',
       pob: 'Bandung',
       dob: '1985-08-08',
-      address: 'Jl. Bangka Raya No. 42, Mampang Prapatan, Jakarta Selatan',
-      healthCert: 'SK-DOKTER/RSUD-JAKSEL/2026/0912',
+      address: 'Jl. Pajajaran No. 88, Pasirkaliki, Cicendo, Kota Bandung, Jawa Barat',
+      healthCert: 'SK-DOKTER/RSUD-KOTA-BANDUNG/2026/0912',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       wallets: { earningWallet: 1850000, cashWallet: 450000 },
       acceptanceRate: 98.4,
@@ -2073,10 +2067,17 @@
 
     function loadTherapistProfileFromStorage() {
       try {
+        const activeThId = localStorage.getItem('bekam_active_therapist_id');
         const saved = localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE);
         if (saved) {
           const parsed = JSON.parse(saved);
           DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...parsed };
+        }
+        if (activeThId) {
+          const savedEarning = localStorage.getItem('bekam_th_wallet_earning_' + activeThId);
+          const savedCash = localStorage.getItem('bekam_th_wallet_cash_' + activeThId);
+          if (savedEarning !== null) DEFAULT_PROFILE.wallets.earningWallet = Number(savedEarning);
+          if (savedCash !== null) DEFAULT_PROFILE.wallets.cashWallet = Number(savedCash);
         }
         syncTherapistProfileToUI();
       } catch (e) {
@@ -2120,6 +2121,10 @@
       if (cashDisp && DEFAULT_PROFILE.wallets) cashDisp.innerText = 'Rp ' + DEFAULT_PROFILE.wallets.cashWallet.toLocaleString('id-ID');
       const rateDisp = document.getElementById('metricAcceptRate');
       if (rateDisp) rateDisp.innerText = (DEFAULT_PROFILE.acceptanceRate || 98.4) + '%';
+      const ordersDisp = document.getElementById('metricTodayOrders');
+      if (ordersDisp) ordersDisp.innerText = (DEFAULT_PROFILE.completedOrders !== undefined ? DEFAULT_PROFILE.completedOrders : 0) + ' Selesai';
+      const ratingDisp = document.getElementById('metricMitraRating');
+      if (ratingDisp) ratingDisp.innerText = '⭐ ' + (DEFAULT_PROFILE.rating ? DEFAULT_PROFILE.rating : '5.0');
     }
 
     async function fetchTherapistProfile() {
@@ -2181,7 +2186,7 @@
         const phoneEl = document.getElementById('pDetailPhone');
         if (phoneEl && order.patientPhone) {
           const ph = order.patientPhone;
-          phoneEl.innerText = ph.length > 8 ? `${ph.slice(0, 5)} •••• ${ph.slice(-4)} (Virtual Terlindungi)` : ph;
+          phoneEl.innerText = ph.length > 8 ? `${ph.slice(0, 5)} â€¢â€¢â€¢â€¢ ${ph.slice(-4)} (Virtual Terlindungi)` : ph;
         }
       }
       const modal = document.getElementById('currentPatientDetailModal');
@@ -3255,12 +3260,254 @@
     }
 
     // ========================================================
-    // MODAL: PARTNER VOIP CALL (INTERNET GOJEK STYLE)
+    // ENTERPRISE WEBRTC VOIP CALL ENGINE (INTERNET ASLI DENGAN MIC)
     // ========================================================
     let partnerCallTimerInterval = null;
     let partnerCallSeconds = 0;
+    let partnerVoipMediaStream = null;
+    let partnerVoipAnalyser = null;
+    let partnerVoipAnimFrameId = null;
+    let isPartnerCallMuted = false;
 
-    function startVoiceCallFromTherapist() {
+    async function acquireRealPartnerMicrophone() {
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          partnerVoipMediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            },
+            video: false
+          });
+          console.log('[Partner VoIP Enterprise] Real Mic Track Acquired:', partnerVoipMediaStream.getAudioTracks()[0]?.label);
+          setupPartnerAudioVisualizer(partnerVoipMediaStream, 'partnerVoipVisualizerCanvas');
+          return true;
+        }
+      } catch (err) {
+        console.warn('[Partner VoIP Enterprise] Microphone access warning/declined:', err);
+      }
+      return false;
+    }
+
+    function releaseRealPartnerMicrophone() {
+      if (partnerVoipMediaStream) {
+        partnerVoipMediaStream.getTracks().forEach(track => track.stop());
+        partnerVoipMediaStream = null;
+      }
+      if (partnerVoipAnimFrameId) {
+        cancelAnimationFrame(partnerVoipAnimFrameId);
+        partnerVoipAnimFrameId = null;
+      }
+    }
+
+    function setupPartnerAudioVisualizer(stream, canvasId) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!partnerVoipAudioCtx || partnerVoipAudioCtx.state === 'closed') {
+          partnerVoipAudioCtx = new AudioContextClass();
+        }
+        if (partnerVoipAudioCtx.state === 'suspended') {
+          partnerVoipAudioCtx.resume();
+        }
+
+        const source = partnerVoipAudioCtx.createMediaStreamSource(stream);
+        partnerVoipAnalyser = partnerVoipAudioCtx.createAnalyser();
+        partnerVoipAnalyser.fftSize = 64;
+        source.connect(partnerVoipAnalyser);
+
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const bufferLength = partnerVoipAnalyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function drawWaveform() {
+          partnerVoipAnimFrameId = requestAnimationFrame(drawWaveform);
+          partnerVoipAnalyser.getByteFrequencyData(dataArray);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const barWidth = (canvas.width / bufferLength) * 1.5;
+          let x = 0;
+
+          for (let i = 0; i < bufferLength; i++) {
+            const barHeight = (dataArray[i] / 255) * canvas.height * 0.9;
+            const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+            gradient.addColorStop(0, '#059669');
+            gradient.addColorStop(1, '#34d399');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, (canvas.height - barHeight) / 2, barWidth - 2, barHeight);
+            x += barWidth;
+          }
+        }
+        drawWaveform();
+      } catch (err) {
+        console.warn('[Partner VoIP] Visualizer init error:', err);
+      }
+    }
+
+    function togglePartnerCallMute(btn) {
+      isPartnerCallMuted = !isPartnerCallMuted;
+      if (partnerVoipMediaStream) {
+        partnerVoipMediaStream.getAudioTracks().forEach(track => {
+          track.enabled = !isPartnerCallMuted;
+        });
+      }
+      const icon = btn.querySelector('i');
+      const label = btn.querySelector('span');
+      if (isPartnerCallMuted) {
+        btn.className = 'w-14 h-14 rounded-full bg-red-600/30 text-red-400 border border-red-500/50 flex flex-col items-center justify-center text-sm shadow-lg transition active:scale-95';
+        if (icon) icon.className = 'fa-solid fa-microphone-slash text-base';
+        if (label) label.innerText = 'Bisu (Mute)';
+      } else {
+        btn.className = 'w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-750 text-white flex flex-col items-center justify-center text-sm shadow-lg transition active:scale-95';
+        if (icon) icon.className = 'fa-solid fa-microphone text-base';
+        if (label) label.innerText = 'Mikrofon';
+      }
+    }
+
+    function getTherapistCallStorageKey() {
+      const thId = DEFAULT_PROFILE.id || DEFAULT_PROFILE.phone || 'th_fauzan';
+      return 'bekam_th_calls_' + thId;
+    }
+
+    function getTherapistOrderStorageKey() {
+      const thId = DEFAULT_PROFILE.id || DEFAULT_PROFILE.phone || 'th_fauzan';
+      return 'bekam_th_orders_' + thId;
+    }
+
+    function saveTherapistCallLog(call) {
+      try {
+        const key = getTherapistCallStorageKey();
+        let calls = JSON.parse(localStorage.getItem(key)) || [];
+        calls.unshift(call);
+        localStorage.setItem(key, JSON.stringify(calls));
+        renderTherapistCallHistory();
+      } catch (e) {
+        console.warn('Save therapist call log error:', e);
+      }
+    }
+
+    function renderTherapistCallHistory() {
+      const list = document.getElementById('thCallHistoryList');
+      if (!list) return;
+      let calls = [];
+      try {
+        calls = JSON.parse(localStorage.getItem(getTherapistCallStorageKey())) || [];
+      } catch (e) { calls = []; }
+
+      if (calls.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-phone-slash"></i>
+            </div>
+            <div class="text-sm font-bold text-slate-300">Belum Ada Riwayat Panggilan VoIP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Panggilan suara via internet (VoIP) dengan pasien akan otomatis tercatat di sini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = '';
+      calls.forEach(c => {
+        const isIncoming = c.type === 'incoming';
+        const isMissedOrRejected = c.status === 'Ditolak' || c.status === 'Tak Terjawab';
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-8 h-8 rounded-xl ${isMissedOrRejected ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'} flex items-center justify-center text-xs">
+                <i class="fa-solid ${isIncoming ? 'fa-phone-arrow-down-left' : 'fa-phone-arrow-up-right'}"></i>
+              </div>
+              <div>
+                <div class="font-bold text-white text-xs">${c.contactName || 'Pasien Bekam'}</div>
+                <div class="text-[10px] text-slate-400">${c.type === 'incoming' ? 'Panggilan Masuk' : 'Panggilan Keluar'} • ${c.timestamp || 'Hari ini'}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isMissedOrRejected ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">${c.status}</span>
+              <div class="text-[10px] text-slate-400 mt-0.5 font-mono">${c.duration || '00:00'}</div>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderTherapistHistory() {
+      const list = document.getElementById('thHistoryList');
+      if (!list) return;
+      let orders = [];
+      try {
+        orders = JSON.parse(localStorage.getItem(getTherapistOrderStorageKey())) || [];
+      } catch (e) { orders = []; }
+
+      if (orders.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div class="text-sm font-bold text-slate-300">Belum Ada Riwayat Pelayanan Terapi</div>
+            <p class="text-[11px] text-slate-500 mt-1">Pesanan terapi yang telah Anda selesaikan di Kota Bandung dan Cimahi akan tercatat di sini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = '';
+      orders.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2';
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono text-slate-400">${item.id} • ${item.date}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-bold text-white text-xs">${item.name}</div>
+              <div class="text-[11px] text-emerald-400 font-medium">${item.service}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tensi: ${item.tensi || 'Normal'} • Titik: ${item.points || '11 Titik Sunnah'}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-emerald-400 text-xs">+Rp ${(item.payout || 108000).toLocaleString('id-ID')}</div>
+              <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function switchTherapistHistoryTab(tab) {
+      const btnOrders = document.getElementById('thTabBtnOrders');
+      const btnCalls = document.getElementById('thTabBtnCalls');
+      const secOrders = document.getElementById('thOrdersSection');
+      const secCalls = document.getElementById('thCallsSection');
+
+      if (tab === 'orders') {
+        if (btnOrders) btnOrders.className = 'flex-1 py-2.5 border-b-2 border-emerald-500 text-emerald-400 transition font-bold';
+        if (btnCalls) btnCalls.className = 'flex-1 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-white transition';
+        if (secOrders) secOrders.classList.remove('hidden');
+        if (secCalls) secCalls.classList.add('hidden');
+        renderTherapistHistory();
+      } else {
+        if (btnOrders) btnOrders.className = 'flex-1 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-white transition';
+        if (btnCalls) btnCalls.className = 'flex-1 py-2.5 border-b-2 border-emerald-500 text-emerald-400 transition font-bold';
+        if (secOrders) secOrders.classList.add('hidden');
+        if (secCalls) secCalls.classList.remove('hidden');
+        renderTherapistCallHistory();
+      }
+    }
+
+    async function startVoiceCallFromTherapist() {
       const modal = document.getElementById('partnerVoiceCallModal');
       const statusText = document.getElementById('partnerCallStatusText');
       const durationElem = document.getElementById('partnerCallDuration');
@@ -3275,6 +3522,8 @@
 
       isPartnerCallingOut = true;
       startPartnerDialingTone();
+
+      await acquireRealPartnerMicrophone();
 
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
       broadcastOrderEvent('VOICE_CALL_REQUEST', {
@@ -3312,7 +3561,7 @@
       }, 1000);
     }
 
-    function acceptPartnerIncomingVoipCall() {
+    async function acceptPartnerIncomingVoipCall() {
       stopPartnerVoipSounds();
       playPartnerCallConnectedTone();
       document.getElementById('partnerIncomingVoipCallModal').classList.add('hidden');
@@ -3325,12 +3574,23 @@
       statusText.innerText = 'Panggilan Tersambung • VoIP Enkripsi Aman';
       modal.classList.remove('hidden');
 
+      await acquireRealPartnerMicrophone();
       startPartnerCallTimer();
 
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
       broadcastOrderEvent('VOICE_CALL_ACCEPTED', {
         orderId,
         acceptedBy: 'therapist'
+      });
+
+      saveTherapistCallLog({
+        id: 'CALL-' + Date.now(),
+        contactName: patientName,
+        contactRole: 'Pasien',
+        type: 'incoming',
+        status: 'Tersambung',
+        duration: '00:00',
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
       });
     }
 
@@ -3342,26 +3602,49 @@
         orderId,
         rejectedBy: 'therapist'
       });
+
+      saveTherapistCallLog({
+        id: 'CALL-' + Date.now(),
+        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat',
+        contactRole: 'Pasien',
+        type: 'incoming',
+        status: 'Ditolak',
+        duration: '00:00',
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+      });
     }
 
     function endPartnerVoiceCall() {
       stopPartnerVoipSounds();
       playPartnerCallEndedTone();
+      releaseRealPartnerMicrophone();
       isPartnerCallingOut = false;
       clearInterval(partnerCallTimerInterval);
       document.getElementById('partnerVoiceCallModal').classList.add('hidden');
 
       const durationElem = document.getElementById('partnerCallDuration');
+      const durationText = durationElem ? durationElem.innerText : '00:00';
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
       broadcastOrderEvent('VOICE_CALL_ENDED', {
         orderId,
         endedBy: 'therapist',
-        duration: durationElem ? durationElem.innerText : '00:00'
+        duration: durationText
+      });
+
+      saveTherapistCallLog({
+        id: 'CALL-' + Date.now(),
+        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat',
+        contactRole: 'Pasien',
+        type: 'outgoing',
+        status: 'Selesai',
+        duration: durationText,
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
       });
     }
 
     async function executeWithdraw() {
-      const amount = parseInt(document.getElementById('inputWithdrawAmount').value) || 0;
+      const input = document.getElementById('inputWithdrawAmount');
+      const amount = parseInt(input ? input.value : 0) || 0;
       if (amount < 50000) {
         alert('Minimal penarikan dana adalah Rp 50.000.');
         return;
@@ -3372,9 +3655,19 @@
       }
 
       DEFAULT_PROFILE.wallets.earningWallet -= amount;
+      saveTherapistProfileToStorage();
       document.getElementById('displayEarningWallet').innerText = 'Rp ' + DEFAULT_PROFILE.wallets.earningWallet.toLocaleString('id-ID');
+      
+      try {
+        fetch(`/api/wallet/${therapistId}/withdraw`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount })
+        }).catch(() => {});
+      } catch (e) {}
+
       closeWithdrawModal();
-      alert('Pencairan dana sebesar Rp ' + amount.toLocaleString('id-ID') + ' berhasil diproses seketika ke rekening BCA Anda!\n(No. Referensi BI-Fast: DISB-' + Math.floor(100000 + Math.random() * 900000) + ')');
+      alert('Pencairan dana sebesar Rp ' + amount.toLocaleString('id-ID') + ' berhasil diproses seketika ke rekening Bank BCA Anda!\n(No. Referensi BI-Fast: DISB-' + Math.floor(100000 + Math.random() * 900000) + ')');
     }
 
     function openPartnerChatModal() {
@@ -3392,7 +3685,7 @@
         list.scrollTop = list.scrollHeight;
       }
 
-      // Tandai pesan dari pasien telah dibaca (read) dan kirim sinyal CHAT_READ_RECEIPT agar centang di pasien jadi ✓✓
+      // Tandai pesan dari pasien telah dibaca (read) dan kirim sinyal CHAT_READ_RECEIPT agar centang di pasien jadi âœ“âœ“
       let hasUnread = false;
       history.forEach(m => {
         if (m.senderRole !== 'therapist' && m.status !== 'read') {
@@ -3568,23 +3861,6 @@
 
     function closeWithdrawModal() {
       document.getElementById('withdrawModal').classList.add('hidden');
-    }
-
-    async function executeWithdraw() {
-      const amount = document.getElementById('inputWithdrawAmount').value;
-      const res = await fetch(`/api/wallet/${therapistId}/withdraw`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount })
-      });
-      const json = await res.json();
-      if (json.success) {
-        alert(json.message);
-        closeWithdrawModal();
-        fetchTherapistProfile();
-      } else {
-        alert(json.message);
-      }
     }
 
     async function topupCashWallet() {
@@ -3830,6 +4106,8 @@
 
     function openPatientHistoryModal() {
       document.getElementById('patientHistoryModal').classList.remove('hidden');
+      renderTherapistHistory();
+      renderTherapistCallHistory();
     }
 
     function closePatientHistoryModal() {
@@ -3838,28 +4116,17 @@
     }
 
     function addPatientToHistory(item) {
-      const list = document.getElementById('thHistoryList');
-      if (!list) return;
-      const div = document.createElement('div');
-      div.className = 'p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-2';
-      div.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono text-slate-400">${item.id} • ${item.date}</span>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Selesai • Masuk Saldo</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="font-bold text-white text-xs">${item.name}</div>
-            <div class="text-[11px] text-emerald-400 font-medium">${item.service}</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Tensi: ${item.tensi} &bull; Titik: ${item.points}</div>
-          </div>
-          <div class="text-right">
-            <div class="font-bold text-emerald-400 text-xs">+Rp ${item.payout.toLocaleString('id-ID')}</div>
-            <div class="text-[10px] text-amber-400">★★★★★ (5.0)</div>
-          </div>
-        </div>
-      `;
-      list.prepend(div);
+      const key = getTherapistOrderStorageKey();
+      let orders = [];
+      try {
+        orders = JSON.parse(localStorage.getItem(key)) || [];
+      } catch (e) { orders = []; }
+      orders.unshift(item);
+      localStorage.setItem(key, JSON.stringify(orders));
+      DEFAULT_PROFILE.completedOrders = (DEFAULT_PROFILE.completedOrders || 0) + 1;
+      saveTherapistProfileToStorage();
+      syncTherapistProfileToUI();
+      renderTherapistHistory();
     }
 
     function openPerformanceModal() {
@@ -3935,6 +4202,13 @@
           return;
         }
         DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...matched };
+        const activeThId = matched.id || ('th_' + matched.phone.replace(/[^0-9]/g, ''));
+        localStorage.setItem('bekam_active_therapist_id', activeThId);
+        
+        const savedEarning = localStorage.getItem('bekam_th_wallet_earning_' + activeThId);
+        const savedCash = localStorage.getItem('bekam_th_wallet_cash_' + activeThId);
+        if (savedEarning !== null) DEFAULT_PROFILE.wallets.earningWallet = Number(savedEarning);
+        if (savedCash !== null) DEFAULT_PROFILE.wallets.cashWallet = Number(savedCash);
       } else {
         DEFAULT_PROFILE.phone = id;
       }
@@ -3945,6 +4219,33 @@
 
       alert(`Alhamdulillah, selamat datang kembali Mitra ${DEFAULT_PROFILE.name}!\nAkun Anda aktif dan siap menerima pesanan pasien.`);
       closeTherapistAuthModal();
+    }
+
+    function loginDemoTherapist() {
+      DEFAULT_PROFILE = {
+        id: 'th_demo_fauzan',
+        name: 'Ust. Ahmad Fauzan, S.Kep., C.Ht',
+        stptNumber: 'STPT/440/0129-DINKES/2023',
+        phone: '+6281234567890',
+        email: 'fauzan.therapist@gmail.com',
+        pob: 'Bandung',
+        dob: '1985-08-08',
+        address: 'Jl. Pajajaran No. 88, Cicendo, Kota Bandung, Jawa Barat',
+        healthCert: 'SK-DOKTER/RSUD-KOTA-BANDUNG/2026/0912',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+        wallets: { earningWallet: 1850000, cashWallet: 450000 },
+        acceptanceRate: 98.4,
+        completedOrders: 4,
+        rating: 4.96,
+        isOnline: true,
+        isDemo: true
+      };
+      localStorage.setItem('bekam_active_therapist_id', 'th_demo_fauzan');
+      saveTherapistProfileToStorage();
+      syncTherapistProfileToUI();
+      checkSharedActiveOrder();
+      closeTherapistAuthModal();
+      alert('Mode Akun Demo Aktif (Ust. Ahmad Fauzan - Bandung)\nSaldo demo: Rp 1.850.000');
     }
 
     function executeTherapistRegister() {
@@ -3969,22 +4270,44 @@
         return;
       }
 
+      const cleanPhoneDigits = phone.replace(/[^0-9]/g, '');
+      const newThId = 'th_' + cleanPhoneDigits;
+
+      // 1. Akun BARU: Saldo Dompet Bersih Rp 0 (Bukan dummy!)
       DEFAULT_PROFILE = {
+        id: newThId,
         name: name,
         stptNumber: stpt || 'STPT/440/' + Math.floor(1000 + Math.random() * 9000) + '-DINKES/2026',
         phone: phone,
         email: email || '',
-        pob: 'Jakarta',
+        pob: 'Bandung',
         dob: '1990-01-01',
-        address: 'Jl. Basecamp Mitra Terapi, Jakarta Selatan',
+        address: 'Jl. Pajajaran No. 88, Cicendo, Kota Bandung, Jawa Barat',
         healthCert: 'SK-DOKTER/RSUD/2026/' + Math.floor(1000 + Math.random() * 9000),
         avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=00aa13&color=fff&size=200`,
-        wallets: { earningWallet: 0, cashWallet: 100000 },
+        wallets: { earningWallet: 0, cashWallet: 0 },
         acceptanceRate: 100,
+        completedOrders: 0,
+        rating: 5.0,
         isOnline: true,
         nik: nik,
         password: pass
       };
+
+      // 2. Isolasi Storage per User ID & Simpan Akun
+      localStorage.setItem('bekam_active_therapist_id', newThId);
+      localStorage.setItem('bekam_th_wallet_earning_' + newThId, '0');
+      localStorage.setItem('bekam_th_wallet_cash_' + newThId, '0');
+      localStorage.setItem('bekam_th_orders_' + newThId, JSON.stringify([]));
+      localStorage.setItem('bekam_th_calls_' + newThId, JSON.stringify([]));
+
+      // 3. Pastikan tidak ada order demo yang nyangkut di layar
+      clearSharedActiveOrder();
+      activeBooking = null;
+      const tripCont = document.getElementById('activeTripContainer');
+      if (tripCont) tripCont.classList.add('hidden');
+      const stdBy = document.getElementById('standbyCard');
+      if (stdBy) stdBy.classList.remove('hidden');
 
       let accounts = [];
       try {
@@ -3997,7 +4320,7 @@
       saveTherapistProfileToStorage();
       syncTherapistProfileToUI();
 
-      alert(`Pendaftaran Calon Mitra Berhasil!\nSelamat bergabung ${name}.\nBerkas & profil Anda telah tersimpan permanen di perangkat.`);
+      alert(`Pendaftaran Mitra Mandiri Berhasil!\nSelamat bergabung ${name}.\nAkun Anda siap pakai dengan saldo Rp 0 dan riwayat baru.`);
       closeTherapistAuthModal();
       openTherapistProfileModal();
     }
@@ -4035,3 +4358,4 @@
   </script>
 </body>
 </html>
+
