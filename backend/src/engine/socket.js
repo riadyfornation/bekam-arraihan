@@ -86,6 +86,20 @@ class SocketManager {
         this.handleSimulateMovement(payload);
         break;
 
+      case 'VOICE_CALL_REQUEST':
+      case 'VOICE_CALL_ACCEPTED':
+      case 'VOICE_CALL_ICE_CANDIDATE':
+      case 'VOICE_CALL_ICE_BATCH':
+      case 'VOICE_CALL_ICE_RESTART':
+      case 'VOICE_CALL_REJECTED':
+      case 'VOICE_CALL_ENDED':
+        for (const clientWs of this.wss.clients) {
+          if (clientWs !== ws && clientWs.readyState === 1) {
+            this.send(clientWs, event, payload);
+          }
+        }
+        break;
+
       default:
         console.warn(`[WS Warning] Unhandled event: ${event}`);
     }

@@ -1369,15 +1369,20 @@
 
       <div class="text-2xl font-mono font-bold text-slate-200" id="callDurationTimer">--:--</div>
 
-      <!-- Real Remote WebRTC Audio Stream Playback Element -->
-      <audio id="voipRemoteAudio" autoplay playsinline class="hidden"></audio>
+      <!-- Real Remote WebRTC Audio Stream Playback Element (sr-only agar iOS/Chrome tidak suspend audio) -->
+      <audio id="voipRemoteAudio" autoplay playsinline class="sr-only"></audio>
+
+      <!-- Fallback Tap-to-Unmute Audio (Hanya muncul jika Safari/Chrome memblokir autoplay audio lawan) -->
+      <button id="btnCustomerUnlockRemoteAudio" onclick="unlockCustomerRemoteAudioManually()" class="hidden mx-auto px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg animate-bounce">
+        <i class="fa-solid fa-volume-high mr-1.5"></i>Ketuk untuk Aktifkan Suara Terapis
+      </button>
 
       <!-- Real-Time Voice Waveform Spectrum Visualizer -->
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <canvas id="voipVisualizerCanvas" width="300" height="50" class="w-full max-w-[280px] h-12 mx-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-inner"></canvas>
-        <div class="flex items-center justify-center space-x-1.5 text-[10px] text-slate-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Mikrofon Aktif • VoIP Audio HD 48kHz</span>
+        <div class="flex items-center justify-center space-x-2 text-[10px] text-slate-400">
+          <span id="voipAudioQualityDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="voipAudioQualityBadge">Menyiapkan Saluran Audio HD (WebRTC TURN/STUN)</span>
         </div>
       </div>
     </div>
@@ -3125,9 +3130,13 @@
         }
       } else if (event === 'VOICE_CALL_REQUEST') {
         if (payload && payload.callerRole !== 'customer') {
+          if (payload.callId && activeCallId === payload.callId) return; // Dedup multi-channel delivery
           // Panggilan masuk dari terapis via internet
+          activeCallId = payload.callId || ('call_' + Date.now());
+          voipRemoteAnswerApplied = false;
           cachedIncomingOffer = payload.sdpOffer || null;
           cachedCallOrderId = payload.orderId || null;
+          voipQueuedIceCandidates = [];
           const incomingModal = document.getElementById('incomingVoipCallModal');
           if (incomingModal) {
             document.getElementById('incomingCallerName').innerText = payload.callerName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep');
@@ -3138,7 +3147,9 @@
           }
         }
       } else if (event === 'VOICE_CALL_ACCEPTED') {
-        if (isVoipCallingOut) {
+        if (isVoipCallingOut && (!payload?.callId || !activeCallId || payload.callId === activeCallId)) {
+          if (voipRemoteAnswerApplied) return; // Dedup multi-channel delivery
+          voipRemoteAnswerApplied = true;
           if (voipCallWaitTimeout) {
             clearTimeout(voipCallWaitTimeout);
             voipCallWaitTimeout = null;
@@ -3147,16 +3158,19 @@
           playCallConnectedTone();
           const statusText = document.getElementById('callConnectionStatus');
           const subtext = document.getElementById('callStatusSubtext');
-          if (statusText) statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
-          if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
+          const badge = document.getElementById('voipAudioQualityBadge');
+          if (statusText) statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>Menyambungkan Audio HD...</span>';
+          if (subtext) subtext.innerText = 'Negosiasi jalur suara internet WebRTC...';
+          if (badge) badge.innerText = 'Menghubungkan jalur suara 2 arah...';
 
           // WebRTC setRemoteDescription on caller
           if (payload && payload.sdpAnswer && voipPeerConnection) {
-            voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).then(() => {
+            voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).then(async () => {
               while (voipQueuedIceCandidates.length > 0) {
                 const cand = voipQueuedIceCandidates.shift();
-                voipPeerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+                await voipPeerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
               }
+              updateCustomerAudioConnectionUI();
             }).catch(err => console.warn('[Caller WebRTC setRemoteDescription Error]', err));
           }
 
@@ -3164,15 +3178,47 @@
           startCallDurationTimer();
         }
       } else if (event === 'VOICE_CALL_ICE_CANDIDATE') {
-        if (payload && payload.senderRole !== 'customer' && payload.candidate) {
+        if (payload && payload.senderRole !== 'customer' && payload.candidate && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
           if (voipPeerConnection && voipPeerConnection.remoteDescription && voipPeerConnection.remoteDescription.type) {
-            voipPeerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(console.warn);
+            voipPeerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
           } else {
             voipQueuedIceCandidates.push(payload.candidate);
           }
         }
+      } else if (event === 'VOICE_CALL_ICE_BATCH') {
+        if (payload && payload.senderRole !== 'customer' && Array.isArray(payload.candidates) && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
+          for (const cand of payload.candidates) {
+            if (voipPeerConnection && voipPeerConnection.remoteDescription && voipPeerConnection.remoteDescription.type) {
+              voipPeerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            } else {
+              voipQueuedIceCandidates.push(cand);
+            }
+          }
+        }
+      } else if (event === 'VOICE_CALL_ICE_RESTART') {
+        if (payload && payload.senderRole !== 'customer' && payload.sdpOffer && voipPeerConnection && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
+          voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpOffer)).then(async () => {
+            const ans = await voipPeerConnection.createAnswer();
+            await voipPeerConnection.setLocalDescription(ans);
+            await waitForVoipIceGathering(voipPeerConnection, 1000);
+            const sdpAnswer = voipPeerConnection.localDescription.toJSON ? voipPeerConnection.localDescription.toJSON() : {
+              type: voipPeerConnection.localDescription.type,
+              sdp: voipPeerConnection.localDescription.sdp
+            };
+            broadcastOrderEvent('VOICE_CALL_ICE_RESTART_ANSWER', {
+              orderId: cachedCallOrderId,
+              callId: activeCallId,
+              senderRole: 'customer',
+              sdpAnswer
+            });
+          }).catch(() => {});
+        }
+      } else if (event === 'VOICE_CALL_ICE_RESTART_ANSWER') {
+        if (payload && payload.senderRole !== 'customer' && payload.sdpAnswer && voipPeerConnection && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
+          voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).catch(() => {});
+        }
       } else if (event === 'VOICE_CALL_REJECTED') {
-        if (isVoipCallingOut) {
+        if (isVoipCallingOut && (!payload?.callId || !activeCallId || payload.callId === activeCallId)) {
           if (voipCallWaitTimeout) {
             clearTimeout(voipCallWaitTimeout);
             voipCallWaitTimeout = null;
@@ -3191,19 +3237,21 @@
           }, 2000);
         }
       } else if (event === 'VOICE_CALL_ENDED') {
-        stopVoipSounds();
-        playCallEndedTone();
-        isVoipCallingOut = false;
-        clearInterval(callDurationInterval);
-        if (voipCallWaitTimeout) {
-          clearTimeout(voipCallWaitTimeout);
-          voipCallWaitTimeout = null;
+        if (!payload?.callId || !activeCallId || payload.callId === activeCallId) {
+          stopVoipSounds();
+          playCallEndedTone();
+          isVoipCallingOut = false;
+          clearInterval(callDurationInterval);
+          if (voipCallWaitTimeout) {
+            clearTimeout(voipCallWaitTimeout);
+            voipCallWaitTimeout = null;
+          }
+          cleanupVoipPeerConnection();
+          releaseRealMicrophone();
+          document.getElementById('voiceCallModal').classList.add('hidden');
+          document.getElementById('incomingVoipCallModal').classList.add('hidden');
+          showFloatingChatToast('Panggilan Berakhir', payload?.duration ? ('Durasi: ' + payload.duration) : 'Panggilan suara telah selesai');
         }
-        cleanupVoipPeerConnection();
-        releaseRealMicrophone();
-        document.getElementById('voiceCallModal').classList.add('hidden');
-        document.getElementById('incomingVoipCallModal').classList.add('hidden');
-        showFloatingChatToast('Panggilan Berakhir', payload?.duration ? ('Durasi: ' + payload.duration) : 'Panggilan suara telah selesai');
       }
     }
 
@@ -4338,78 +4386,273 @@
 
     // ========================================================
     // ========================================================
-    // MODAL 9: ENTERPRISE VOIP CALL ENGINE (WEBRTC & REAL MIC)
+    // MODAL 9: ENTERPRISE VOIP CALL ENGINE (WEBRTC STUN/TURN HD AUDIO)
     // ========================================================
     const VOIP_RTC_CONFIG = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' }
-      ]
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+          urls: [
+            'turn:openrelay.metered.ca:80',
+            'turn:openrelay.metered.ca:80?transport=tcp',
+            'turn:openrelay.metered.ca:443',
+            'turns:openrelay.metered.ca:443?transport=tcp'
+          ],
+          username: 'openrelayproject',
+          credential: 'openrelayproject'
+        }
+      ],
+      iceCandidatePoolSize: 10
     };
 
     let voipPeerConnection = null;
     let voipMediaStream = null;
+    let voipRemoteStream = null;
     let voipAnalyser = null;
     let voipAnimFrameId = null;
     let voipCallWaitTimeout = null;
     let voipQueuedIceCandidates = [];
+    let voipOutgoingIceBuffer = [];
+    let voipIceFlushTimer = null;
+    let voipIceRestartAttempted = false;
+    let voipRemoteAnswerApplied = false;
     let cachedIncomingOffer = null;
     let cachedCallOrderId = null;
+    let activeCallId = null;
 
-    function cleanupVoipPeerConnection() {
+    async function getCustomerVoipIceConfig() {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 1400);
+        const res = await fetch('/api/voip/ice-servers', { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.iceServers) && json.iceServers.length > 0) {
+            return { iceServers: json.iceServers, iceCandidatePoolSize: 10 };
+          }
+        }
+      } catch (_) {}
+      return VOIP_RTC_CONFIG;
+    }
+
+    function primeCustomerRemoteAudio() {
+      try {
+        const ctx = getVoipAudioContext();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const remoteAudio = document.getElementById('voipRemoteAudio');
+        if (remoteAudio) {
+          remoteAudio.muted = false;
+          remoteAudio.volume = isCallSpeaker ? 1.0 : 0.65;
+          // Play silent unlock inside user gesture so Safari/Chrome allows remote audio stream
+          const p = remoteAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+        const unlockBtn = document.getElementById('btnCustomerUnlockRemoteAudio');
+        if (unlockBtn) unlockBtn.classList.add('hidden');
+      } catch (_) {}
+    }
+
+    function unlockCustomerRemoteAudioManually() {
+      const remoteAudio = document.getElementById('voipRemoteAudio');
+      if (remoteAudio) {
+        remoteAudio.muted = false;
+        remoteAudio.volume = isCallSpeaker ? 1.0 : 0.65;
+        remoteAudio.play().then(() => {
+          const unlockBtn = document.getElementById('btnCustomerUnlockRemoteAudio');
+          if (unlockBtn) unlockBtn.classList.add('hidden');
+        }).catch(err => console.warn('[Manual Audio Unlock]', err));
+      }
+    }
+
+    function waitForVoipIceGathering(pc, timeoutMs = 1500) {
+      return new Promise((resolve) => {
+        if (!pc || pc.iceGatheringState === 'complete') {
+          resolve();
+          return;
+        }
+        let settled = false;
+        let settleTimer = null;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(maxTimer);
+          clearTimeout(settleTimer);
+          pc.removeEventListener('icegatheringstatechange', onState);
+          pc.removeEventListener('icecandidate', onCand);
+          resolve();
+        };
+        const onState = () => {
+          if (pc.iceGatheringState === 'complete') finish();
+        };
+        const onCand = (ev) => {
+          if (!ev.candidate) {
+            finish();
+          } else if (ev.candidate.type === 'srflx' || ev.candidate.type === 'relay') {
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(finish, 300);
+          }
+        };
+        const maxTimer = setTimeout(finish, timeoutMs);
+        pc.addEventListener('icegatheringstatechange', onState);
+        pc.addEventListener('icecandidate', onCand);
+      });
+    }
+
+    function flushCustomerIceBuffer(orderId, callId) {
+      if (voipOutgoingIceBuffer.length === 0) return;
+      const batch = voipOutgoingIceBuffer.splice(0, voipOutgoingIceBuffer.length);
+      broadcastOrderEvent('VOICE_CALL_ICE_BATCH', {
+        orderId,
+        callId,
+        senderRole: 'customer',
+        candidates: batch
+      });
+    }
+
+    function updateCustomerAudioConnectionUI() {
+      if (!voipPeerConnection) return;
+      const state = voipPeerConnection.iceConnectionState || voipPeerConnection.connectionState;
+      const statusText = document.getElementById('callConnectionStatus');
+      const subtext = document.getElementById('callStatusSubtext');
+      const badge = document.getElementById('voipAudioQualityBadge');
+      const dot = document.getElementById('voipAudioQualityDot');
+
+      if (state === 'connected' || state === 'completed') {
+        if (statusText) statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Tersambung • VoIP Audio HD</span>';
+        if (subtext) subtext.innerText = 'Suara 2 arah aktif & terenkripsi end-to-end.';
+        if (badge) badge.innerText = 'Audio 2 Arah Aktif • Kualitas HD';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (state === 'checking') {
+        if (badge) badge.innerText = 'Menyambungkan jalur audio internet...';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      } else if (state === 'disconnected') {
+        if (badge) badge.innerText = 'Sinyal melemah, menyambungkan ulang...';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+      }
+    }
+
+    function cleanupVoipPeerConnection(options = {}) {
+      const keepPendingIncoming = Boolean(options.keepPendingIncoming);
       if (voipCallWaitTimeout) {
         clearTimeout(voipCallWaitTimeout);
         voipCallWaitTimeout = null;
       }
+      if (voipIceFlushTimer) {
+        clearTimeout(voipIceFlushTimer);
+        voipIceFlushTimer = null;
+      }
+      voipOutgoingIceBuffer = [];
+      voipIceRestartAttempted = false;
+      voipRemoteAnswerApplied = false;
       if (voipPeerConnection) {
         try {
           voipPeerConnection.ontrack = null;
           voipPeerConnection.onicecandidate = null;
+          voipPeerConnection.oniceconnectionstatechange = null;
+          voipPeerConnection.onconnectionstatechange = null;
           voipPeerConnection.close();
         } catch (e) {}
         voipPeerConnection = null;
       }
-      voipQueuedIceCandidates = [];
-      cachedIncomingOffer = null;
+      voipRemoteStream = null;
+      if (!keepPendingIncoming) {
+        voipQueuedIceCandidates = [];
+        cachedIncomingOffer = null;
+        activeCallId = null;
+      }
       const remoteAudio = document.getElementById('voipRemoteAudio');
       if (remoteAudio) {
         remoteAudio.srcObject = null;
       }
+      const unlockBtn = document.getElementById('btnCustomerUnlockRemoteAudio');
+      if (unlockBtn) unlockBtn.classList.add('hidden');
     }
 
-    function createVoipPeerConnection(role, orderId) {
-      cleanupVoipPeerConnection();
+    function createVoipPeerConnection(role, orderId, rtcConfig, callId, keepPendingIncoming = false) {
+      cleanupVoipPeerConnection({ keepPendingIncoming });
       try {
-        voipPeerConnection = new RTCPeerConnection(VOIP_RTC_CONFIG);
+        voipPeerConnection = new RTCPeerConnection(rtcConfig || VOIP_RTC_CONFIG);
 
         voipPeerConnection.ontrack = (event) => {
-          console.log('[Customer VoIP WebRTC] Remote audio stream received:', event.streams);
+          console.log('[Customer VoIP WebRTC] Remote audio stream received:', event);
+          const remoteStream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+          voipRemoteStream = remoteStream;
           const remoteAudio = document.getElementById('voipRemoteAudio');
-          if (remoteAudio && event.streams && event.streams[0]) {
-            remoteAudio.srcObject = event.streams[0];
-            remoteAudio.play().catch(e => console.warn('[Remote Audio Play on Customer]', e));
+          if (remoteAudio) {
+            remoteAudio.srcObject = remoteStream;
+            remoteAudio.muted = false;
+            remoteAudio.volume = isCallSpeaker ? 1.0 : 0.65;
+            const playPromise = remoteAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(err => {
+                console.warn('[Remote Audio Autoplay Blocked on Customer]', err);
+                const unlockBtn = document.getElementById('btnCustomerUnlockRemoteAudio');
+                if (unlockBtn) unlockBtn.classList.remove('hidden');
+              });
+            }
           }
         };
 
         voipPeerConnection.onicecandidate = (event) => {
           if (event.candidate) {
-            broadcastOrderEvent('VOICE_CALL_ICE_CANDIDATE', {
-              orderId,
-              senderRole: 'customer',
-              candidate: event.candidate.toJSON ? event.candidate.toJSON() : {
-                candidate: event.candidate.candidate,
-                sdpMid: event.candidate.sdpMid,
-                sdpMLineIndex: event.candidate.sdpMLineIndex
-              }
-            });
+            const candObj = event.candidate.toJSON ? event.candidate.toJSON() : {
+              candidate: event.candidate.candidate,
+              sdpMid: event.candidate.sdpMid,
+              sdpMLineIndex: event.candidate.sdpMLineIndex
+            };
+            voipOutgoingIceBuffer.push(candObj);
+            clearTimeout(voipIceFlushTimer);
+            voipIceFlushTimer = setTimeout(() => flushCustomerIceBuffer(orderId, callId), 250);
+          } else {
+            clearTimeout(voipIceFlushTimer);
+            flushCustomerIceBuffer(orderId, callId);
           }
         };
 
-        if (voipMediaStream) {
+        voipPeerConnection.oniceconnectionstatechange = async () => {
+          updateCustomerAudioConnectionUI();
+          const iceState = voipPeerConnection?.iceConnectionState;
+          if ((iceState === 'failed' || iceState === 'disconnected') && isVoipCallingOut && !voipIceRestartAttempted) {
+            voipIceRestartAttempted = true;
+            setTimeout(async () => {
+              if (!voipPeerConnection) return;
+              const s = voipPeerConnection.iceConnectionState;
+              if (s === 'failed' || s === 'disconnected') {
+                try {
+                  const restartOffer = await voipPeerConnection.createOffer({ iceRestart: true });
+                  await voipPeerConnection.setLocalDescription(restartOffer);
+                  await waitForVoipIceGathering(voipPeerConnection, 1000);
+                  const sdpOffer = voipPeerConnection.localDescription.toJSON ? voipPeerConnection.localDescription.toJSON() : {
+                    type: voipPeerConnection.localDescription.type,
+                    sdp: voipPeerConnection.localDescription.sdp
+                  };
+                  broadcastOrderEvent('VOICE_CALL_ICE_RESTART', {
+                    orderId,
+                    callId,
+                    senderRole: 'customer',
+                    sdpOffer
+                  });
+                } catch (_) {}
+              }
+            }, 1800);
+          }
+        };
+
+        voipPeerConnection.onconnectionstatechange = () => {
+          updateCustomerAudioConnectionUI();
+        };
+
+        if (voipMediaStream && voipMediaStream.getAudioTracks().length > 0) {
           voipMediaStream.getAudioTracks().forEach(track => {
             voipPeerConnection.addTrack(track, voipMediaStream);
           });
+        } else {
+          // Pastikan tetap bisa menerima suara lawan meski mic lokal tidak tersedia
+          voipPeerConnection.addTransceiver('audio', { direction: 'recvonly' });
         }
 
         return voipPeerConnection;
@@ -4510,10 +4753,14 @@
     }
 
     async function startVoiceCallFromCustomer() {
+      // Unlock audio playback synchronously inside user click gesture (wajib untuk iOS Safari / Android Chrome)
+      primeCustomerRemoteAudio();
+
       const modal = document.getElementById('voiceCallModal');
       const statusText = document.getElementById('callConnectionStatus');
       const timerText = document.getElementById('callDurationTimer');
       const subtext = document.getElementById('callStatusSubtext');
+      const badge = document.getElementById('voipAudioQualityBadge');
 
       const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
       const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
@@ -4522,29 +4769,38 @@
       document.getElementById('callTherapistAvatar').src = thAvatar;
 
       // Status Sedang Memanggil dan waktu BELUM jalan (--:--)
+      isCallMuted = false;
+      voipRemoteAnswerApplied = false;
       clearInterval(callDurationInterval);
       callDurationSeconds = 0;
       timerText.innerText = '--:--';
       statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>Sedang Memanggil<span class="animate-pulse">...</span></span>';
       if (subtext) subtext.innerText = 'Menghubungkan ke terapis via VoIP Internet...';
+      if (badge) badge.innerText = 'Menunggu terapis mengangkat panggilan...';
       modal.classList.remove('hidden');
 
       isVoipCallingOut = true;
       startDialingTone();
 
-      // Ambil mikrofon asli pengguna via WebRTC
-      await acquireRealMicrophone();
-
       const orderId = activeOrder ? activeOrder.id : 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      const callId = 'call_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       cachedCallOrderId = orderId;
+      activeCallId = callId;
 
-      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer
+      // Ambil mikrofon asli + konfigurasi ICE STUN/TURN secara paralel
+      const [_, rtcConfig] = await Promise.all([
+        acquireRealMicrophone(),
+        getCustomerVoipIceConfig()
+      ]);
+
+      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer (tunggu ICE gathering agar kandidat langsung tertanam di SDP)
       let sdpOffer = null;
-      const pc = createVoipPeerConnection('customer', orderId);
+      const pc = createVoipPeerConnection('customer', orderId, rtcConfig, callId, false);
       if (pc) {
         try {
           const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: false });
           await pc.setLocalDescription(offer);
+          await waitForVoipIceGathering(pc, 1400);
           sdpOffer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
             type: pc.localDescription.type,
             sdp: pc.localDescription.sdp
@@ -4556,6 +4812,7 @@
 
       broadcastOrderEvent('VOICE_CALL_REQUEST', {
         orderId,
+        callId,
         callerRole: 'customer',
         callerName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
         callerAvatar: patientProfileData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
@@ -4597,43 +4854,56 @@
     }
 
     async function acceptIncomingVoipCall() {
+      // Unlock audio output synchronously inside user click gesture
+      primeCustomerRemoteAudio();
       stopVoipSounds();
       playCallConnectedTone();
       document.getElementById('incomingVoipCallModal').classList.add('hidden');
 
       const modal = document.getElementById('voiceCallModal');
       const statusText = document.getElementById('callConnectionStatus');
-      const timerText = document.getElementById('callDurationTimer');
       const subtext = document.getElementById('callStatusSubtext');
+      const badge = document.getElementById('voipAudioQualityBadge');
       const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
       const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
 
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
-      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Panggilan Tersambung • VoIP Audio HD</span>';
-      if (subtext) subtext.innerText = 'Panggilan suara langsung via internet aktif.';
+      isCallMuted = false;
+      statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>Menyambungkan Audio HD...</span>';
+      if (subtext) subtext.innerText = 'Membuka jalur suara dua arah via internet...';
+      if (badge) badge.innerText = 'Menghubungkan jalur suara 2 arah...';
       modal.classList.remove('hidden');
-
-      // Ambil mikrofon asli saat mengangkat panggilan
-      await acquireRealMicrophone();
 
       // WAKTU BARU MULAI BERJALAN SAAT SUDAH DIANGKAT
       startCallDurationTimer();
 
       const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
+      const callId = activeCallId || ('call_' + Date.now());
+      const incomingOfferSnapshot = cachedIncomingOffer;
+      const queuedIceSnapshot = [...voipQueuedIceCandidates];
 
-      // WebRTC Answer
+      // Ambil mikrofon asli + ICE STUN/TURN config
+      const [_, rtcConfig] = await Promise.all([
+        acquireRealMicrophone(),
+        getCustomerVoipIceConfig()
+      ]);
+
+      // WebRTC Answer: pertahankan pending incoming state hingga setRemoteDescription selesai!
       let sdpAnswer = null;
-      const pc = createVoipPeerConnection('customer', orderId);
-      if (pc && cachedIncomingOffer) {
+      const pc = createVoipPeerConnection('customer', orderId, rtcConfig, callId, true);
+      if (pc && incomingOfferSnapshot) {
         try {
-          await pc.setRemoteDescription(new RTCSessionDescription(cachedIncomingOffer));
-          while (voipQueuedIceCandidates.length > 0) {
-            const cand = voipQueuedIceCandidates.shift();
-            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(console.warn);
+          await pc.setRemoteDescription(new RTCSessionDescription(incomingOfferSnapshot));
+          for (const cand of queuedIceSnapshot) {
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
           }
+          voipQueuedIceCandidates = [];
+          cachedIncomingOffer = null;
+
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
+          await waitForVoipIceGathering(pc, 1400);
           sdpAnswer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
             type: pc.localDescription.type,
             sdp: pc.localDescription.sdp
@@ -4645,6 +4915,7 @@
 
       broadcastOrderEvent('VOICE_CALL_ACCEPTED', {
         orderId,
+        callId,
         acceptedBy: 'customer',
         sdpAnswer
       });
@@ -4666,8 +4937,11 @@
       stopVoipSounds();
       document.getElementById('incomingVoipCallModal').classList.add('hidden');
       const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
+      const callId = activeCallId;
+      cleanupVoipPeerConnection();
       broadcastOrderEvent('VOICE_CALL_REJECTED', {
         orderId,
+        callId,
         rejectedBy: 'customer'
       });
 
@@ -4694,6 +4968,7 @@
         clearTimeout(voipCallWaitTimeout);
         voipCallWaitTimeout = null;
       }
+      const callId = activeCallId;
       cleanupVoipPeerConnection();
       document.getElementById('voiceCallModal').classList.add('hidden');
 
@@ -4702,6 +4977,7 @@
       const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
       broadcastOrderEvent('VOICE_CALL_ENDED', {
         orderId,
+        callId,
         endedBy: 'customer',
         duration: finalDuration
       });
@@ -4713,7 +4989,7 @@
           contactRole: 'Mitra Terapis',
           type: 'outgoing',
           status: 'Selesai',
-          duration: timerText,
+          duration: finalDuration,
           timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
         });
       }
@@ -4741,10 +5017,20 @@
 
     function toggleCallSpeaker(btn) {
       isCallSpeaker = !isCallSpeaker;
+      const remoteAudio = document.getElementById('voipRemoteAudio');
+      if (remoteAudio) {
+        remoteAudio.volume = isCallSpeaker ? 1.0 : 0.45;
+      }
+      const icon = btn.querySelector('i');
+      const label = btn.querySelector('span');
       if (!isCallSpeaker) {
-        btn.className = 'w-14 h-14 rounded-full bg-slate-700 text-slate-400 flex flex-col items-center justify-center text-sm shadow-lg transition';
+        btn.className = 'w-14 h-14 rounded-full bg-slate-700 text-slate-300 flex flex-col items-center justify-center text-sm shadow-lg transition active:scale-95';
+        if (icon) icon.className = 'fa-solid fa-volume-low';
+        if (label) label.innerText = 'Pelan';
       } else {
-        btn.className = 'w-14 h-14 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center text-sm shadow-lg transition';
+        btn.className = 'w-14 h-14 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center text-sm shadow-lg transition active:scale-95';
+        if (icon) icon.className = 'fa-solid fa-volume-high';
+        if (label) label.innerText = 'Speaker';
       }
     }
 
