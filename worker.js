@@ -36,15 +36,18 @@ export class RealtimeHub {
     this.state = state;
     this.env = env;
     this.events = [];
+    this.lastServerTs = 0;
   }
 
   recordAndBroadcast(data, senderWs) {
+    const serverTs = Math.max(this.lastServerTs + 1, Date.now());
+    this.lastServerTs = serverTs;
     const packet = {
       event: data.event,
       payload: data.payload || {},
       senderRole: data.senderRole || 'unknown',
-      eventId: data.eventId || ('evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
-      timestamp: data.timestamp || Date.now()
+      eventId: data.eventId || ('evt_' + serverTs + '_' + Math.random().toString(36).slice(2, 7)),
+      timestamp: serverTs
     };
 
     // Keep last 80 non-GPS or recent events in memory for quick reconnect catch-up
@@ -109,8 +112,11 @@ export class RealtimeHub {
     if (pathname.endsWith('/events') && request.method === 'GET') {
       const since = Number(url.searchParams.get('since') || 0);
       const excludeRole = url.searchParams.get('excludeRole') || '';
-      const missed = this.events.filter(e => e.timestamp > since && (!excludeRole || e.senderRole !== excludeRole));
-      return jsonResponse({ success: true, count: missed.length, events: missed, connectedClients: this.state.getWebSockets().length });
+      const serverNow = Math.max(this.lastServerTs, Date.now());
+      const missed = since > 0
+        ? this.events.filter(e => e.timestamp > since && (!excludeRole || e.senderRole !== excludeRole))
+        : [];
+      return jsonResponse({ success: true, serverNow, count: missed.length, events: missed, connectedClients: this.state.getWebSockets().length });
     }
 
     return jsonResponse({ success: true, connectedClients: this.state.getWebSockets().length });

@@ -87,10 +87,13 @@ class SocketManager {
         break;
 
       case 'VOICE_CALL_REQUEST':
+      case 'VOICE_CALL_OFFER':
       case 'VOICE_CALL_ACCEPTED':
+      case 'VOICE_CALL_QUICK_REPLY':
       case 'VOICE_CALL_ICE_CANDIDATE':
       case 'VOICE_CALL_ICE_BATCH':
       case 'VOICE_CALL_ICE_RESTART':
+      case 'VOICE_CALL_ICE_RESTART_ANSWER':
       case 'VOICE_CALL_REJECTED':
       case 'VOICE_CALL_ENDED':
         for (const clientWs of this.wss.clients) {

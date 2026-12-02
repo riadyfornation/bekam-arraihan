@@ -166,7 +166,10 @@ const checks = [
   { name: 'Therapist VoIP Stats Monitor & Catch-Up Sync', file: thHtml, regex: /catchUpPartnerMissedCloudEvents[\s\S]*?startPartnerVoipStatsMonitor/ },
   { name: 'Cloudflare Worker RealtimeHub Durable Object & ICE Endpoint', file: workerJs, regex: /export class RealtimeHub[\s\S]*?\/api\/realtime\/[\s\S]*?\/api\/voip\/ice-servers[\s\S]*?env\.ASSETS\.fetch/ },
   { name: 'Customer Incoming Call Quick Reply Menu & Handler', file: custHtml, regex: /id="callQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendVoipQuickReply\(/ },
-  { name: 'Therapist Incoming Call Quick Reply Menu & Handler', file: thHtml, regex: /id="partnerCallQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendPartnerVoipQuickReply\(/ }
+  { name: 'Therapist Incoming Call Quick Reply Menu & Handler', file: thHtml, regex: /id="partnerCallQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendPartnerVoipQuickReply\(/ },
+  { name: 'Customer Instant Ring Before Mic/ICE + Silent Ghost Cancel Guard + track.onunmute', file: custHtml, regex: /endedVoipCallIds\.has[\s\S]*?VOICE_CALL_OFFER[\s\S]*?track\.onunmute[\s\S]*?completeCustomerAnswerHandshake/ },
+  { name: 'Therapist Instant Ring Before Mic/ICE + Silent Ghost Cancel Guard + track.onunmute', file: thHtml, regex: /endedPartnerVoipCallIds\.has[\s\S]*?VOICE_CALL_OFFER[\s\S]*?track\.onunmute[\s\S]*?completePartnerAnswerHandshake/ },
+  { name: 'Worker RealtimeHub Uses Monotonic Server Timestamp', file: workerJs, regex: /lastServerTs[\s\S]*?serverNow/ }
 ];
 
 let failed = 0;
