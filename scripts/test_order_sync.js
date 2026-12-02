@@ -7,6 +7,9 @@ console.log('Testing Bekam Arraihan Realtime Order Sync Logic...');
 // Read customer.html and therapist.html to ensure all critical keys, functions, and handlers exist
 const custHtml = fs.readFileSync(path.join(__dirname, '../public/customer.html'), 'utf-8');
 const thHtml = fs.readFileSync(path.join(__dirname, '../public/therapist.html'), 'utf-8');
+const schemaSql = fs.readFileSync(path.join(__dirname, '../supabase_schema.sql'), 'utf-8');
+const rlsFixSql = fs.readFileSync(path.join(__dirname, '../supabase_rls_security_fix.sql'), 'utf-8');
+const gitignoreTxt = fs.readFileSync(path.join(__dirname, '../.gitignore'), 'utf-8');
 
 const checks = [
   { name: 'Customer shared storage key', file: custHtml, regex: /bekam_shared_active_order/ },
@@ -136,7 +139,15 @@ const checks = [
   { name: 'Customer Timer Starts ONLY Upon VOICE_CALL_ACCEPTED or Acceptance', file: custHtml, regex: /event === 'VOICE_CALL_ACCEPTED'[\s\S]*?startCallDurationTimer\(\)/ },
   { name: 'Therapist Timer Starts ONLY Upon VOICE_CALL_ACCEPTED or Acceptance', file: thHtml, regex: /event === 'VOICE_CALL_ACCEPTED'[\s\S]*?startPartnerCallTimer\(\)/ },
   { name: 'Customer Fake 4-Second Auto-Connect Timeout Removed', file: custHtml, regex: /^(?!.*(isVoipCallingOut && statusText\.innerText\.includes\('Menghubungkan'\))).*$/s },
-  { name: 'Therapist Fake 4-Second Auto-Connect Timeout Removed', file: thHtml, regex: /^(?!.*(isPartnerCallingOut && statusText\.innerText\.includes\('Memanggil'\))).*$/s }
+  { name: 'Therapist Fake 4-Second Auto-Connect Timeout Removed', file: thHtml, regex: /^(?!.*(isPartnerCallingOut && statusText\.innerText\.includes\('Memanggil'\))).*$/s },
+
+  // Credential Hygiene & Supabase RLS Security Hardening
+  { name: 'Zero Hardcoded Supabase URL/Key in Customer HTML', file: custHtml, regex: /^(?!.*(wxqowcjrnkcbfvioknxn|sb_publishable_|SUPABASE_URL\s*=|SUPABASE_ANON\s*=)).*$/s },
+  { name: 'Zero Hardcoded Supabase URL/Key in Therapist HTML', file: thHtml, regex: /^(?!.*(wxqowcjrnkcbfvioknxn|sb_publishable_|SUPABASE_URL\s*=|SUPABASE_ANON\s*=)).*$/s },
+  { name: 'Gitignore Excludes .env, firebase-adminsdk, and google-services.json', file: gitignoreTxt, regex: /google-services\.json[\s\S]*?firebase-adminsdk/ },
+  { name: 'Supabase Schema Enables RLS on Profiles & PII Tables', file: schemaSql, regex: /ALTER TABLE public\.profiles ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.booking_items ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.booking_bids ENABLE ROW LEVEL SECURITY/ },
+  { name: 'Supabase Schema Enables RLS on Master & Catalog Tables', file: schemaSql, regex: /ALTER TABLE public\.provinces ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.cities ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.districts ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.sub_services ENABLE ROW LEVEL SECURITY/ },
+  { name: 'Supabase RLS Fix Script Protects All Application Tables & Sets SECURITY DEFINER', file: rlsFixSql, regex: /ALTER TABLE IF EXISTS public\.profiles ENABLE ROW LEVEL SECURITY[\s\S]*?SECURITY DEFINER/ }
 ];
 
 let failed = 0;

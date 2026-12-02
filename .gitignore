@@ -4,8 +4,17 @@ npm-debug.log*
 
 # Environment & Secrets
 .env
+.env.*
+!.env.example
 *.pem
 *.key
+*.secret
+*.json.secret
+google-services.json
+GoogleService-Info.plist
+firebase-adminsdk*.json
+backend/firebase-adminsdk.json
+supabase/.temp/
 
 # Large raw APK binaries (kept locally)
 *.xapk
@@ -15,6 +24,3 @@ extracted_assets/audio/*.ogg
 # OS Files
 Thumbs.db
 .DS_Store
-
-backend/firebase-adminsdk.json
-*.json.secret

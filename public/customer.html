@@ -18,8 +18,6 @@
   <!-- Leaflet Map CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Supabase Client JS (CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
@@ -2002,11 +2000,6 @@
     let therapistMarker = null;
     let searchDebounceTimer = null;
 
-    // Supabase Live Client (Singapore instance)
-    const SUPABASE_URL = 'https://wxqowcjrnkcbfvioknxn.supabase.co';
-    const SUPABASE_ANON = 'sb_publishable_ZjGF9BuHQkwz7SHU87nSLw__yeir';
-    let supabaseClient = null;
-
     document.addEventListener('DOMContentLoaded', () => {
       // 0. Muat profil pasien, biodata, avatar, alamat, dan saldo dari localStorage (tidak hilang saat refresh)
       loadPatientProfileFromStorage();
@@ -2023,12 +2016,7 @@
       // 2. Render data default seketika agar tidak pernah kosong
       renderServicesGrid();
 
-      // 3. Inisialisasi Supabase client jika CDN tersedia
-      if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-      }
-
-      // 4. Coba ambil data live (dari backend lokal atau Supabase)
+      // 3. Coba ambil data live dari server-side API (/api/services & /api/therapists)
       fetchInitialData();
       connectWebSocket();
 
@@ -2103,16 +2091,7 @@
           updateTherapistsDistances();
         }
       } catch (err) {
-        if (supabaseClient) {
-          try {
-            const { data: dbServices } = await supabaseClient.from('services').select('*').eq('is_active', true);
-            if (dbServices && dbServices.length > 0) {
-              console.log('[Supabase Live Services Loaded]', dbServices.length);
-            }
-          } catch (e) {
-            console.log('Using robust embedded dataset.');
-          }
-        }
+        console.log('Using robust embedded dataset.');
       }
     }
 
