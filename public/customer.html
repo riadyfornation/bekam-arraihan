@@ -1367,7 +1367,7 @@
         <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="callStatusSubtext">Menghubungkan ke terapis via VoIP Internet...</p>
       </div>
 
-      <div class="text-2xl font-mono font-bold text-slate-200" id="callDurationTimer">--:--</div>
+      <div class="text-2xl font-mono font-bold text-slate-200 hidden" id="callDurationTimer">--:--</div>
 
       <!-- Real Remote WebRTC Audio Stream Playback Element (sr-only agar iOS/Chrome tidak suspend audio) -->
       <audio id="voipRemoteAudio" autoplay playsinline class="sr-only"></audio>
@@ -1377,27 +1377,29 @@
         <i class="fa-solid fa-volume-high mr-1.5"></i>Ketuk untuk Aktifkan Suara Terapis
       </button>
 
-      <!-- Real-Time Voice Waveform Spectrum Visualizer -->
-      <div class="space-y-1.5">
+      <!-- Real-Time Voice Waveform Spectrum Visualizer (Disembunyikan sebelum panggilan diangkat) -->
+      <div id="voipVisualizerContainer" class="space-y-1.5 hidden">
         <canvas id="voipVisualizerCanvas" width="300" height="50" class="w-full max-w-[280px] h-12 mx-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-inner"></canvas>
         <div class="flex items-center justify-center space-x-2 text-[10px] text-slate-400">
           <span id="voipAudioQualityDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="voipAudioQualityBadge">Menyiapkan Saluran Audio HD (WebRTC TURN/STUN)</span>
+          <span id="voipAudioQualityBadge">Menyiapkan Saluran Audio HD</span>
         </div>
       </div>
     </div>
 
-    <!-- Controls -->
+    <!-- Controls (Saat memanggil hanya tombol Tutup; Mute & Speaker tampil setelah diangkat) -->
     <div class="space-y-6">
-      <div class="flex justify-center space-x-6">
-        <button onclick="toggleCallMute(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
-          <i class="fa-solid fa-microphone-slash"></i>
-          <span class="text-[9px] mt-0.5">Mute</span>
-        </button>
-        <button onclick="toggleCallSpeaker(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
-          <i class="fa-solid fa-volume-high"></i>
-          <span class="text-[9px] mt-0.5">Speaker</span>
-        </button>
+      <div class="flex justify-center items-center space-x-6">
+        <div id="voipActiveControls" class="flex items-center space-x-6 hidden">
+          <button onclick="toggleCallMute(this)" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
+            <i class="fa-solid fa-microphone"></i>
+            <span class="text-[9px] mt-0.5">Mikrofon</span>
+          </button>
+          <button onclick="toggleCallSpeaker(this)" class="w-14 h-14 rounded-full bg-emerald-600 text-white flex flex-col items-center justify-center text-sm shadow-lg transition">
+            <i class="fa-solid fa-volume-high"></i>
+            <span class="text-[9px] mt-0.5">Speaker</span>
+          </button>
+        </div>
         <button onclick="endVoiceCall()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 text-white flex flex-col items-center justify-center text-base shadow-xl shadow-red-600/40 transition transform active:scale-90">
           <i class="fa-solid fa-phone-slash"></i>
           <span class="text-[9px] mt-0.5">Tutup</span>
@@ -2899,11 +2901,21 @@
 
       // Cloud Pub/Sub relay (Instant cross-device & cross-cellular sync via ntfy.sh)
       try {
-        fetch('https://ntfy.sh/bekam_arraihan_cloud_dispatch', {
+        const bodyStr = JSON.stringify({ event, payload, timestamp: Date.now(), senderRole: 'customer' });
+        const postCloud = () => fetch('https://ntfy.sh/bekam_arraihan_cloud_dispatch', {
           method: 'POST',
           headers: { 'Title': 'Bekam Dispatch Event', 'Priority': 'high' },
-          body: JSON.stringify({ event, payload, timestamp: Date.now(), senderRole: 'customer' })
-        }).catch(() => {});
+          body: bodyStr
+        });
+        postCloud().then((res) => {
+          if (!res.ok && String(event).startsWith('VOICE_CALL_')) {
+            setTimeout(() => { postCloud().catch(() => {}); }, 350);
+          }
+        }).catch(() => {
+          if (String(event).startsWith('VOICE_CALL_')) {
+            setTimeout(() => { postCloud().catch(() => {}); }, 350);
+          }
+        });
       } catch (e) {}
 
       // Edge API sync (Cloudflare Pages Functions)
@@ -2926,11 +2938,19 @@
           try { cloudEventSource.close(); } catch (e) {}
         }
         cloudEventSource = new EventSource('https://ntfy.sh/bekam_arraihan_cloud_dispatch/sse');
-        cloudEventSource.onmessage = (e) => {
+        cloudEventSource.onmessage = async (e) => {
           try {
             const raw = JSON.parse(e.data);
             let msgObj = null;
-            if (raw.message) {
+            if (raw.attachment && raw.attachment.url) {
+              // Handle payload > 4KB that ntfy automatically promoted to attachment file
+              try {
+                const attRes = await fetch(raw.attachment.url);
+                if (attRes.ok) {
+                  msgObj = await attRes.json();
+                }
+              } catch (_) {}
+            } else if (raw.message) {
               try { msgObj = JSON.parse(raw.message); } catch (err) { msgObj = raw; }
             } else if (raw.event) {
               msgObj = raw;
@@ -3174,8 +3194,10 @@
             }).catch(err => console.warn('[Caller WebRTC setRemoteDescription Error]', err));
           }
 
-          // WAKTU BARU BERJALAN SAAT PANGGILAN DIANGKAT!
+          // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT PANGGILAN DIANGKAT!
+          showCustomerActiveCallUI();
           startCallDurationTimer();
+          startCustomerVoipStatsMonitor();
         }
       } else if (event === 'VOICE_CALL_ICE_CANDIDATE') {
         if (payload && payload.senderRole !== 'customer' && payload.candidate && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
@@ -4394,18 +4416,9 @@
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' },
-        {
-          urls: [
-            'turn:openrelay.metered.ca:80',
-            'turn:openrelay.metered.ca:80?transport=tcp',
-            'turn:openrelay.metered.ca:443',
-            'turns:openrelay.metered.ca:443?transport=tcp'
-          ],
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
+        { urls: 'stun:stun.stunprotocol.org:3478' }
       ],
-      iceCandidatePoolSize: 10
+      iceCandidatePoolSize: 6
     };
 
     let voipPeerConnection = null;
@@ -4414,6 +4427,7 @@
     let voipAnalyser = null;
     let voipAnimFrameId = null;
     let voipCallWaitTimeout = null;
+    let voipStatsInterval = null;
     let voipQueuedIceCandidates = [];
     let voipOutgoingIceBuffer = [];
     let voipIceFlushTimer = null;
@@ -4422,6 +4436,58 @@
     let cachedIncomingOffer = null;
     let cachedCallOrderId = null;
     let activeCallId = null;
+
+    function hideCustomerPreAnswerUI() {
+      const timerEl = document.getElementById('callDurationTimer');
+      const vizEl = document.getElementById('voipVisualizerContainer');
+      const ctrlEl = document.getElementById('voipActiveControls');
+      if (timerEl) timerEl.classList.add('hidden');
+      if (vizEl) vizEl.classList.add('hidden');
+      if (ctrlEl) ctrlEl.classList.add('hidden');
+    }
+
+    function showCustomerActiveCallUI() {
+      const timerEl = document.getElementById('callDurationTimer');
+      const vizEl = document.getElementById('voipVisualizerContainer');
+      const ctrlEl = document.getElementById('voipActiveControls');
+      if (timerEl) timerEl.classList.remove('hidden');
+      if (vizEl) vizEl.classList.remove('hidden');
+      if (ctrlEl) ctrlEl.classList.remove('hidden');
+    }
+
+    function startCustomerVoipStatsMonitor() {
+      clearInterval(voipStatsInterval);
+      voipStatsInterval = setInterval(async () => {
+        const remoteAudio = document.getElementById('voipRemoteAudio');
+        if (remoteAudio && remoteAudio.srcObject && remoteAudio.paused) {
+          remoteAudio.muted = false;
+          remoteAudio.volume = isCallSpeaker ? 1.0 : 0.45;
+          remoteAudio.play().catch(() => {
+            const unlockBtn = document.getElementById('btnCustomerUnlockRemoteAudio');
+            if (unlockBtn) unlockBtn.classList.remove('hidden');
+          });
+        }
+        if (!voipPeerConnection) return;
+        try {
+          const stats = await voipPeerConnection.getStats();
+          let rxBytes = 0;
+          let txBytes = 0;
+          stats.forEach((report) => {
+            if (report.type === 'inbound-rtp' && report.kind === 'audio') {
+              rxBytes += report.bytesReceived || 0;
+            } else if (report.type === 'outbound-rtp' && report.kind === 'audio') {
+              txBytes += report.bytesSent || 0;
+            }
+          });
+          if (rxBytes > 0 && txBytes > 0) {
+            const badge = document.getElementById('voipAudioQualityBadge');
+            const dot = document.getElementById('voipAudioQualityDot');
+            if (badge) badge.innerText = 'Suara 2 Arah Aktif • VoIP Audio HD';
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          }
+        } catch (_) {}
+      }, 800);
+    }
 
     async function getCustomerVoipIceConfig() {
       try {
@@ -4540,6 +4606,10 @@
       if (voipCallWaitTimeout) {
         clearTimeout(voipCallWaitTimeout);
         voipCallWaitTimeout = null;
+      }
+      if (voipStatsInterval) {
+        clearInterval(voipStatsInterval);
+        voipStatsInterval = null;
       }
       if (voipIceFlushTimer) {
         clearTimeout(voipIceFlushTimer);
@@ -4768,9 +4838,10 @@
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
 
-      // Status Sedang Memanggil dan waktu BELUM jalan (--:--)
+      // Status Sedang Memanggil (Waktu, Mute, Speaker, & Animasi Suara disembunyikan sebelum diangkat)
       isCallMuted = false;
       voipRemoteAnswerApplied = false;
+      hideCustomerPreAnswerUI();
       clearInterval(callDurationInterval);
       callDurationSeconds = 0;
       timerText.innerText = '--:--';
@@ -4792,15 +4863,16 @@
         acquireRealMicrophone(),
         getCustomerVoipIceConfig()
       ]);
+      if (!isVoipCallingOut || activeCallId !== callId) return;
 
-      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer (tunggu ICE gathering agar kandidat langsung tertanam di SDP)
+      // Inisialisasi WebRTC RTCPeerConnection & SDP Offer (tunggu max 700ms ICE gathering agar paket tetap ringkas)
       let sdpOffer = null;
       const pc = createVoipPeerConnection('customer', orderId, rtcConfig, callId, false);
       if (pc) {
         try {
           const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: false });
           await pc.setLocalDescription(offer);
-          await waitForVoipIceGathering(pc, 1400);
+          await waitForVoipIceGathering(pc, 700);
           sdpOffer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
             type: pc.localDescription.type,
             sdp: pc.localDescription.sdp
@@ -4809,13 +4881,17 @@
           console.warn('[Customer WebRTC createOffer Error]', e);
         }
       }
+      if (!isVoipCallingOut || activeCallId !== callId) return;
+
+      const rawCustAvatar = patientProfileData.avatar || '';
+      const safeCustAvatar = rawCustAvatar.startsWith('data:') ? '' : rawCustAvatar;
 
       broadcastOrderEvent('VOICE_CALL_REQUEST', {
         orderId,
         callId,
         callerRole: 'customer',
         callerName: (patientProfileData.name || 'Pasien') + ' (Pasien)',
-        callerAvatar: patientProfileData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
+        callerAvatar: safeCustAvatar,
         calleeRole: 'therapist',
         sdpOffer
       });
@@ -4875,13 +4951,14 @@
       if (badge) badge.innerText = 'Menghubungkan jalur suara 2 arah...';
       modal.classList.remove('hidden');
 
-      // WAKTU BARU MULAI BERJALAN SAAT SUDAH DIANGKAT
+      // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT SUDAH DIANGKAT
+      showCustomerActiveCallUI();
       startCallDurationTimer();
+      startCustomerVoipStatsMonitor();
 
       const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
       const callId = activeCallId || ('call_' + Date.now());
       const incomingOfferSnapshot = cachedIncomingOffer;
-      const queuedIceSnapshot = [...voipQueuedIceCandidates];
 
       // Ambil mikrofon asli + ICE STUN/TURN config
       const [_, rtcConfig] = await Promise.all([
@@ -4889,21 +4966,21 @@
         getCustomerVoipIceConfig()
       ]);
 
-      // WebRTC Answer: pertahankan pending incoming state hingga setRemoteDescription selesai!
+      // WebRTC Answer: pertahankan pending incoming state hingga setRemoteDescription & drain queue selesai!
       let sdpAnswer = null;
       const pc = createVoipPeerConnection('customer', orderId, rtcConfig, callId, true);
       if (pc && incomingOfferSnapshot) {
         try {
           await pc.setRemoteDescription(new RTCSessionDescription(incomingOfferSnapshot));
-          for (const cand of queuedIceSnapshot) {
+          while (voipQueuedIceCandidates.length > 0) {
+            const cand = voipQueuedIceCandidates.shift();
             await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
           }
-          voipQueuedIceCandidates = [];
           cachedIncomingOffer = null;
 
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
-          await waitForVoipIceGathering(pc, 1400);
+          await waitForVoipIceGathering(pc, 700);
           sdpAnswer = pc.localDescription.toJSON ? pc.localDescription.toJSON() : {
             type: pc.localDescription.type,
             sdp: pc.localDescription.sdp
@@ -4967,6 +5044,10 @@
       if (voipCallWaitTimeout) {
         clearTimeout(voipCallWaitTimeout);
         voipCallWaitTimeout = null;
+      }
+      if (voipStatsInterval) {
+        clearInterval(voipStatsInterval);
+        voipStatsInterval = null;
       }
       const callId = activeCallId;
       cleanupVoipPeerConnection();

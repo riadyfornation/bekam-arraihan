@@ -5,26 +5,13 @@ const DEFAULT_STUN_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
   { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' }
-];
-
-// Public OpenRelay fallback so cross-cellular / symmetric NAT works out-of-the-box
-const FALLBACK_TURN_SERVERS = [
-  {
-    urls: [
-      'turn:openrelay.metered.ca:80',
-      'turn:openrelay.metered.ca:80?transport=tcp',
-      'turn:openrelay.metered.ca:443',
-      'turns:openrelay.metered.ca:443?transport=tcp'
-    ],
-    username: 'openrelayproject',
-    credential: 'openrelayproject'
-  }
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:stun.stunprotocol.org:3478' }
 ];
 
 export async function onRequestGet({ env }) {
   const iceServers = [...DEFAULT_STUN_SERVERS];
-  let provider = 'stun+openrelay';
+  let provider = 'stun';
 
   // Option 1: Cloudflare Realtime Calls TURN (ephemeral credentials via server secret)
   if (env?.CLOUDFLARE_TURN_TOKEN_ID && env?.CLOUDFLARE_TURN_API_TOKEN) {
@@ -51,19 +38,30 @@ export async function onRequestGet({ env }) {
     } catch (_) {}
   }
 
-  // Option 2: Custom Enterprise TURN configured in Cloudflare Secrets
-  if (provider === 'stun+openrelay' && env?.TURN_URLS && env?.TURN_USERNAME && env?.TURN_CREDENTIAL) {
+  // Option 2: Metered TURN dynamic REST API
+  if (provider === 'stun' && env?.METERED_DOMAIN && env?.METERED_API_KEY) {
+    try {
+      const mResp = await fetch(
+        `https://${env.METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${encodeURIComponent(env.METERED_API_KEY)}`
+      );
+      if (mResp.ok) {
+        const mServers = await mResp.json();
+        if (Array.isArray(mServers) && mServers.length > 0) {
+          iceServers.push(...mServers);
+          provider = 'metered-turn';
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Option 3: Custom Enterprise TURN configured in Cloudflare Secrets
+  if (provider === 'stun' && env?.TURN_URLS && env?.TURN_USERNAME && env?.TURN_CREDENTIAL) {
     iceServers.push({
       urls: env.TURN_URLS.split(',').map(u => u.trim()).filter(Boolean),
       username: env.TURN_USERNAME,
       credential: env.TURN_CREDENTIAL
     });
     provider = 'custom-turn';
-  }
-
-  // Option 3: Fallback OpenRelay TURN
-  if (provider === 'stun+openrelay') {
-    iceServers.push(...FALLBACK_TURN_SERVERS);
   }
 
   return new Response(JSON.stringify({

@@ -10,6 +10,7 @@ const thHtml = fs.readFileSync(path.join(__dirname, '../public/therapist.html'),
 const schemaSql = fs.readFileSync(path.join(__dirname, '../supabase_schema.sql'), 'utf-8');
 const rlsFixSql = fs.readFileSync(path.join(__dirname, '../supabase_rls_security_fix.sql'), 'utf-8');
 const gitignoreTxt = fs.readFileSync(path.join(__dirname, '../.gitignore'), 'utf-8');
+const workerJs = fs.readFileSync(path.join(__dirname, '../worker.js'), 'utf-8');
 
 const checks = [
   { name: 'Customer shared storage key', file: custHtml, regex: /bekam_shared_active_order/ },
@@ -149,16 +150,21 @@ const checks = [
   { name: 'Supabase Schema Enables RLS on Master & Catalog Tables', file: schemaSql, regex: /ALTER TABLE public\.provinces ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.cities ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.districts ENABLE ROW LEVEL SECURITY[\s\S]*?ALTER TABLE public\.sub_services ENABLE ROW LEVEL SECURITY/ },
   { name: 'Supabase RLS Fix Script Protects All Application Tables & Sets SECURITY DEFINER', file: rlsFixSql, regex: /ALTER TABLE IF EXISTS public\.profiles ENABLE ROW LEVEL SECURITY[\s\S]*?SECURITY DEFINER/ },
 
-  // Enterprise Full-Duplex VoIP (TURN Relay, ICE Gathering/Batching, Mobile Audio Unlock, Speaker Control)
-  { name: 'Customer VoIP Includes TURN Relay Config & Dynamic /api/voip/ice-servers', file: custHtml, regex: /openrelay\.metered\.ca[\s\S]*?\/api\/voip\/ice-servers/ },
-  { name: 'Therapist VoIP Includes TURN Relay Config & Dynamic /api/voip/ice-servers', file: thHtml, regex: /openrelay\.metered\.ca[\s\S]*?\/api\/voip\/ice-servers/ },
+  // Enterprise Full-Duplex VoIP (Worker ICE/TURN, Attachment Signaling, Pre-Answer Hidden UI, Stats Monitor)
+  { name: 'Customer VoIP Uses Fast STUN & Dynamic /api/voip/ice-servers', file: custHtml, regex: /stun\.cloudflare\.com[\s\S]*?\/api\/voip\/ice-servers/ },
+  { name: 'Therapist VoIP Uses Fast STUN & Dynamic /api/voip/ice-servers', file: thHtml, regex: /stun\.cloudflare\.com[\s\S]*?\/api\/voip\/ice-servers/ },
   { name: 'Customer Preserves cachedIncomingOffer During PeerConnection Creation', file: custHtml, regex: /const keepPendingIncoming = Boolean\(options\.keepPendingIncoming\)[\s\S]*?createVoipPeerConnection\([^)]*,\s*true\)/ },
   { name: 'Therapist Preserves partnerCachedIncomingOffer During PeerConnection Creation', file: thHtml, regex: /const keepPendingIncoming = Boolean\(options\.keepPendingIncoming\)[\s\S]*?createPartnerPeerConnection\([^)]*,\s*true\)/ },
   { name: 'Customer Synchronous Mobile Audio Unlock & Fallback Tap-to-Unmute', file: custHtml, regex: /function primeCustomerRemoteAudio\(\)[\s\S]*?btnCustomerUnlockRemoteAudio/ },
   { name: 'Therapist Synchronous Mobile Audio Unlock & Fallback Tap-to-Unmute', file: thHtml, regex: /function primePartnerRemoteAudio\(\)[\s\S]*?btnPartnerUnlockRemoteAudio/ },
   { name: 'Customer Complete ICE Gathering & Batched Trickle ICE + Auto ICE Restart', file: custHtml, regex: /waitForVoipIceGathering[\s\S]*?VOICE_CALL_ICE_BATCH[\s\S]*?VOICE_CALL_ICE_RESTART/ },
   { name: 'Therapist Complete ICE Gathering & Batched Trickle ICE + Auto ICE Restart', file: thHtml, regex: /waitForPartnerIceGathering[\s\S]*?VOICE_CALL_ICE_BATCH[\s\S]*?VOICE_CALL_ICE_RESTART/ },
-  { name: 'Therapist Speaker Toggle & Clean Duration Log Reference', file: thHtml, regex: /function togglePartnerCallSpeaker\(btn\)[\s\S]*?duration:\s*finalDuration/ }
+  { name: 'Therapist Speaker Toggle & Clean Duration Log Reference', file: thHtml, regex: /function togglePartnerCallSpeaker\(btn\)[\s\S]*?duration:\s*finalDuration/ },
+  { name: 'Customer Pre-Answer Hides Timer, Waveform & Active Controls Until Answered', file: custHtml, regex: /hidden" id="callDurationTimer"[\s\S]*?id="voipVisualizerContainer"[^>]*hidden[\s\S]*?id="voipActiveControls"[^>]*hidden[\s\S]*?showCustomerActiveCallUI\(\)/ },
+  { name: 'Therapist Pre-Answer Hides Timer, Waveform & Active Controls Until Answered', file: thHtml, regex: /hidden" id="partnerCallDuration"[\s\S]*?id="partnerVoipVisualizerContainer"[^>]*hidden[\s\S]*?id="partnerVoipActiveControls"[^>]*hidden[\s\S]*?showPartnerActiveCallUI\(\)/ },
+  { name: 'Customer Supports ntfy >4KB Attachment Signaling Payloads & Stats Monitor', file: custHtml, regex: /raw\.attachment && raw\.attachment\.url[\s\S]*?startCustomerVoipStatsMonitor/ },
+  { name: 'Therapist Supports ntfy >4KB Attachment Signaling Payloads & Stats Monitor', file: thHtml, regex: /raw\.attachment && raw\.attachment\.url[\s\S]*?startPartnerVoipStatsMonitor/ },
+  { name: 'Cloudflare Worker Serves /api/voip/ice-servers & Static Assets', file: workerJs, regex: /\/api\/voip\/ice-servers[\s\S]*?env\.ASSETS\.fetch/ }
 ];
 
 let failed = 0;
