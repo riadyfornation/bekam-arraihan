@@ -33,11 +33,11 @@ const checks = [
   { name: 'Therapist chat sync', file: thHtml, regex: /saveChatMessageToStorage\(/ },
   
   // Realtime Cloud Dispatch & Real GPS Location Verification
-  { name: 'Customer Cloud SSE Listener (initCloudRealtime)', file: custHtml, regex: /function initCloudRealtime\(\)/ },
-  { name: 'Customer Cloud ntfy Relay Broadcast', file: custHtml, regex: /https:\/\/ntfy\.sh\/bekam_arraihan_cloud_dispatch/ },
+  { name: 'Customer Cloud RealtimeHub WS Listener (initCloudRealtime)', file: custHtml, regex: /function initCloudRealtime\(\)[\s\S]*?\/api\/realtime\/ws\?role=customer/ },
+  { name: 'Customer Cloud RealtimeHub Publish Relay Broadcast', file: custHtml, regex: /\/api\/realtime\/publish/ },
   { name: 'Customer Real Patient GPS & Reverse Geocoding', file: custHtml, regex: /requestRealPatientGpsLocation/ },
-  { name: 'Therapist Cloud SSE Listener (initCloudRealtime)', file: thHtml, regex: /function initCloudRealtime\(\)/ },
-  { name: 'Therapist Cloud ntfy Relay Broadcast', file: thHtml, regex: /https:\/\/ntfy\.sh\/bekam_arraihan_cloud_dispatch/ },
+  { name: 'Therapist Cloud RealtimeHub WS Listener (initCloudRealtime)', file: thHtml, regex: /function initCloudRealtime\(\)[\s\S]*?\/api\/realtime\/ws\?role=therapist/ },
+  { name: 'Therapist Cloud RealtimeHub Publish Relay Broadcast', file: thHtml, regex: /\/api\/realtime\/publish/ },
   { name: 'Therapist Real GPS Detection', file: thHtml, regex: /requestRealTherapistGpsLocation/ },
   { name: 'Therapist Google Maps Navigation Route Link', file: thHtml, regex: /google\.com\/maps\/dir\/\?api=1/ },
   { name: 'Therapist Web Audio Alarm Ringtone Fallback', file: thHtml, regex: /playDriverDispatchAlarm/ },
@@ -162,9 +162,11 @@ const checks = [
   { name: 'Therapist Speaker Toggle & Clean Duration Log Reference', file: thHtml, regex: /function togglePartnerCallSpeaker\(btn\)[\s\S]*?duration:\s*finalDuration/ },
   { name: 'Customer Pre-Answer Hides Timer, Waveform & Active Controls Until Answered', file: custHtml, regex: /hidden" id="callDurationTimer"[\s\S]*?id="voipVisualizerContainer"[^>]*hidden[\s\S]*?id="voipActiveControls"[^>]*hidden[\s\S]*?showCustomerActiveCallUI\(\)/ },
   { name: 'Therapist Pre-Answer Hides Timer, Waveform & Active Controls Until Answered', file: thHtml, regex: /hidden" id="partnerCallDuration"[\s\S]*?id="partnerVoipVisualizerContainer"[^>]*hidden[\s\S]*?id="partnerVoipActiveControls"[^>]*hidden[\s\S]*?showPartnerActiveCallUI\(\)/ },
-  { name: 'Customer Supports ntfy >4KB Attachment Signaling Payloads & Stats Monitor', file: custHtml, regex: /raw\.attachment && raw\.attachment\.url[\s\S]*?startCustomerVoipStatsMonitor/ },
-  { name: 'Therapist Supports ntfy >4KB Attachment Signaling Payloads & Stats Monitor', file: thHtml, regex: /raw\.attachment && raw\.attachment\.url[\s\S]*?startPartnerVoipStatsMonitor/ },
-  { name: 'Cloudflare Worker Serves /api/voip/ice-servers & Static Assets', file: workerJs, regex: /\/api\/voip\/ice-servers[\s\S]*?env\.ASSETS\.fetch/ }
+  { name: 'Customer VoIP Stats Monitor & Catch-Up Sync', file: custHtml, regex: /catchUpMissedCloudEvents[\s\S]*?startCustomerVoipStatsMonitor/ },
+  { name: 'Therapist VoIP Stats Monitor & Catch-Up Sync', file: thHtml, regex: /catchUpPartnerMissedCloudEvents[\s\S]*?startPartnerVoipStatsMonitor/ },
+  { name: 'Cloudflare Worker RealtimeHub Durable Object & ICE Endpoint', file: workerJs, regex: /export class RealtimeHub[\s\S]*?\/api\/realtime\/[\s\S]*?\/api\/voip\/ice-servers[\s\S]*?env\.ASSETS\.fetch/ },
+  { name: 'Customer Incoming Call Quick Reply Menu & Handler', file: custHtml, regex: /id="callQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendVoipQuickReply\(/ },
+  { name: 'Therapist Incoming Call Quick Reply Menu & Handler', file: thHtml, regex: /id="partnerCallQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendPartnerVoipQuickReply\(/ }
 ];
 
 let failed = 0;

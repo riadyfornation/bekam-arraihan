@@ -1367,6 +1367,15 @@
         <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="callStatusSubtext">Menghubungkan ke terapis via VoIP Internet...</p>
       </div>
 
+      <!-- Banner Pesan Cepat saat lawan bicara tidak bisa mengangkat -->
+      <div id="callQuickReplyBanner" class="hidden max-w-xs mx-auto bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3.5 text-left space-y-1 shadow-lg">
+        <div class="flex items-center gap-1.5 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span>Pesan Cepat Terapis</span>
+        </div>
+        <p id="callQuickReplyText" class="text-xs font-semibold text-white leading-relaxed"></p>
+      </div>
+
       <div class="text-2xl font-mono font-bold text-slate-200 hidden" id="callDurationTimer">--:--</div>
 
       <!-- Real Remote WebRTC Audio Stream Playback Element (sr-only agar iOS/Chrome tidak suspend audio) -->
@@ -1432,6 +1441,31 @@
     </div>
 
     <div class="space-y-4">
+      <!-- Menu Pesan Cepat saat sedang tidak bisa mengangkat telepon -->
+      <div class="max-w-sm mx-auto bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-left space-y-2 shadow-xl">
+        <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+          <span class="flex items-center gap-1.5 text-emerald-400">
+            <i class="fa-solid fa-message"></i>
+            <span>Tolak & Kirim Pesan Cepat</span>
+          </span>
+          <button onclick="openChatFromIncomingVoip()" class="text-emerald-400 hover:text-emerald-300 underline font-semibold normal-case">Ketik Sendiri</button>
+        </div>
+        <div class="grid grid-cols-1 gap-1.5">
+          <button onclick="sendVoipQuickReply('Maaf, sedang tidak bisa mengangkat telepon, silakan chat saja')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
+            "Maaf, sedang tidak bisa mengangkat telepon, silakan chat saja"
+          </button>
+          <button onclick="sendVoipQuickReply('Tidak bisa angkat karena sedang di jalan / mengemudi')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
+            "Tidak bisa angkat karena sedang di jalan / mengemudi"
+          </button>
+          <button onclick="sendVoipQuickReply('Sebentar lagi saya siap, mohon tunggu di lokasi')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
+            "Sebentar lagi saya siap, mohon tunggu di lokasi"
+          </button>
+          <button onclick="sendVoipQuickReply('Tolong hubungi kembali 5 menit lagi')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
+            "Tolong hubungi kembali 5 menit lagi"
+          </button>
+        </div>
+      </div>
+
       <div class="flex justify-around items-center max-w-xs mx-auto">
         <button onclick="rejectIncomingVoipCall()" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-rose-600/40 transition transform active:scale-95">
           <i class="fa-solid fa-phone-slash"></i>
@@ -2880,10 +2914,31 @@
       } catch (e) {}
     }
 
+    const processedRealtimeEventIds = new Set();
+    let lastCloudEventTs = Date.now();
+    let cloudWs = null;
+    let cloudWsKeepaliveTimer = null;
+    let cloudPollTimer = null;
+    let cloudEventSource = null;
+
+    function rememberRealtimeEventId(eventId) {
+      if (!eventId) return true;
+      if (processedRealtimeEventIds.has(eventId)) return false;
+      processedRealtimeEventIds.add(eventId);
+      if (processedRealtimeEventIds.size > 250) {
+        const first = processedRealtimeEventIds.values().next().value;
+        processedRealtimeEventIds.delete(first);
+      }
+      return true;
+    }
+
     function broadcastOrderEvent(event, payload) {
+      const eventId = 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const envelope = { event, payload, eventId, timestamp: Date.now(), senderRole: 'customer' };
+
       if (sharedOrderChannel) {
         try {
-          sharedOrderChannel.postMessage({ event, payload, timestamp: Date.now() });
+          sharedOrderChannel.postMessage(envelope);
         } catch (e) {
           console.warn('BroadcastChannel post error:', e);
         }
@@ -2895,30 +2950,31 @@
 
       if (typeof ws !== 'undefined' && ws && ws.readyState === WebSocket.OPEN) {
         try {
-          ws.send(JSON.stringify({ event, payload }));
+          ws.send(JSON.stringify(envelope));
         } catch (e) {}
       }
 
-      // Cloud Pub/Sub relay (Instant cross-device & cross-cellular sync via ntfy.sh)
-      try {
-        const bodyStr = JSON.stringify({ event, payload, timestamp: Date.now(), senderRole: 'customer' });
-        const postCloud = () => fetch('https://ntfy.sh/bekam_arraihan_cloud_dispatch', {
-          method: 'POST',
-          headers: { 'Title': 'Bekam Dispatch Event', 'Priority': 'high' },
-          body: bodyStr
-        });
-        postCloud().then((res) => {
-          if (!res.ok && String(event).startsWith('VOICE_CALL_')) {
-            setTimeout(() => { postCloud().catch(() => {}); }, 350);
-          }
-        }).catch(() => {
-          if (String(event).startsWith('VOICE_CALL_')) {
-            setTimeout(() => { postCloud().catch(() => {}); }, 350);
-          }
-        });
-      } catch (e) {}
+      // Primary Global Cloud Transport: Cloudflare Durable Object WebSocket + HTTP Publish
+      let sentOverCloudWs = false;
+      if (cloudWs && cloudWs.readyState === WebSocket.OPEN) {
+        try {
+          cloudWs.send(JSON.stringify(envelope));
+          sentOverCloudWs = true;
+        } catch (_) {}
+      }
 
-      // Edge API sync (Cloudflare Pages Functions)
+      const isHighPrioritySignal = String(event).startsWith('VOICE_CALL_') || event === 'CHAT_MESSAGE' || event === 'NEW_ORDER_DISPATCH' || event === 'ORDER_CANCELLED';
+      if (!sentOverCloudWs || isHighPrioritySignal) {
+        try {
+          fetch('/api/realtime/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(envelope)
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      // Edge API sync (Cloudflare Worker / Pages Functions)
       if (event === 'NEW_ORDER_DISPATCH' || event === 'ORDER_ASSIGNED_AUTO') {
         try {
           fetch('/api/bookings', {
@@ -2930,44 +2986,80 @@
       }
     }
 
-    let cloudEventSource = null;
-    function initCloudRealtime() {
-      if (typeof EventSource === 'undefined') return;
+    async function catchUpMissedCloudEvents() {
       try {
-        if (cloudEventSource) {
-          try { cloudEventSource.close(); } catch (e) {}
-        }
-        cloudEventSource = new EventSource('https://ntfy.sh/bekam_arraihan_cloud_dispatch/sse');
-        cloudEventSource.onmessage = async (e) => {
-          try {
-            const raw = JSON.parse(e.data);
-            let msgObj = null;
-            if (raw.attachment && raw.attachment.url) {
-              // Handle payload > 4KB that ntfy automatically promoted to attachment file
-              try {
-                const attRes = await fetch(raw.attachment.url);
-                if (attRes.ok) {
-                  msgObj = await attRes.json();
-                }
-              } catch (_) {}
-            } else if (raw.message) {
-              try { msgObj = JSON.parse(raw.message); } catch (err) { msgObj = raw; }
-            } else if (raw.event) {
-              msgObj = raw;
-            }
-            if (msgObj && msgObj.event && msgObj.senderRole !== 'customer') {
-              console.log('[Cloud Realtime SSE received on Patient]', msgObj.event, msgObj.payload);
+        const res = await fetch('/api/realtime/events?since=' + lastCloudEventTs + '&excludeRole=customer');
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && Array.isArray(json.events)) {
+          for (const msgObj of json.events) {
+            if (msgObj.timestamp && msgObj.timestamp > lastCloudEventTs) lastCloudEventTs = msgObj.timestamp;
+            if (msgObj.event && msgObj.senderRole !== 'customer' && rememberRealtimeEventId(msgObj.eventId)) {
               handleRealtimeOrderEvent(msgObj.event, msgObj.payload);
             }
-          } catch (err) {
-            console.warn('[SSE Parse Error on Patient]', err);
           }
-        };
-        cloudEventSource.onerror = () => {
-          console.warn('[SSE Patient EventSource reconnecting...]');
-        };
-      } catch (e) {
-        console.warn('initCloudRealtime error:', e);
+        }
+      } catch (_) {}
+    }
+
+    function initCloudRealtime() {
+      // Connect persistent WebSocket to Cloudflare Durable Object RealtimeHub (Zero 429 limit)
+      if (window.location.host && !window.location.host.includes('localhost') && !window.location.host.includes('127.0.0.1')) {
+        try {
+          if (cloudWs && (cloudWs.readyState === WebSocket.OPEN || cloudWs.readyState === WebSocket.CONNECTING)) {
+            return;
+          }
+          const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+          cloudWs = new WebSocket(`${wsProto}//${window.location.host}/api/realtime/ws?role=customer`);
+          cloudWs.onopen = () => {
+            console.log('[Cloud RealtimeHub WS connected on Patient]');
+            clearInterval(cloudWsKeepaliveTimer);
+            cloudWsKeepaliveTimer = setInterval(() => {
+              if (cloudWs && cloudWs.readyState === WebSocket.OPEN) {
+                cloudWs.send(JSON.stringify({ event: 'PING' }));
+              }
+            }, 25000);
+            catchUpMissedCloudEvents();
+          };
+          cloudWs.onmessage = (e) => {
+            try {
+              const msgObj = JSON.parse(e.data);
+              if (!msgObj || msgObj.event === 'PONG') return;
+              if (msgObj.timestamp && msgObj.timestamp > lastCloudEventTs) lastCloudEventTs = msgObj.timestamp;
+              if (msgObj.event && msgObj.senderRole !== 'customer' && rememberRealtimeEventId(msgObj.eventId)) {
+                console.log('[Cloud RealtimeHub received on Patient]', msgObj.event);
+                handleRealtimeOrderEvent(msgObj.event, msgObj.payload);
+              }
+            } catch (err) {
+              console.warn('[CloudHub Parse Error on Patient]', err);
+            }
+          };
+          cloudWs.onclose = () => {
+            clearInterval(cloudWsKeepaliveTimer);
+            cloudWs = null;
+            setTimeout(initCloudRealtime, 2000);
+          };
+          cloudWs.onerror = () => {
+            try { cloudWs.close(); } catch (_) {}
+          };
+
+          // Safety fallback catch-up poll every 4s if WS is offline or browser woke from sleep
+          if (!cloudPollTimer) {
+            cloudPollTimer = setInterval(() => {
+              if (!cloudWs || cloudWs.readyState !== WebSocket.OPEN) {
+                catchUpMissedCloudEvents();
+              }
+            }, 4000);
+          }
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              if (!cloudWs || cloudWs.readyState !== WebSocket.OPEN) initCloudRealtime();
+              catchUpMissedCloudEvents();
+            }
+          });
+        } catch (e) {
+          console.warn('initCloudRealtime error:', e);
+        }
       }
     }
 
@@ -2991,8 +3083,8 @@
     function initRealtimeSync() {
       if (sharedOrderChannel) {
         sharedOrderChannel.onmessage = (msgEvent) => {
-          const { event, payload } = msgEvent.data || {};
-          if (event) handleRealtimeOrderEvent(event, payload);
+          const { event, payload, eventId } = msgEvent.data || {};
+          if (event && rememberRealtimeEventId(eventId)) handleRealtimeOrderEvent(event, payload);
         };
       }
 
@@ -3238,6 +3330,32 @@
       } else if (event === 'VOICE_CALL_ICE_RESTART_ANSWER') {
         if (payload && payload.senderRole !== 'customer' && payload.sdpAnswer && voipPeerConnection && (!payload.callId || !activeCallId || payload.callId === activeCallId)) {
           voipPeerConnection.setRemoteDescription(new RTCSessionDescription(payload.sdpAnswer)).catch(() => {});
+        }
+      } else if (event === 'VOICE_CALL_QUICK_REPLY') {
+        if (isVoipCallingOut && (!payload?.callId || !activeCallId || payload.callId === activeCallId)) {
+          if (voipCallWaitTimeout) {
+            clearTimeout(voipCallWaitTimeout);
+            voipCallWaitTimeout = null;
+          }
+          stopVoipSounds();
+          playCallEndedTone();
+          isVoipCallingOut = false;
+          clearInterval(callDurationInterval);
+          cleanupVoipPeerConnection();
+          const statusText = document.getElementById('callConnectionStatus');
+          const subtext = document.getElementById('callStatusSubtext');
+          const qrBanner = document.getElementById('callQuickReplyBanner');
+          const qrText = document.getElementById('callQuickReplyText');
+          if (statusText) statusText.innerText = 'Tidak Dapat Mengangkat Telepon';
+          if (subtext) subtext.innerText = 'Lawan bicara mengirimkan pesan cepat untuk Anda:';
+          if (qrBanner && qrText) {
+            qrText.innerText = payload?.quickMessage || 'Sedang tidak bisa mengangkat telepon.';
+            qrBanner.classList.remove('hidden');
+          }
+          showFloatingChatToast(payload?.senderName || 'Mitra Terapis', payload?.quickMessage || 'Tidak dapat mengangkat telepon.');
+          setTimeout(() => {
+            document.getElementById('voiceCallModal').classList.add('hidden');
+          }, 4200);
         }
       } else if (event === 'VOICE_CALL_REJECTED') {
         if (isVoipCallingOut && (!payload?.callId || !activeCallId || payload.callId === activeCallId)) {
@@ -4441,9 +4559,11 @@
       const timerEl = document.getElementById('callDurationTimer');
       const vizEl = document.getElementById('voipVisualizerContainer');
       const ctrlEl = document.getElementById('voipActiveControls');
+      const qrBanner = document.getElementById('callQuickReplyBanner');
       if (timerEl) timerEl.classList.add('hidden');
       if (vizEl) vizEl.classList.add('hidden');
       if (ctrlEl) ctrlEl.classList.add('hidden');
+      if (qrBanner) qrBanner.classList.add('hidden');
     }
 
     function showCustomerActiveCallUI() {
@@ -5033,6 +5153,54 @@
           timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
         });
       }
+    }
+
+    function sendVoipQuickReply(quickText) {
+      stopVoipSounds();
+      document.getElementById('incomingVoipCallModal').classList.add('hidden');
+      const orderId = cachedCallOrderId || (activeOrder ? activeOrder.id : 'ORD-DEFAULT');
+      const callId = activeCallId;
+      const senderName = (patientProfileData && patientProfileData.name) ? (patientProfileData.name + ' (Pasien)') : 'Pasien';
+      cleanupVoipPeerConnection();
+
+      // Simpan & kirim pesan cepat sebagai chat resmi agar langsung terbaca di chat
+      const msgObj = {
+        id: 'MSG-' + Date.now(),
+        orderId,
+        sender: 'customer',
+        senderName,
+        text: quickText,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+        status: 'sent'
+      };
+      if (typeof saveChatMessageToStorage === 'function') {
+        saveChatMessageToStorage(orderId, msgObj);
+      }
+      broadcastOrderEvent('CHAT_MESSAGE', msgObj);
+      broadcastOrderEvent('VOICE_CALL_QUICK_REPLY', {
+        orderId,
+        callId,
+        rejectedBy: 'customer',
+        senderName,
+        quickMessage: quickText
+      });
+
+      if (typeof saveCustomerCallLog === 'function') {
+        saveCustomerCallLog({
+          id: 'CALL-' + Date.now(),
+          contactName: (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Mitra Terapis',
+          contactRole: 'Mitra Terapis',
+          type: 'incoming',
+          status: 'Pesan Cepat: ' + quickText,
+          duration: '00:00',
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB'
+        });
+      }
+    }
+
+    function openChatFromIncomingVoip() {
+      rejectIncomingVoipCall();
+      if (typeof openChatModal === 'function') openChatModal();
     }
 
     function endVoiceCall() {

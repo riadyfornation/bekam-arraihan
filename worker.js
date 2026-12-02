@@ -1,5 +1,5 @@
 // Cloudflare Worker Entry Point (bekam-arraihan.riadyfornation.workers.dev)
-// Handles /api/* edge endpoints and delegates static PWA assets to env.ASSETS.
+// Handles /api/* edge endpoints + global WebSocket RealtimeHub Durable Object + static PWA assets.
 
 import servicesData from './backend/src/data/services.json' with { type: 'json' };
 import regionsData from './backend/src/data/regions.json' with { type: 'json' };
@@ -28,11 +28,120 @@ function jsonResponse(data, status = 200, cacheControl = 'no-store') {
   });
 }
 
+// ==============================================================================
+// DURABLE OBJECT: GLOBAL REALTIME WEBSOCKET & SIGNALING HUB (ZERO 429 QUOTA)
+// ==============================================================================
+export class RealtimeHub {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.events = [];
+  }
+
+  recordAndBroadcast(data, senderWs) {
+    const packet = {
+      event: data.event,
+      payload: data.payload || {},
+      senderRole: data.senderRole || 'unknown',
+      eventId: data.eventId || ('evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+      timestamp: data.timestamp || Date.now()
+    };
+
+    // Keep last 80 non-GPS or recent events in memory for quick reconnect catch-up
+    this.events.push(packet);
+    if (this.events.length > 80) {
+      this.events = this.events.slice(-80);
+    }
+
+    const serialized = JSON.stringify(packet);
+    let delivered = 0;
+    const sockets = this.state.getWebSockets();
+    for (const sock of sockets) {
+      if (sock === senderWs) continue;
+      try {
+        sock.send(serialized);
+        delivered++;
+      } catch (_) {
+        try { sock.close(1011, 'Send error'); } catch (__) {}
+      }
+    }
+    return { packet, delivered };
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type'
+        }
+      });
+    }
+
+    if (pathname.endsWith('/ws')) {
+      const upgradeHeader = request.headers.get('Upgrade');
+      if (!upgradeHeader || upgradeHeader.toLowerCase() !== 'websocket') {
+        return new Response('Expected Upgrade: websocket', { status: 426 });
+      }
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      const role = url.searchParams.get('role') || 'unknown';
+      this.state.acceptWebSocket(server);
+      try {
+        server.serializeAttachment({ role, connectedAt: Date.now() });
+      } catch (_) {}
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (pathname.endsWith('/publish') && request.method === 'POST') {
+      const body = await request.json().catch(() => null);
+      if (!body || !body.event) {
+        return jsonResponse({ success: false, error: 'Missing event field' }, 400);
+      }
+      const { packet, delivered } = this.recordAndBroadcast(body, null);
+      return jsonResponse({ success: true, eventId: packet.eventId, deliveredTo: delivered, timestamp: packet.timestamp });
+    }
+
+    if (pathname.endsWith('/events') && request.method === 'GET') {
+      const since = Number(url.searchParams.get('since') || 0);
+      const excludeRole = url.searchParams.get('excludeRole') || '';
+      const missed = this.events.filter(e => e.timestamp > since && (!excludeRole || e.senderRole !== excludeRole));
+      return jsonResponse({ success: true, count: missed.length, events: missed, connectedClients: this.state.getWebSockets().length });
+    }
+
+    return jsonResponse({ success: true, connectedClients: this.state.getWebSockets().length });
+  }
+
+  async webSocketMessage(ws, message) {
+    try {
+      const text = typeof message === 'string' ? message : new TextDecoder().decode(message);
+      const data = JSON.parse(text);
+      if (!data || !data.event) return;
+      if (data.event === 'PING') {
+        ws.send(JSON.stringify({ event: 'PONG', timestamp: Date.now() }));
+        return;
+      }
+      this.recordAndBroadcast(data, ws);
+    } catch (_) {}
+  }
+
+  async webSocketClose(ws) {
+    try { ws.close(); } catch (_) {}
+  }
+
+  async webSocketError(ws) {
+    try { ws.close(); } catch (_) {}
+  }
+}
+
 async function handleVoipIceServers(env) {
   const iceServers = [...DEFAULT_STUN_SERVERS];
   let provider = 'stun';
 
-  // Option 1: Cloudflare Realtime TURN (ephemeral TURN credentials via Worker Secret)
   if (env?.CLOUDFLARE_TURN_TOKEN_ID && env?.CLOUDFLARE_TURN_API_TOKEN) {
     try {
       const cfResp = await fetch(
@@ -57,7 +166,6 @@ async function handleVoipIceServers(env) {
     } catch (_) {}
   }
 
-  // Option 2: Metered TURN dynamic REST API (via Worker Secret METERED_DOMAIN + METERED_API_KEY)
   if (provider === 'stun' && env?.METERED_DOMAIN && env?.METERED_API_KEY) {
     try {
       const mResp = await fetch(
@@ -73,7 +181,6 @@ async function handleVoipIceServers(env) {
     } catch (_) {}
   }
 
-  // Option 3: Static Enterprise TURN credentials via Worker Secrets
   if (provider === 'stun' && env?.TURN_URLS && env?.TURN_USERNAME && env?.TURN_CREDENTIAL) {
     iceServers.push({
       urls: env.TURN_URLS.split(',').map(u => u.trim()).filter(Boolean),
@@ -129,12 +236,22 @@ export default {
       });
     }
 
+    // Route realtime WebSocket / publish / poll requests to global Durable Object hub
+    if (pathname.startsWith('/api/realtime/')) {
+      if (env?.REALTIME_HUB) {
+        const stub = env.REALTIME_HUB.get(env.REALTIME_HUB.idFromName('bekam-global-dispatch'));
+        return stub.fetch(request);
+      }
+      return jsonResponse({ success: false, error: 'RealtimeHub binding unavailable' }, 503);
+    }
+
     if (pathname === '/api/health') {
       return jsonResponse({
         status: 'UP',
         appName: 'Bekam Arraihan to Door',
-        version: '1.0.0-worker',
-        platform: 'Cloudflare Workers + Static Assets',
+        version: '1.1.0-realtime-hub',
+        platform: 'Cloudflare Workers + Durable Objects + Static Assets',
+        realtimeHubEnabled: Boolean(env?.REALTIME_HUB),
         timestamp: new Date().toISOString()
       });
     }
@@ -223,7 +340,6 @@ export default {
       }
     }
 
-    // Serve static files from ./public
     if (env?.ASSETS) {
       return env.ASSETS.fetch(request);
     }
