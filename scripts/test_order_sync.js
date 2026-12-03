@@ -169,7 +169,14 @@ const checks = [
   { name: 'Therapist Incoming Call Quick Reply Menu & Handler', file: thHtml, regex: /id="partnerCallQuickReplyBanner"[\s\S]*?VOICE_CALL_QUICK_REPLY[\s\S]*?function sendPartnerVoipQuickReply\(/ },
   { name: 'Customer Instant Ring Before Mic/ICE + Silent Ghost Cancel Guard + track.onunmute', file: custHtml, regex: /endedVoipCallIds\.has[\s\S]*?VOICE_CALL_OFFER[\s\S]*?track\.onunmute[\s\S]*?completeCustomerAnswerHandshake/ },
   { name: 'Therapist Instant Ring Before Mic/ICE + Silent Ghost Cancel Guard + track.onunmute', file: thHtml, regex: /endedPartnerVoipCallIds\.has[\s\S]*?VOICE_CALL_OFFER[\s\S]*?track\.onunmute[\s\S]*?completePartnerAnswerHandshake/ },
-  { name: 'Worker RealtimeHub Uses Monotonic Server Timestamp', file: workerJs, regex: /lastServerTs[\s\S]*?serverNow/ }
+  { name: 'Worker RealtimeHub Uses Monotonic Server Timestamp', file: workerJs, regex: /lastServerTs[\s\S]*?serverNow/ },
+  { name: 'Customer Incoming Quick Reply Drawer Hidden Behind Pesan Icon', file: custHtml, regex: /id="incomingQuickReplyMenu" class="hidden[\s\S]*?toggleIncomingQuickReplyMenu\(\)/ },
+  { name: 'Therapist Incoming Quick Reply Drawer Hidden Behind Pesan Icon', file: thHtml, regex: /id="partnerIncomingQuickReplyMenu" class="hidden[\s\S]*?togglePartnerIncomingQuickReplyMenu\(\)/ },
+  { name: 'Worker RealtimeHub Direct Relay for VOIP_AUDIO_FRAME', file: workerJs, regex: /VOIP_AUDIO_FRAME[\s\S]*?getWebSockets/ },
+  { name: 'Customer Dual-Engine Cloud Audio Relay & Answered Timer', file: custHtml, regex: /voipCallAnsweredAt[\s\S]*?startCustomerAudioRelaySender[\s\S]*?playCustomerRelayAudioFrame/ },
+  { name: 'Therapist Dual-Engine Cloud Audio Relay & Answered Timer', file: thHtml, regex: /partnerCallAnsweredAt[\s\S]*?startPartnerAudioRelaySender[\s\S]*?playPartnerRelayAudioFrame/ },
+  { name: 'Therapist Profile Consistency & Overwrite Protection', file: thHtml, regex: /withdrawAccountLabel[\s\S]*?bekam_therapist_profile_[\s\S]*?isRegisteredTherapist/ },
+  { name: 'Customer Account Profile Isolation & Bidirectional Profile Sync', file: custHtml, regex: /THERAPIST_PROFILE_SYNC[\s\S]*?bekam_patient_profile_[\s\S]*?PATIENT_PROFILE_SYNC/ }
 ];
 
 let failed = 0;

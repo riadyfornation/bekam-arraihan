@@ -1441,14 +1441,17 @@
     </div>
 
     <div class="space-y-4">
-      <!-- Menu Pesan Cepat saat sedang tidak bisa mengangkat telepon -->
-      <div class="max-w-sm mx-auto bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-left space-y-2 shadow-xl">
+      <!-- Drawer Pesan Cepat (Tersembunyi default; muncul hanya saat ikon Pesan diketuk agar bebas salah pencet) -->
+      <div id="incomingQuickReplyMenu" class="hidden max-w-sm mx-auto bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 text-left space-y-2 shadow-2xl">
         <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 uppercase tracking-wider">
           <span class="flex items-center gap-1.5 text-emerald-400">
             <i class="fa-solid fa-message"></i>
-            <span>Tolak & Kirim Pesan Cepat</span>
+            <span>Pilih Alasan Pesan Cepat</span>
           </span>
-          <button onclick="openChatFromIncomingVoip()" class="text-emerald-400 hover:text-emerald-300 underline font-semibold normal-case">Ketik Sendiri</button>
+          <div class="flex items-center gap-3">
+            <button onclick="openChatFromIncomingVoip()" class="text-emerald-400 hover:text-emerald-300 underline font-semibold normal-case">Ketik Sendiri</button>
+            <button onclick="toggleIncomingQuickReplyMenu(false)" class="text-slate-400 hover:text-white font-semibold normal-case">Tutup</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 gap-1.5">
           <button onclick="sendVoipQuickReply('Maaf, sedang tidak bisa mengangkat telepon, silakan chat saja')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
@@ -1470,6 +1473,10 @@
         <button onclick="rejectIncomingVoipCall()" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-rose-600/40 transition transform active:scale-95">
           <i class="fa-solid fa-phone-slash"></i>
           <span class="text-[10px] font-bold mt-1">Tolak</span>
+        </button>
+        <button onclick="toggleIncomingQuickReplyMenu()" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex flex-col items-center justify-center text-base shadow-xl transition transform active:scale-95" title="Tolak & Kirim Pesan Cepat">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span class="text-[9px] font-bold mt-0.5">Pesan</span>
         </button>
         <button onclick="acceptIncomingVoipCall()" class="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-emerald-600/40 transition transform active:scale-95 animate-pulse">
           <i class="fa-solid fa-phone"></i>
@@ -3028,6 +3035,16 @@
             try {
               const msgObj = JSON.parse(e.data);
               if (!msgObj || msgObj.event === 'PONG') return;
+              if (msgObj.event === 'VOIP_AUDIO_FRAME') {
+                if (msgObj.senderRole !== 'customer' && msgObj.payload && msgObj.payload.pcm16) {
+                  if (!msgObj.payload.callId || !activeCallId || msgObj.payload.callId === activeCallId) {
+                    if (voipWebrtcRxBytes === 0) {
+                      playCustomerRelayAudioFrame(msgObj.payload.pcm16, msgObj.payload.sampleRate || 12000);
+                    }
+                  }
+                }
+                return;
+              }
               if (msgObj.timestamp && msgObj.timestamp > lastCloudEventTs) lastCloudEventTs = msgObj.timestamp;
               if (msgObj.event && msgObj.senderRole !== 'customer' && rememberRealtimeEventId(msgObj.eventId)) {
                 console.log('[Cloud RealtimeHub received on Patient]', msgObj.event);
@@ -3117,8 +3134,23 @@
         document.getElementById('radarDispatchModal').classList.add('hidden');
         activeOrder = payload || getSharedActiveOrder();
         if (activeOrder) {
+          if (patientProfileData && patientProfileData.name) {
+            activeOrder.patientName = patientProfileData.name;
+            activeOrder.patientPhone = patientProfileData.phone || activeOrder.patientPhone;
+          }
           updateOngoingOrderUI();
           openActiveOrderModal();
+        }
+      } else if (event === 'THERAPIST_PROFILE_SYNC' && payload && payload.therapist) {
+        if (activeOrder && (!payload.orderId || activeOrder.id === payload.orderId)) {
+          activeOrder.therapist = { ...(activeOrder.therapist || {}), ...payload.therapist };
+          activeOrder.assignedTherapistName = payload.therapist.name || activeOrder.assignedTherapistName;
+          saveSharedActiveOrder(activeOrder);
+          updateOngoingOrderUI();
+          const callNameEl = document.getElementById('callTherapistName');
+          if (callNameEl && payload.therapist.name) callNameEl.innerText = payload.therapist.name;
+          const incNameEl = document.getElementById('incomingCallerName');
+          if (incNameEl && payload.therapist.name) incNameEl.innerText = payload.therapist.name;
         }
       } else if (event === 'THERAPIST_LOCATION_UPDATE' && payload) {
         if (patientTrackingSimulator) clearInterval(patientTrackingSimulator);
@@ -3199,7 +3231,7 @@
             // Chat modal tertutup -> bunyikan notifikasi audio Web Audio, getarkan HP, dan tampilkan floating banner
             playChatMessageChime();
             if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
-            showFloatingChatToast(payload.senderName || 'Ust. Ahmad Fauzan (Terapis)', payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
+            showFloatingChatToast(payload.senderName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name + ' (Terapis)' : 'Mitra Terapis Arraihan'), payload.image ? '📷 [Foto Terkirim]' : (payload.text || 'Mengirim pesan'));
             document.getElementById('chatBadge')?.classList.remove('hidden');
           }
         }
@@ -3256,7 +3288,8 @@
           voipQueuedIceCandidates = [];
           const incomingModal = document.getElementById('incomingVoipCallModal');
           if (incomingModal) {
-            document.getElementById('incomingCallerName').innerText = payload.callerName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep');
+            toggleIncomingQuickReplyMenu(false);
+            document.getElementById('incomingCallerName').innerText = payload.callerName || (activeOrder && activeOrder.therapist ? activeOrder.therapist.name : 'Mitra Terapis Arraihan');
             if (payload.callerAvatar) document.getElementById('incomingCallerAvatar').src = payload.callerAvatar;
             incomingModal.classList.remove('hidden');
             startIncomingRingtone();
@@ -3302,6 +3335,7 @@
           }
 
           // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT PANGGILAN DIANGKAT!
+          voipCallAnsweredAt = Date.now();
           showCustomerActiveCallUI();
           startCallDurationTimer();
           startCustomerVoipStatsMonitor();
@@ -3807,6 +3841,12 @@
     function openChatModal() {
       document.getElementById('chatModal').classList.remove('hidden');
       document.getElementById('chatBadge')?.classList.add('hidden');
+      const chatHeaderEl = document.getElementById('chatHeaderName');
+      if (chatHeaderEl && activeOrder && activeOrder.therapist && activeOrder.therapist.name) {
+        chatHeaderEl.innerText = activeOrder.therapist.name;
+      } else if (chatHeaderEl && !activeOrder) {
+        chatHeaderEl.innerText = 'Mitra Terapis Arraihan';
+      }
 
       const orderId = activeOrder ? activeOrder.id : 'ORD-DEFAULT';
       const history = getStoredChatMessages(orderId);
@@ -4134,15 +4174,19 @@
 
     function savePatientProfileToStorage() {
       try {
+        const activeId = (patientProfileData && patientProfileData.id) || localStorage.getItem('bekam_active_user_id') || 'demo_patient_rahmat';
+        if (patientProfileData && !patientProfileData.id) patientProfileData.id = activeId;
         localStorage.setItem(STORAGE_KEY_PATIENT_PROFILE, JSON.stringify(patientProfileData));
+        localStorage.setItem('bekam_patient_profile_' + activeId, JSON.stringify(patientProfileData));
         localStorage.setItem(STORAGE_KEY_PATIENT_WALLET, String(customerWalletBalance));
+        localStorage.setItem('bekam_customer_wallet_' + activeId, String(customerWalletBalance));
 
         let accounts = [];
         try {
           accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENT_ACCOUNTS)) || [];
         } catch (e) { accounts = []; }
 
-        const idx = accounts.findIndex(a => (a.email && a.email === patientProfileData.email) || (a.phone && a.phone === patientProfileData.phone));
+        const idx = accounts.findIndex(a => (a.id && a.id === activeId) || (a.email && a.email === patientProfileData.email) || (a.phone && a.phone === patientProfileData.phone));
         if (idx >= 0) {
           accounts[idx] = { ...accounts[idx], ...patientProfileData };
         } else {
@@ -4156,13 +4200,29 @@
 
     function loadPatientProfileFromStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY_PATIENT_PROFILE);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          patientProfileData = { ...patientProfileData, ...parsed };
+        const activeId = localStorage.getItem('bekam_active_user_id');
+        let loaded = null;
+        if (activeId) {
+          const perUserRaw = localStorage.getItem('bekam_patient_profile_' + activeId);
+          if (perUserRaw) {
+            loaded = JSON.parse(perUserRaw);
+          } else {
+            try {
+              const accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENT_ACCOUNTS)) || [];
+              loaded = accounts.find(a => a.id === activeId) || null;
+            } catch (_) {}
+          }
+        }
+        if (!loaded) {
+          const saved = localStorage.getItem(STORAGE_KEY_PATIENT_PROFILE);
+          if (saved) loaded = JSON.parse(saved);
+        }
+        if (loaded) {
+          patientProfileData = { ...patientProfileData, ...loaded };
         }
 
-        const savedWallet = localStorage.getItem(STORAGE_KEY_PATIENT_WALLET);
+        const effectiveId = (patientProfileData && patientProfileData.id) || activeId;
+        const savedWallet = (effectiveId && localStorage.getItem('bekam_customer_wallet_' + effectiveId)) || localStorage.getItem(STORAGE_KEY_PATIENT_WALLET);
         if (savedWallet !== null && !isNaN(Number(savedWallet))) {
           customerWalletBalance = Number(savedWallet);
         }
@@ -4250,6 +4310,17 @@
 
       savePatientProfileToStorage();
       syncPatientProfileToUI();
+      if (activeOrder) {
+        activeOrder.patientName = patientProfileData.name;
+        activeOrder.patientPhone = patientProfileData.phone;
+        saveSharedActiveOrder(activeOrder);
+        broadcastOrderEvent('PATIENT_PROFILE_SYNC', {
+          orderId: activeOrder.id,
+          patientName: patientProfileData.name,
+          patientPhone: patientProfileData.phone,
+          avatar: patientProfileData.avatar
+        });
+      }
       alert('Alhamdulillah! Biodata pasien berhasil diperbarui dan tersimpan aman di perangkat (tidak akan hilang saat direfresh).');
     }
 
@@ -4578,9 +4649,135 @@
     let voipRemoteAnswerApplied = false;
     let customerPendingAcceptAfterOffer = false;
     const endedVoipCallIds = new Set();
+    let voipCallAnsweredAt = 0;
+    let voipWebrtcRxBytes = 0;
+    let voipRelayActive = false;
+    let voipRelaySource = null;
+    let voipRelayProcessor = null;
+    let voipRelayGainNode = null;
+    let nextCustomerRelayTime = 0;
     let cachedIncomingOffer = null;
     let cachedCallOrderId = null;
     let activeCallId = null;
+
+    function toggleIncomingQuickReplyMenu(forceState) {
+      const menu = document.getElementById('incomingQuickReplyMenu');
+      if (!menu) return;
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    function stopCustomerAudioRelaySender() {
+      voipRelayActive = false;
+      if (voipRelayProcessor) {
+        try { voipRelayProcessor.disconnect(); } catch (_) {}
+        voipRelayProcessor.onaudioprocess = null;
+        voipRelayProcessor = null;
+      }
+      if (voipRelaySource) {
+        try { voipRelaySource.disconnect(); } catch (_) {}
+        voipRelaySource = null;
+      }
+      nextCustomerRelayTime = 0;
+    }
+
+    function startCustomerAudioRelaySender() {
+      if (voipRelayActive || !voipMediaStream || !cloudWs || cloudWs.readyState !== WebSocket.OPEN) return;
+      try {
+        const ctx = getVoipAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const srcRate = ctx.sampleRate || 48000;
+        const targetRate = 12000;
+        const ratio = srcRate / targetRate;
+
+        voipRelaySource = ctx.createMediaStreamSource(voipMediaStream);
+        voipRelayProcessor = ctx.createScriptProcessor(2048, 1, 1);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0; // Cegah suara sendiri mantul ke speaker lokal
+
+        voipRelayProcessor.onaudioprocess = (ev) => {
+          if (!voipRelayActive || isCallMuted || !cloudWs || cloudWs.readyState !== WebSocket.OPEN || !activeCallId) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.floor(input.length / ratio);
+          if (outLen <= 0) return;
+          const pcm16 = new Int16Array(outLen);
+          for (let i = 0; i < outLen; i++) {
+            const s = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)]));
+            pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          const bytes = new Uint8Array(pcm16.buffer);
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          const b64 = btoa(bin);
+          try {
+            cloudWs.send(JSON.stringify({
+              event: 'VOIP_AUDIO_FRAME',
+              senderRole: 'customer',
+              payload: { callId: activeCallId, sampleRate: targetRate, pcm16: b64 }
+            }));
+          } catch (_) {}
+        };
+
+        voipRelaySource.connect(voipRelayProcessor);
+        voipRelayProcessor.connect(silentGain);
+        silentGain.connect(ctx.destination);
+        voipRelayActive = true;
+        console.log('[Customer VoIP] Cloud WebSocket HD Audio Relay activated');
+      } catch (err) {
+        console.warn('[Customer Relay Sender Error]', err);
+      }
+    }
+
+    function playCustomerRelayAudioFrame(b64, sampleRate = 12000) {
+      try {
+        const ctx = getVoipAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const pcm16 = new Int16Array(bytes.buffer);
+        if (pcm16.length === 0) return;
+
+        const audioBuf = ctx.createBuffer(1, pcm16.length, sampleRate);
+        const channel = audioBuf.getChannelData(0);
+        for (let i = 0; i < pcm16.length; i++) {
+          channel[i] = pcm16[i] / 32768.0;
+        }
+
+        if (!voipRelayGainNode) {
+          voipRelayGainNode = ctx.createGain();
+          voipRelayGainNode.connect(ctx.destination);
+        }
+        voipRelayGainNode.gain.value = isCallSpeaker ? 1.35 : 0.65;
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(voipRelayGainNode);
+
+        const now = ctx.currentTime;
+        if (nextCustomerRelayTime < now || nextCustomerRelayTime > now + 0.5) {
+          nextCustomerRelayTime = now + 0.03;
+        }
+        src.start(nextCustomerRelayTime);
+        nextCustomerRelayTime += audioBuf.duration;
+
+        const badge = document.getElementById('voipAudioQualityBadge');
+        const dot = document.getElementById('voipAudioQualityDot');
+        const statusText = document.getElementById('callConnectionStatus');
+        if (statusText && statusText.innerText.includes('Menyambungkan')) {
+          statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Tersambung • VoIP Audio HD</span>';
+        }
+        if (badge) badge.innerText = 'Suara 2 Arah Aktif • Cloud Audio HD';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } catch (_) {}
+    }
 
     function hideCustomerPreAnswerUI() {
       const timerEl = document.getElementById('callDurationTimer');
@@ -4626,11 +4823,20 @@
               txBytes += report.bytesSent || 0;
             }
           });
-          if (rxBytes > 0 && txBytes > 0) {
+          voipWebrtcRxBytes = rxBytes;
+          const iceState = voipPeerConnection.iceConnectionState || voipPeerConnection.connectionState;
+          if ((iceState === 'connected' || iceState === 'completed') && rxBytes > 0) {
+            // Native WebRTC berjalan normal: matikan relay fallback agar tidak ganda
+            if (voipRelayActive) stopCustomerAudioRelaySender();
             const badge = document.getElementById('voipAudioQualityBadge');
             const dot = document.getElementById('voipAudioQualityDot');
             if (badge) badge.innerText = 'Suara 2 Arah Aktif • VoIP Audio HD';
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          } else if (voipCallAnsweredAt > 0 && (Date.now() - voipCallAnsweredAt) > 2200 && rxBytes === 0) {
+            // CGNAT/Firewall menghalangi P2P langsung: aktifkan otomatis Cloud WebSocket Audio Relay
+            startCustomerAudioRelaySender();
+            const badge = document.getElementById('voipAudioQualityBadge');
+            if (badge && voipRelayActive) badge.innerText = 'Menyalurkan Suara via Cloud Relay HD...';
           }
         } catch (_) {}
       }, 800);
@@ -4655,12 +4861,24 @@
     function primeCustomerRemoteAudio() {
       try {
         const ctx = getVoipAudioContext();
-        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx) {
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          // Play silent 1-sample buffer inside click gesture to permanently unlock iOS/Chrome AudioContext
+          try {
+            const b = ctx.createBuffer(1, 1, 22050);
+            const s = ctx.createBufferSource();
+            s.buffer = b;
+            s.connect(ctx.destination);
+            s.start(0);
+          } catch (_) {}
+        }
         const remoteAudio = document.getElementById('voipRemoteAudio');
         if (remoteAudio) {
           remoteAudio.muted = false;
-          remoteAudio.volume = isCallSpeaker ? 1.0 : 0.65;
-          // Play silent unlock inside user gesture so Safari/Chrome allows remote audio stream
+          remoteAudio.volume = isCallSpeaker ? 1.0 : 0.45;
+          if (!remoteAudio.srcObject) {
+            remoteAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          }
           const p = remoteAudio.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
@@ -4762,6 +4980,9 @@
         clearTimeout(voipIceFlushTimer);
         voipIceFlushTimer = null;
       }
+      stopCustomerAudioRelaySender();
+      voipWebrtcRxBytes = 0;
+      voipCallAnsweredAt = 0;
       voipOutgoingIceBuffer = [];
       voipIceRestartAttempted = false;
       voipRemoteAnswerApplied = false;
@@ -4800,6 +5021,7 @@
           voipRemoteStream = remoteStream;
           const remoteAudio = document.getElementById('voipRemoteAudio');
           if (remoteAudio) {
+            remoteAudio.removeAttribute('src');
             remoteAudio.srcObject = remoteStream;
             remoteAudio.muted = false;
             remoteAudio.volume = isCallSpeaker ? 1.0 : 0.45;
@@ -4989,8 +5211,8 @@
       const subtext = document.getElementById('callStatusSubtext');
       const badge = document.getElementById('voipAudioQualityBadge');
 
-      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
-      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Mitra Terapis Arraihan';
+      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://ui-avatars.com/api/?name=Terapis&background=059669&color=fff';
 
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
@@ -5106,8 +5328,8 @@
       const statusText = document.getElementById('callConnectionStatus');
       const subtext = document.getElementById('callStatusSubtext');
       const badge = document.getElementById('voipAudioQualityBadge');
-      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep';
-      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+      const thName = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Mitra Terapis Arraihan';
+      const thAvatar = (activeOrder && activeOrder.therapist) ? activeOrder.therapist.avatar : 'https://ui-avatars.com/api/?name=Terapis&background=059669&color=fff';
 
       document.getElementById('callTherapistName').innerText = thName;
       document.getElementById('callTherapistAvatar').src = thAvatar;
@@ -5118,6 +5340,7 @@
       modal.classList.remove('hidden');
 
       // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT SUDAH DIANGKAT
+      voipCallAnsweredAt = Date.now();
       showCustomerActiveCallUI();
       startCallDurationTimer();
       startCustomerVoipStatsMonitor();
@@ -5297,7 +5520,7 @@
       if (typeof saveCustomerCallLog === 'function') {
         saveCustomerCallLog({
           id: 'CALL-' + Date.now(),
-          contactName: (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Ust. Ahmad Fauzan, S.Kep',
+          contactName: (activeOrder && activeOrder.therapist) ? activeOrder.therapist.name : 'Mitra Terapis Arraihan',
           contactRole: 'Mitra Terapis',
           type: 'outgoing',
           status: 'Selesai',
@@ -5332,6 +5555,9 @@
       const remoteAudio = document.getElementById('voipRemoteAudio');
       if (remoteAudio) {
         remoteAudio.volume = isCallSpeaker ? 1.0 : 0.45;
+      }
+      if (voipRelayGainNode) {
+        voipRelayGainNode.gain.value = isCallSpeaker ? 1.35 : 0.65;
       }
       const icon = btn.querySelector('i');
       const label = btn.querySelector('span');
@@ -5416,21 +5642,32 @@
         accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_PATIENT_ACCOUNTS)) || [];
       } catch (e) { accounts = []; }
 
-      const matched = accounts.find(a => (a.email && a.email.toLowerCase() === identifier.toLowerCase()) || (a.phone && a.phone === identifier));
+      const normalizePhone = (p) => String(p || '').replace(/[^0-9]/g, '').replace(/^62/, '0').replace(/^8/, '08');
+      const idNormPhone = normalizePhone(identifier);
+      const matched = accounts.find(a =>
+        (a.email && a.email.toLowerCase() === identifier.toLowerCase()) ||
+        (a.phone && a.phone === identifier) ||
+        (idNormPhone && normalizePhone(a.phone) === idNormPhone)
+      );
 
       if (matched) {
         if (matched.password && matched.password !== pass) {
           alert('Kata sandi yang Anda masukkan tidak sesuai. Mohon periksa kembali.');
           return;
         }
-        patientProfileData = { ...matched };
-        localStorage.setItem('bekam_active_user_id', matched.id || ('cust_' + matched.phone));
-        const savedWallet = localStorage.getItem('bekam_customer_wallet_' + (matched.id || ('cust_' + matched.phone)));
+        const activeCustId = matched.id || ('cust_' + matched.phone);
+        let savedPerUser = null;
+        try {
+          const raw = localStorage.getItem('bekam_patient_profile_' + activeCustId);
+          if (raw) savedPerUser = JSON.parse(raw);
+        } catch (e) {}
+        patientProfileData = { ...matched, ...(savedPerUser || {}), id: activeCustId, isDemo: false, isRegisteredUser: true };
+        localStorage.setItem('bekam_active_user_id', activeCustId);
+        const savedWallet = localStorage.getItem('bekam_customer_wallet_' + activeCustId);
         customerWalletBalance = savedWallet !== null ? Number(savedWallet) : 0;
       } else {
-        // Fallback or demo login
-        patientProfileData.phone = identifier.includes('@') ? patientProfileData.phone : identifier;
-        patientProfileData.email = identifier.includes('@') ? identifier : patientProfileData.email;
+        alert('Akun dengan nomor HP atau email tersebut belum terdaftar. Silakan Daftar Akun Baru terlebih dahulu atau pilih Masuk Akun Demo.');
+        return;
       }
 
       savePatientProfileToStorage();
@@ -5647,7 +5884,7 @@
         const div = document.createElement('div');
         div.className = 'p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-sm space-y-2';
         const srv = o.serviceName || (o.services && o.services[0]) || (o.items && o.items[0]?.subServiceName) || 'Terapi Bekam';
-        const th = o.therapistName || (o.therapist ? o.therapist.name : 'Ust. Ahmad Fauzan, S.Kep');
+        const th = o.therapistName || (o.therapist ? o.therapist.name : 'Mitra Terapis Arraihan');
         const price = o.price || (o.pricing ? o.pricing.total : 127000);
         const date = o.date || (o.createdAt ? new Date(o.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Hari Ini');
         const avatar = o.avatar || (o.therapist ? o.therapist.avatar : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80');

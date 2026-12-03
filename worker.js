@@ -131,6 +131,17 @@ export class RealtimeHub {
         ws.send(JSON.stringify({ event: 'PONG', timestamp: Date.now() }));
         return;
       }
+      if (data.event === 'VOIP_AUDIO_FRAME') {
+        // Relay live audio frames directly over WebSockets without persisting to ring buffer
+        const sockets = this.state.getWebSockets();
+        for (const sock of sockets) {
+          if (sock === ws) continue;
+          try {
+            sock.send(text);
+          } catch (_) {}
+        }
+        return;
+      }
       this.recordAndBroadcast(data, ws);
     } catch (_) {}
   }

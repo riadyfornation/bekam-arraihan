@@ -220,7 +220,7 @@
           <div class="flex items-start justify-between">
             <div class="cursor-pointer flex-1 mr-2" onclick="openCurrentPatientDetailModal()" title="Ketuk untuk melihat profil lengkap pasien">
               <div class="flex items-center space-x-1.5">
-                <div class="font-bold text-white text-xs hover:text-emerald-400 transition" id="tripPatientName">Bpk. Rahmat Hidayat</div>
+                <div class="font-bold text-white text-xs hover:text-emerald-400 transition" id="tripPatientName">Pasien Arraihan</div>
                 <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center">Detail &bull; <i class="fa-solid fa-star text-amber-400 mr-0.5 text-[8px]"></i>5.0</span>
               </div>
               <div class="text-[11px] text-emerald-400 font-medium" id="tripServiceName">Bekam Basah (Hijamah Damawiyyah)</div>
@@ -704,7 +704,7 @@
         <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-750 space-y-1">
           <div class="text-[10px] text-slate-400">Rekening Tujuan Terdaftar:</div>
           <div class="font-bold text-white text-xs">Bank Central Asia (BCA)</div>
-          <div class="text-[11px] text-emerald-400 font-mono">8271-9283-71 &bull; AHMAD FAUZAN</div>
+          <div class="text-[11px] text-emerald-400 font-mono" id="withdrawAccountLabel">8271-9283-71 &bull; MITRA TERAPIS</div>
         </div>
 
         <button onclick="executeWithdraw()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-lg transition">
@@ -719,7 +719,7 @@
         <div class="p-3.5 bg-slate-850 text-white flex items-center justify-between border-b border-slate-800">
           <div class="flex items-center space-x-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span class="text-xs font-bold" id="partnerChatPatientName">Bpk. Rahmat Hidayat (Pasien)</span>
+            <span class="text-xs font-bold" id="partnerChatPatientName">Pasien Arraihan (Pasien)</span>
           </div>
           <div class="flex items-center space-x-2">
             <button onclick="startVoiceCallFromTherapist()" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center text-xs shadow-md transition transform active:scale-95" title="Telepon Internet (VoIP)">
@@ -962,13 +962,15 @@
       </div>
 
       <div class="space-y-4 my-auto">
-        <div class="relative w-28 h-28 mx-auto">
-          <div class="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping"></div>
-          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" class="w-full h-full rounded-full object-cover border-4 border-emerald-500 shadow-2xl relative z-10">
+        <div class="w-24 h-24 rounded-full bg-emerald-600/20 border-2 border-emerald-500/40 p-1 flex items-center justify-center relative">
+          <img id="partnerCallPatientAvatar" src="https://ui-avatars.com/api/?name=Pasien&background=059669&color=fff" class="w-full h-full rounded-full object-cover border-4 border-emerald-500 shadow-2xl relative z-10">
+          <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center text-white text-xs border-2 border-slate-900">
+            <i class="fa-solid fa-phone-volume"></i>
+          </div>
         </div>
 
         <div>
-          <h3 class="text-lg font-black text-white" id="partnerCallPatientName">Bpk. Rahmat Hidayat</h3>
+          <h3 class="text-lg font-black text-white" id="partnerCallPatientName">Pasien Arraihan</h3>
           <p class="text-xs text-emerald-400 font-semibold" id="partnerCallStatusText">Sedang Memanggil...</p>
           <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto" id="partnerCallStatusSubtext">Menghubungkan ke pasien via VoIP Internet...</p>
         </div>
@@ -1039,21 +1041,26 @@
         </div>
 
         <div>
-          <h3 class="text-xl font-black text-white" id="partnerIncomingCallerName">Bpk. Rahmat Hidayat</h3>
+          <h3 class="text-xl font-black text-white" id="partnerIncomingCallerName">Pasien Arraihan</h3>
           <p class="text-xs text-blue-400 font-bold mt-1" id="partnerIncomingCallerRole">Pasien Sedang Memanggil Anda via Internet...</p>
           <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Panggilan suara langsung via aplikasi tanpa biaya pulsa seluler.</p>
         </div>
       </div>
 
       <div class="space-y-4">
-        <!-- Menu Pesan Cepat saat Mitra sedang di jalan / tidak bisa mengangkat telepon -->
-        <div class="max-w-sm mx-auto bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 text-left space-y-2 shadow-xl">
+        <!-- Menu Pesan Cepat tersembunyi dulu agar tidak tertekan tidak sengaja; terbuka saat ikon Pesan ditekan -->
+        <div id="partnerIncomingQuickReplyMenu" class="hidden max-w-sm mx-auto bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 text-left space-y-2 shadow-2xl">
           <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 uppercase tracking-wider">
             <span class="flex items-center gap-1.5 text-blue-400">
               <i class="fa-solid fa-message"></i>
-              <span>Tolak & Kirim Pesan Cepat</span>
+              <span>Pilih Alasan Tidak Angkat</span>
             </span>
-            <button onclick="openPartnerChatFromIncomingVoip()" class="text-blue-400 hover:text-blue-300 underline font-semibold normal-case">Ketik Sendiri</button>
+            <div class="flex items-center gap-3">
+              <button onclick="openPartnerChatFromIncomingVoip()" class="text-blue-400 hover:text-blue-300 underline font-semibold normal-case">Ketik Sendiri</button>
+              <button onclick="togglePartnerIncomingQuickReplyMenu(false)" class="text-slate-400 hover:text-white text-xs" title="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-1 gap-1.5">
             <button onclick="sendPartnerVoipQuickReply('Maaf, tidak bisa angkat karena sedang di jalan menyetir menuju lokasi Anda')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-[11px] font-medium text-slate-100 border border-slate-700/60 transition">
@@ -1076,6 +1083,10 @@
             <i class="fa-solid fa-phone-slash"></i>
             <span class="text-[10px] font-bold mt-1">Tolak</span>
           </button>
+          <button onclick="togglePartnerIncomingQuickReplyMenu()" class="w-14 h-14 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-blue-300 flex flex-col items-center justify-center text-base shadow-xl transition transform active:scale-95" title="Balas dengan pesan cepat">
+            <i class="fa-solid fa-comment-dots"></i>
+            <span class="text-[10px] font-bold mt-0.5">Pesan</span>
+          </button>
           <button onclick="acceptPartnerIncomingVoipCall()" class="w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex flex-col items-center justify-center text-lg shadow-xl shadow-emerald-600/40 transition transform active:scale-95 animate-pulse">
             <i class="fa-solid fa-phone"></i>
             <span class="text-[10px] font-bold mt-1">Terima</span>
@@ -1091,7 +1102,7 @@
           <i class="fa-solid fa-comment-dots text-sm"></i>
         </div>
         <div class="truncate">
-          <div class="text-[11px] font-bold text-emerald-400" id="partnerToastSenderName">Bpk. Rahmat Hidayat</div>
+          <div class="text-[11px] font-bold text-emerald-400" id="partnerToastSenderName">Pasien Arraihan</div>
           <div class="text-[10px] text-slate-200 truncate" id="partnerToastMessageText">Halo terapis, sudah sampai mana?</div>
         </div>
       </div>
@@ -1465,7 +1476,7 @@
   </div>
 
   <script>
-    const therapistId = 'th-001';
+    let therapistId = 'th-001';
     let isOnline = true;
     let ws = null;
     let currentBidOrder = null;
@@ -1638,6 +1649,12 @@
             try {
               const msgObj = JSON.parse(e.data);
               if (!msgObj || msgObj.event === 'PONG') return;
+              if (msgObj.event === 'VOIP_AUDIO_FRAME') {
+                if (msgObj.senderRole !== 'therapist' && typeof playPartnerRelayAudioFrame === 'function') {
+                  playPartnerRelayAudioFrame(msgObj.payload);
+                }
+                return;
+              }
               if (msgObj.timestamp && msgObj.timestamp > lastPartnerCloudEventTs) lastPartnerCloudEventTs = msgObj.timestamp;
               if (msgObj.event && msgObj.senderRole !== 'therapist' && rememberPartnerRealtimeEventId(msgObj.eventId)) {
                 console.log('[Cloud RealtimeHub received on Therapist]', msgObj.event);
@@ -1766,6 +1783,20 @@
           hideIncomingOrderBid();
           setupActiveTripUI(order);
         }
+      } else if (event === 'PATIENT_PROFILE_SYNC' && payload) {
+        if (activeBooking && (!payload.orderId || activeBooking.id === payload.orderId)) {
+          if (payload.patientName) activeBooking.patientName = payload.patientName;
+          if (payload.patientPhone) activeBooking.patientPhone = payload.patientPhone;
+          saveSharedActiveOrder(activeBooking);
+          const tripPat = document.getElementById('tripPatientName');
+          if (tripPat && payload.patientName) tripPat.innerText = payload.patientName;
+          const chatPat = document.getElementById('partnerChatPatientName');
+          if (chatPat && payload.patientName) chatPat.innerText = `${payload.patientName} (Pasien)`;
+          const callPat = document.getElementById('partnerCallPatientName');
+          if (callPat && payload.patientName) callPat.innerText = payload.patientName;
+          const incPat = document.getElementById('partnerIncomingCallerName');
+          if (incPat && payload.patientName) incPat.innerText = payload.patientName;
+        }
       } else if (event === 'ORDER_CANCELLED') {
         hideIncomingOrderBid();
         document.getElementById('activeTripContainer').classList.add('hidden');
@@ -1854,8 +1885,16 @@
           partnerQueuedIceCandidates = [];
           const incomingModal = document.getElementById('partnerIncomingVoipCallModal');
           if (incomingModal) {
-            document.getElementById('partnerIncomingCallerName').innerText = payload.callerName || (activeBooking ? activeBooking.patientName : 'Bpk. Rahmat Hidayat (Pasien)');
-            if (payload.callerAvatar) document.getElementById('partnerIncomingCallerAvatar').src = payload.callerAvatar;
+            if (typeof togglePartnerIncomingQuickReplyMenu === 'function') togglePartnerIncomingQuickReplyMenu(false);
+            const resolvedPatientName = payload.callerName || (activeBooking ? activeBooking.patientName : 'Pasien Arraihan');
+            document.getElementById('partnerIncomingCallerName').innerText = resolvedPatientName;
+            const callNameEl = document.getElementById('partnerCallPatientName');
+            if (callNameEl) callNameEl.innerText = resolvedPatientName;
+            if (payload.callerAvatar) {
+              document.getElementById('partnerIncomingCallerAvatar').src = payload.callerAvatar;
+              const callAvatarEl = document.getElementById('partnerCallPatientAvatar');
+              if (callAvatarEl) callAvatarEl.src = payload.callerAvatar;
+            }
             incomingModal.classList.remove('hidden');
             startPartnerIncomingRingtone();
             if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200]); } catch (e) {}
@@ -1900,6 +1939,7 @@
           }
 
           // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT PANGGILAN DIANGKAT!
+          partnerCallAnsweredAt = Date.now();
           showPartnerActiveCallUI();
           startPartnerCallTimer();
           startPartnerVoipStatsMonitor();
@@ -2307,6 +2347,7 @@
 
     
     let DEFAULT_PROFILE = {
+      id: 'th_demo_fauzan',
       name: 'Ust. Ahmad Fauzan, S.Kep., C.Ht',
       stptNumber: 'STPT/440/0129-DINKES/2023',
       phone: '+6281234567890',
@@ -2318,7 +2359,9 @@
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       wallets: { earningWallet: 1850000, cashWallet: 450000 },
       acceptanceRate: 98.4,
-      isOnline: true
+      isOnline: true,
+      isDemo: true,
+      isRegisteredTherapist: false
     };
 
     const STORAGE_KEY_THERAPIST_PROFILE = 'bekam_therapist_profile';
@@ -2326,14 +2369,18 @@
 
     function saveTherapistProfileToStorage() {
       try {
+        const activeThId = DEFAULT_PROFILE.id || localStorage.getItem('bekam_active_therapist_id') || 'th_demo_fauzan';
+        DEFAULT_PROFILE.id = activeThId;
+        therapistId = activeThId;
         localStorage.setItem(STORAGE_KEY_THERAPIST_PROFILE, JSON.stringify(DEFAULT_PROFILE));
+        localStorage.setItem('bekam_therapist_profile_' + activeThId, JSON.stringify(DEFAULT_PROFILE));
 
         let accounts = [];
         try {
           accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
         } catch (e) { accounts = []; }
 
-        const idx = accounts.findIndex(a => (a.phone && a.phone === DEFAULT_PROFILE.phone) || (a.email && a.email === DEFAULT_PROFILE.email));
+        const idx = accounts.findIndex(a => (a.id && a.id === activeThId) || (a.phone && a.phone === DEFAULT_PROFILE.phone) || (a.email && a.email === DEFAULT_PROFILE.email));
         if (idx >= 0) {
           accounts[idx] = { ...accounts[idx], ...DEFAULT_PROFILE };
         } else {
@@ -2348,12 +2395,29 @@
     function loadTherapistProfileFromStorage() {
       try {
         const activeThId = localStorage.getItem('bekam_active_therapist_id');
-        const saved = localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...parsed };
-        }
+        let loaded = null;
         if (activeThId) {
+          const perUserRaw = localStorage.getItem('bekam_therapist_profile_' + activeThId);
+          if (perUserRaw) {
+            loaded = JSON.parse(perUserRaw);
+          } else {
+            try {
+              const accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
+              loaded = accounts.find(a => a.id === activeThId) || null;
+            } catch (_) {}
+          }
+        }
+        if (!loaded) {
+          const saved = localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE);
+          if (saved) loaded = JSON.parse(saved);
+        }
+        if (loaded) {
+          DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...loaded };
+        }
+        if (activeThId && !DEFAULT_PROFILE.id) DEFAULT_PROFILE.id = activeThId;
+        if (DEFAULT_PROFILE.id) therapistId = DEFAULT_PROFILE.id;
+        if (activeThId) {
+          if (!DEFAULT_PROFILE.wallets) DEFAULT_PROFILE.wallets = { earningWallet: 0, cashWallet: 0 };
           const savedEarning = localStorage.getItem('bekam_th_wallet_earning_' + activeThId);
           const savedCash = localStorage.getItem('bekam_th_wallet_cash_' + activeThId);
           if (savedEarning !== null) DEFAULT_PROFILE.wallets.earningWallet = Number(savedEarning);
@@ -2370,6 +2434,10 @@
       if (headerName) headerName.innerText = DEFAULT_PROFILE.name;
       const modalName = document.getElementById('thModalNameDisplay');
       if (modalName) modalName.innerText = DEFAULT_PROFILE.name;
+      const withdrawLabel = document.getElementById('withdrawAccountLabel');
+      if (withdrawLabel && DEFAULT_PROFILE.name) {
+        withdrawLabel.innerHTML = '8271-9283-71 &bull; ' + String(DEFAULT_PROFILE.name).toUpperCase();
+      }
       const headerStpt = document.getElementById('headerStpt');
       if (headerStpt) headerStpt.innerText = DEFAULT_PROFILE.stptNumber;
       const modalStpt = document.getElementById('thStptDisplay');
@@ -2408,12 +2476,19 @@
     }
 
     async function fetchTherapistProfile() {
-      // Sync from local cache first
+      // Sync from local cache first so registered/logged-in profile stays 100% consistent
       syncTherapistProfileToUI();
+
+      // Jangan timpa akun mitra yang sudah terdaftar atau sudah tersimpan di perangkat dengan data dummy th-001
+      const activeThId = localStorage.getItem('bekam_active_therapist_id');
+      const hasSavedProfile = !!localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE);
+      if (hasSavedProfile || DEFAULT_PROFILE.isRegisteredTherapist || (activeThId && activeThId !== 'th_demo_fauzan')) {
+        return;
+      }
 
       try {
         const res = await fetch(`/api/therapists/${therapistId}`).then(r => r.json());
-        if (res.success) {
+        if (res.success && res.data && !localStorage.getItem(STORAGE_KEY_THERAPIST_PROFILE)) {
           const th = res.data;
           document.getElementById('therapistHeaderName').innerText = th.name;
           document.getElementById('headerStpt').innerText = th.stptNumber;
@@ -2784,6 +2859,12 @@
       const totalPrice = (order.pricing && order.pricing.total) ? order.pricing.total : (order.paidAmount || 143000);
       document.getElementById('tripOrderPrice').innerText = `Rp ${totalPrice.toLocaleString('id-ID')}`;
       document.getElementById('partnerChatPatientName').innerText = `${order.patientName || 'Pasien'} (Pasien)`;
+      const partnerCallPatientEl = document.getElementById('partnerCallPatientName');
+      if (partnerCallPatientEl) partnerCallPatientEl.innerText = order.patientName || 'Pasien Arraihan';
+      const partnerIncomingCallerEl = document.getElementById('partnerIncomingCallerName');
+      if (partnerIncomingCallerEl && partnerIncomingCallerEl.innerText === 'Pasien Arraihan') {
+        partnerIncomingCallerEl.innerText = order.patientName || 'Pasien Arraihan';
+      }
 
       const pLat = (pLoc.lat !== undefined) ? pLoc.lat : -6.2615;
       const pLng = (pLoc.lng !== undefined) ? pLoc.lng : 106.8106;
@@ -3339,6 +3420,23 @@
 
       saveTherapistProfileToStorage();
       syncTherapistProfileToUI();
+      if (activeBooking) {
+        activeBooking.assignedTherapistId = DEFAULT_PROFILE.id || therapistId;
+        activeBooking.assignedTherapistName = DEFAULT_PROFILE.name;
+        activeBooking.therapist = {
+          ...(activeBooking.therapist || {}),
+          id: DEFAULT_PROFILE.id || therapistId,
+          name: DEFAULT_PROFILE.name,
+          stptNumber: DEFAULT_PROFILE.stptNumber,
+          phone: DEFAULT_PROFILE.phone,
+          avatar: DEFAULT_PROFILE.avatar
+        };
+        saveSharedActiveOrder(activeBooking);
+        broadcastOrderEvent('THERAPIST_PROFILE_SYNC', {
+          orderId: activeBooking.id,
+          therapist: activeBooking.therapist
+        });
+      }
       alert('Alhamdulillah! Pembaruan data biodata, sertifikasi STPT, dan rekam sehat mitra berhasil disimpan aman di perangkat (tidak akan hilang saat direfresh).');
     }
 
@@ -3581,6 +3679,136 @@
     let partnerCachedIncomingOffer = null;
     let partnerCachedOrderId = null;
     let partnerActiveCallId = null;
+    let partnerCallAnsweredAt = 0;
+    let partnerWebrtcRxBytes = 0;
+    let partnerVoipRelayActive = false;
+    let partnerVoipRelayProcessor = null;
+    let partnerVoipRelaySource = null;
+    let partnerVoipRelayGainNode = null;
+    let nextPartnerRelayTime = 0;
+
+    function togglePartnerIncomingQuickReplyMenu(forceState) {
+      const menu = document.getElementById('partnerIncomingQuickReplyMenu');
+      if (!menu) return;
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    function stopPartnerAudioRelaySender() {
+      partnerVoipRelayActive = false;
+      if (partnerVoipRelayProcessor) {
+        try { partnerVoipRelayProcessor.disconnect(); } catch (_) {}
+        partnerVoipRelayProcessor = null;
+      }
+      if (partnerVoipRelaySource) {
+        try { partnerVoipRelaySource.disconnect(); } catch (_) {}
+        partnerVoipRelaySource = null;
+      }
+      nextPartnerRelayTime = 0;
+    }
+
+    function startPartnerAudioRelaySender() {
+      if (partnerVoipRelayActive || !partnerVoipMediaStream || !cloudWs || cloudWs.readyState !== WebSocket.OPEN) return;
+      try {
+        const ctx = getPartnerVoipAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const srcRate = ctx.sampleRate || 48000;
+        const targetRate = 12000;
+        const ratio = srcRate / targetRate;
+
+        partnerVoipRelaySource = ctx.createMediaStreamSource(partnerVoipMediaStream);
+        partnerVoipRelayProcessor = ctx.createScriptProcessor(2048, 1, 1);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0; // Cegah feedback gema lokal
+
+        partnerVoipRelayProcessor.onaudioprocess = (ev) => {
+          if (!partnerVoipRelayActive || isPartnerCallMuted || !cloudWs || cloudWs.readyState !== WebSocket.OPEN || !partnerActiveCallId) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.floor(input.length / ratio);
+          if (outLen <= 0) return;
+          const pcm16 = new Int16Array(outLen);
+          for (let i = 0; i < outLen; i++) {
+            const s = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)]));
+            pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          const bytes = new Uint8Array(pcm16.buffer);
+          let bin = '';
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          const b64 = btoa(bin);
+          try {
+            cloudWs.send(JSON.stringify({
+              event: 'VOIP_AUDIO_FRAME',
+              senderRole: 'therapist',
+              payload: { callId: partnerActiveCallId, sampleRate: targetRate, pcm16: b64 }
+            }));
+          } catch (_) {}
+        };
+
+        partnerVoipRelaySource.connect(partnerVoipRelayProcessor);
+        partnerVoipRelayProcessor.connect(silentGain);
+        silentGain.connect(ctx.destination);
+        partnerVoipRelayActive = true;
+        console.log('[Therapist VoIP] Cloud WebSocket HD Audio Relay activated');
+      } catch (err) {
+        console.warn('[Therapist Relay Sender Error]', err);
+      }
+    }
+
+    function playPartnerRelayAudioFrame(payload) {
+      try {
+        if (partnerWebrtcRxBytes > 0) return; // Sudah terima WebRTC P2P murni
+        if (typeof payload === 'object' && payload?.callId && partnerActiveCallId && payload.callId !== partnerActiveCallId) return;
+        const b64 = typeof payload === 'string' ? payload : payload?.pcm16;
+        if (!b64) return;
+        const sampleRate = (typeof payload === 'object' && payload?.sampleRate) ? payload.sampleRate : 12000;
+        const ctx = getPartnerVoipAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const pcm16 = new Int16Array(bytes.buffer);
+        if (pcm16.length === 0) return;
+
+        const audioBuf = ctx.createBuffer(1, pcm16.length, sampleRate);
+        const channel = audioBuf.getChannelData(0);
+        for (let i = 0; i < pcm16.length; i++) {
+          channel[i] = pcm16[i] / 32768.0;
+        }
+
+        if (!partnerVoipRelayGainNode) {
+          partnerVoipRelayGainNode = ctx.createGain();
+          partnerVoipRelayGainNode.connect(ctx.destination);
+        }
+        partnerVoipRelayGainNode.gain.value = isPartnerCallSpeaker ? 1.35 : 0.65;
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(partnerVoipRelayGainNode);
+
+        const now = ctx.currentTime;
+        if (nextPartnerRelayTime < now || nextPartnerRelayTime > now + 0.5) {
+          nextPartnerRelayTime = now + 0.03;
+        }
+        src.start(nextPartnerRelayTime);
+        nextPartnerRelayTime += audioBuf.duration;
+
+        const badge = document.getElementById('partnerVoipAudioQualityBadge');
+        const dot = document.getElementById('partnerVoipAudioQualityDot');
+        const statusText = document.getElementById('partnerCallStatusText');
+        if (statusText && statusText.innerText.includes('Menyambungkan')) {
+          statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Tersambung • VoIP Audio HD</span>';
+        }
+        if (badge) badge.innerText = 'Suara 2 Arah Aktif • Cloud Audio HD';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } catch (_) {}
+    }
 
     function hidePartnerPreAnswerUI() {
       const durEl = document.getElementById('partnerCallDuration');
@@ -3626,11 +3854,20 @@
               txBytes += report.bytesSent || 0;
             }
           });
+          partnerWebrtcRxBytes = rxBytes;
           if (rxBytes > 0 && txBytes > 0) {
+            if (partnerVoipRelayActive) stopPartnerAudioRelaySender();
+            const statusText = document.getElementById('partnerCallStatusText');
             const badge = document.getElementById('partnerVoipAudioQualityBadge');
             const dot = document.getElementById('partnerVoipAudioQualityDot');
+            if (statusText && statusText.innerText.includes('Menyambungkan')) {
+              statusText.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Tersambung • VoIP Audio HD</span>';
+            }
             if (badge) badge.innerText = 'Suara 2 Arah Aktif • VoIP Audio HD';
             if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          } else if (partnerCallAnsweredAt > 0 && (Date.now() - partnerCallAnsweredAt > 2200) && rxBytes === 0) {
+            // CGNAT / P2P blocked tanpa TURN -> aktifkan Cloud WebSocket PCM Audio Relay 2 arah otomatis
+            startPartnerAudioRelaySender();
           }
         } catch (_) {}
       }, 800);
@@ -3655,11 +3892,23 @@
     function primePartnerRemoteAudio() {
       try {
         const ctx = getPartnerVoipAudioContext();
-        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx) {
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          try {
+            const buf = ctx.createBuffer(1, 1, 22050);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            src.start(0);
+          } catch (_) {}
+        }
         const remoteAudio = document.getElementById('partnerVoipRemoteAudio');
         if (remoteAudio) {
           remoteAudio.muted = false;
           remoteAudio.volume = isPartnerCallSpeaker ? 1.0 : 0.45;
+          if (!remoteAudio.srcObject) {
+            remoteAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          }
           const p = remoteAudio.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
@@ -3749,6 +3998,9 @@
 
     function cleanupPartnerVoipPeerConnection(options = {}) {
       const keepPendingIncoming = Boolean(options.keepPendingIncoming);
+      stopPartnerAudioRelaySender();
+      partnerCallAnsweredAt = 0;
+      partnerWebrtcRxBytes = 0;
       if (partnerCallWaitTimeout) {
         clearTimeout(partnerCallWaitTimeout);
         partnerCallWaitTimeout = null;
@@ -3782,6 +4034,7 @@
       }
       const remoteAudio = document.getElementById('partnerVoipRemoteAudio');
       if (remoteAudio) {
+        if (remoteAudio.src && remoteAudio.src.startsWith('data:')) remoteAudio.removeAttribute('src');
         remoteAudio.srcObject = null;
       }
       const unlockBtn = document.getElementById('btnPartnerUnlockRemoteAudio');
@@ -3799,6 +4052,7 @@
           partnerVoipRemoteStream = remoteStream;
           const remoteAudio = document.getElementById('partnerVoipRemoteAudio');
           if (remoteAudio) {
+            if (remoteAudio.src && remoteAudio.src.startsWith('data:')) remoteAudio.removeAttribute('src');
             remoteAudio.srcObject = remoteStream;
             remoteAudio.muted = false;
             remoteAudio.volume = isPartnerCallSpeaker ? 1.0 : 0.45;
@@ -3993,6 +4247,9 @@
       if (remoteAudio) {
         remoteAudio.volume = isPartnerCallSpeaker ? 1.0 : 0.45;
       }
+      if (partnerVoipRelayGainNode) {
+        partnerVoipRelayGainNode.gain.value = isPartnerCallSpeaker ? 1.35 : 0.65;
+      }
       const icon = btn.querySelector('i');
       const label = btn.querySelector('span');
       if (!isPartnerCallSpeaker) {
@@ -4153,7 +4410,7 @@
       const subtext = document.getElementById('partnerCallStatusSubtext');
       const badge = document.getElementById('partnerVoipAudioQualityBadge');
 
-      const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat';
+      const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : 'Pasien Arraihan';
       document.getElementById('partnerCallPatientName').innerText = patientName;
 
       // Status Sedang Memanggil (Waktu, Mute, Speaker, & Animasi Suara disembunyikan sebelum diangkat)
@@ -4184,7 +4441,7 @@
         orderId,
         callId,
         callerRole: 'therapist',
-        callerName: (DEFAULT_PROFILE.name || 'Ust. Ahmad Fauzan') + ' (Terapis)',
+        callerName: (DEFAULT_PROFILE.name || 'Mitra Terapis Arraihan') + ' (Terapis)',
         callerAvatar: safeThAvatar,
         calleeRole: 'customer'
       });
@@ -4261,13 +4518,14 @@
       primePartnerRemoteAudio();
       stopPartnerVoipSounds();
       playPartnerCallConnectedTone();
+      togglePartnerIncomingQuickReplyMenu(false);
       document.getElementById('partnerIncomingVoipCallModal').classList.add('hidden');
 
       const modal = document.getElementById('partnerVoiceCallModal');
       const statusText = document.getElementById('partnerCallStatusText');
       const subtext = document.getElementById('partnerCallStatusSubtext');
       const badge = document.getElementById('partnerVoipAudioQualityBadge');
-      const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat';
+      const patientName = activeBooking ? (activeBooking.patientName || 'Pasien') : (document.getElementById('partnerIncomingCallerName')?.innerText || 'Pasien Arraihan');
       document.getElementById('partnerCallPatientName').innerText = patientName;
 
       isPartnerCallMuted = false;
@@ -4277,6 +4535,7 @@
       modal.classList.remove('hidden');
 
       // WAKTU, TOMBOL AKTIF, & ANIMASI SUARA BARU MUNCUL SAAT SUDAH DIANGKAT
+      partnerCallAnsweredAt = Date.now();
       showPartnerActiveCallUI();
       startPartnerCallTimer();
       startPartnerVoipStatsMonitor();
@@ -4361,7 +4620,7 @@
 
       saveTherapistCallLog({
         id: 'CALL-' + Date.now(),
-        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat',
+        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Pasien Arraihan',
         contactRole: 'Pasien',
         type: 'incoming',
         status: 'Ditolak',
@@ -4401,7 +4660,7 @@
 
       saveTherapistCallLog({
         id: 'CALL-' + Date.now(),
-        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat',
+        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Pasien Arraihan',
         contactRole: 'Pasien',
         type: 'incoming',
         status: 'Pesan Cepat: ' + quickText,
@@ -4448,7 +4707,7 @@
 
       saveTherapistCallLog({
         id: 'CALL-' + Date.now(),
-        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Bpk. Rahmat Hidayat',
+        contactName: activeBooking ? (activeBooking.patientName || 'Pasien') : 'Pasien Arraihan',
         contactRole: 'Pasien',
         type: 'outgoing',
         status: 'Selesai',
@@ -4487,6 +4746,11 @@
 
     function openPartnerChatModal() {
       document.getElementById('partnerChatModal').classList.remove('hidden');
+      const chatPatientEl = document.getElementById('partnerChatPatientName');
+      if (chatPatientEl) {
+        const pName = (activeBooking && activeBooking.patientName) ? activeBooking.patientName : 'Pasien Arraihan';
+        chatPatientEl.innerText = `${pName} (Pasien)`;
+      }
       const orderId = activeBooking ? activeBooking.id : 'ORD-DEFAULT';
       const history = getStoredChatMessages(orderId);
       const list = document.getElementById('partnerChatMessageList');
@@ -4596,7 +4860,7 @@
         id: msgId,
         orderId: orderId,
         senderRole: 'therapist',
-        senderName: (DEFAULT_PROFILE.name || 'Ust. Ahmad Fauzan') + ' (Terapis)',
+        senderName: (DEFAULT_PROFILE.name || 'Mitra Terapis Arraihan') + ' (Terapis)',
         text: text,
         image: selectedPartnerChatPhotoDataUrl || null,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
@@ -5010,22 +5274,37 @@
         accounts = JSON.parse(localStorage.getItem(STORAGE_KEY_THERAPIST_ACCOUNTS)) || [];
       } catch (e) { accounts = []; }
 
-      const matched = accounts.find(a => (a.phone === id || a.email === id || a.nik === id));
+      const normalizePhone = (p) => String(p || '').replace(/[^0-9]/g, '').replace(/^62/, '0').replace(/^8/, '08');
+      const idNormPhone = normalizePhone(id);
+      const matched = accounts.find(a =>
+        a.phone === id ||
+        (idNormPhone && normalizePhone(a.phone) === idNormPhone) ||
+        (a.email && a.email.toLowerCase() === id.toLowerCase()) ||
+        a.nik === id
+      );
       if (matched) {
         if (matched.password && matched.password !== pass) {
           alert('Kata sandi yang Anda masukkan salah. Mohon periksa kembali.');
           return;
         }
-        DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...matched };
         const activeThId = matched.id || ('th_' + matched.phone.replace(/[^0-9]/g, ''));
+        let savedPerUser = null;
+        try {
+          const raw = localStorage.getItem('bekam_therapist_profile_' + activeThId);
+          if (raw) savedPerUser = JSON.parse(raw);
+        } catch (e) {}
+        DEFAULT_PROFILE = { ...DEFAULT_PROFILE, ...matched, ...(savedPerUser || {}), id: activeThId, isDemo: false, isRegisteredTherapist: true };
+        therapistId = activeThId;
         localStorage.setItem('bekam_active_therapist_id', activeThId);
-        
+
         const savedEarning = localStorage.getItem('bekam_th_wallet_earning_' + activeThId);
         const savedCash = localStorage.getItem('bekam_th_wallet_cash_' + activeThId);
+        if (!DEFAULT_PROFILE.wallets) DEFAULT_PROFILE.wallets = { earningWallet: 0, cashWallet: 0 };
         if (savedEarning !== null) DEFAULT_PROFILE.wallets.earningWallet = Number(savedEarning);
         if (savedCash !== null) DEFAULT_PROFILE.wallets.cashWallet = Number(savedCash);
       } else {
-        DEFAULT_PROFILE.phone = id;
+        alert('Akun mitra dengan nomor/email tersebut belum terdaftar. Silakan daftar akun mitra baru terlebih dahulu atau pilih Masuk Akun Demo.');
+        return;
       }
 
       saveTherapistProfileToStorage();
@@ -5105,9 +5384,12 @@
         completedOrders: 0,
         rating: 5.0,
         isOnline: true,
+        isDemo: false,
+        isRegisteredTherapist: true,
         nik: nik,
         password: pass
       };
+      therapistId = newThId;
 
       // 2. Isolasi Storage per User ID & Simpan Akun
       localStorage.setItem('bekam_active_therapist_id', newThId);
